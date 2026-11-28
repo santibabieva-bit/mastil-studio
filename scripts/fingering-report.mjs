@@ -113,11 +113,15 @@ print('# Drills');
 print();
 for (const d of DRILLS) {
   if (filter && !d.id.includes(filter) && filter !== 'drills') continue;
-  try {
-    const ev = d.build({ tuning, root: parseRoot(root).pc, quality: 'm', startFret: 5 });
-    section(`drill ${d.id} (${d.title})`, ev.filter((e) => e.f != null).map((e) => ({ s: e.s, f: e.f, finger: e.finger })), d.group);
-  } catch (e) {
-    print(`### drill ${d.id}: error ${e.message}`);
-  }
+  // Todas las variantes con nombre (las 24 permutaciones de independencia, sólo la primera).
+  const names = Array.isArray(d.variants) ? d.variants : [''];
+  names.forEach((name, variant) => {
+    try {
+      const ev = d.build({ tuning, root: parseRoot(root).pc, quality: 'm', startFret: 5, variant });
+      section(`drill ${d.id}${name ? ` · ${name}` : ''} (${d.title})`, ev.filter((e) => e.f != null).map((e) => ({ s: e.s, f: e.f, finger: e.finger })), d.group);
+    } catch (e) {
+      print(`### drill ${d.id} ${name}: error ${e.message}`);
+    }
+  });
 }
 console.log(out.join('\n'));

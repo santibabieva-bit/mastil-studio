@@ -6,7 +6,7 @@
 
 import { ROOT_CHOICES, TUNINGS, parseRoot, prettyNote } from '../core/music.js';
 import {
-  DRILL_GROUPS, DRILL_LIST, buildDrill, drillById, eventMidi, permutations24,
+  DRILL_GROUPS, DRILL_LIST, buildDrill, drillById, drillVariants, eventMidi,
 } from '../core/drills.js';
 import { dateKey } from '../core/practice.js';
 import {
@@ -28,7 +28,7 @@ function mount(root, ctx) {
     drill: ctx.params.drill ?? ctx.storage.get('drill-id', 'alt-chromatic'),
     root: ctx.storage.get('drill-root', 'A'),
     startFret: ctx.storage.get('drill-fret', 5),
-    variant: ctx.storage.get('drill-variant', 0),
+    variant: 0,
     sub: ctx.storage.get('drill-sub', 2),
     mode: 'ladder',
     ladder: null,
@@ -40,6 +40,8 @@ function mount(root, ctx) {
     planLoops: 0,
     bpm: 80,
   };
+  cfg.variant = ctx.storage.get(`drill-variant-${cfg.drill}`, 0);
+
   let history = ctx.storage.get('speed-history', {});
   const transport = new Transport(engine, 'drills');
   let built = null;
@@ -96,9 +98,10 @@ function mount(root, ctx) {
       h('div', { class: 'field' }, h('label', {}, 'Tonalidad'), select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), cfg.root, (v) => { cfg.root = v; ctx.storage.set('drill-root', v); rebuild(); })),
       slider({ min: 1, max: 12, value: cfg.startFret, label: 'Traste inicial', format: (v) => `${v}`, onInput: (v) => { cfg.startFret = v; ctx.storage.set('drill-fret', v); rebuild(); } }),
     ];
-    if (d.variants) {
-      const perms = permutations24();
-      controls.push(h('div', { class: 'field' }, h('label', {}, 'Permutación de dedos'), select(perms.map((p, i) => ({ value: i, label: `${i + 1}. ${p.join('-')}` })), cfg.variant, (v) => { cfg.variant = Number(v); ctx.storage.set('drill-variant', cfg.variant); rebuild(); })));
+    const names = drillVariants(d);
+    if (names.length) {
+      // Cada drill recuerda su variante.
+      controls.push(h('div', { class: 'field' }, h('label', {}, d.variants === 24 ? 'Permutación de dedos' : `Variante (${names.length})`), select(names.map((label, i) => ({ value: i, label })), cfg.variant, (v) => { cfg.variant = Number(v); ctx.storage.set(`drill-variant-${d.id}`, cfg.variant); cfg.ladder = null; rebuild(); })));
     }
     controls.push(h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Notas por pulso'), segmented([{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }], cfg.sub, (v) => { cfg.sub = Number(v); ctx.storage.set('drill-sub', cfg.sub); cfg.fragment = null; drawTab(); drawLadder(); })));
     info.append(
@@ -330,6 +333,7 @@ function mount(root, ctx) {
         b.addEventListener('click', () => {
           transport.stop();
           cfg.drill = d.id;
+          cfg.variant = ctx.storage.get(`drill-variant-${d.id}`, 0);
           cfg.ladder = null;
           showMsg('');
           ctx.storage.set('drill-id', d.id);

@@ -343,3 +343,38 @@ test('las pistas del EQ existen, pesan poco y están acreditadas (CC0)', async (
   const eq = readFileSync(new URL('../lab/js/tools/eq.js', import.meta.url), 'utf8');
   for (const f of files) assert.ok(eq.includes(f), `${f} no está en el EQ Trainer`);
 });
+
+test('cada variante de cada drill es distinta y cabe en el mástil', async () => {
+  const { drillVariants } = await import('../lab/js/core/drills.js');
+  let total = 0;
+  for (const d of DRILL_LIST) {
+    const names = drillVariants(d);
+    const seen = new Set();
+    for (let v = 0; v < Math.max(1, names.length); v += 1) {
+      for (const root of [0, 4, 9, 11]) {
+        const { events } = buildDrill(d.id, { tuning: STD, root, startFret: 5, variant: v });
+        assert.ok(events.length >= 8, `${d.id} v${v}`);
+        assert.ok(events.every((e) => e.s >= 0 && e.s < 6 && e.f >= 0 && e.f <= 19), `${d.id} v${v} raíz ${root}`);
+        assert.ok(events.every((e) => e.finger == null || (e.finger >= 0 && e.finger <= 4)), `${d.id} v${v} dedos`);
+        if (root === 9) seen.add(JSON.stringify(events.map((e) => [e.s, e.f, e.art ?? ''])));
+      }
+      total += 1;
+    }
+    assert.equal(seen.size, Math.max(1, names.length), `${d.id}: variantes repetidas`);
+  }
+  assert.ok(DRILL_LIST.length >= 16);
+  assert.ok(total >= 60, `${total} variantes`);
+});
+
+test('drills nuevos: pedal, trémolo y una cuerda suenan en la tonalidad', () => {
+  const pent = new Set([9, 0, 2, 4, 7]);
+  for (const id of ['tremolo', 'one-string']) {
+    for (let v = 0; v < 2; v += 1) {
+      const { events } = buildDrill(id, { tuning: STD, root: 9, variant: v });
+      assert.ok(events.every((e) => pent.has(eventMidi(STD, e) % 12)), `${id} v${v}`);
+    }
+  }
+  const minor = new Set([9, 11, 0, 2, 4, 5, 7]);
+  const { events } = buildDrill('pedal', { tuning: STD, root: 9 });
+  assert.ok(events.every((e) => minor.has(eventMidi(STD, e) % 12)));
+});
