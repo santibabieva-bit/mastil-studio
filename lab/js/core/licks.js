@@ -5,6 +5,7 @@
 
 import { mod } from './music.js';
 import { bendTarget } from './bends.js';
+import { LICK_BOOK } from './lickbook.js';
 
 /**
  * Licks de ejemplo, escritos en La menor (tónica A). Cada nota es
@@ -12,7 +13,7 @@ import { bendTarget } from './bends.js';
  * bend en semitonos como en core/bends.js ([0, 2] = un tono, [0, 2, 0] = bend
  * y release, [2, 0] = pre-bend y release).
  */
-export const BUILTIN_LICKS = [
+const FIRST_LICKS = [
   { id: 'box1-run', name: 'Escalera pentatónica (caja 1)', style: 'Blues-rock', rootPc: 9, notes: [[3, 5], [3, 7], [2, 5], [2, 7], [1, 5], [1, 8], [0, 5], [1, 8]], subdivision: 2 },
   { id: 'bb-lick', name: 'Lick tipo B.B.', style: 'Blues', rootPc: 9, notes: [[1, 8, 2, { bend: [0, 2] }], [0, 5, 1], [1, 8, 1], [1, 5, 2], [2, 7, 2, { bend: [0, 2], vib: true }]], subdivision: 2 },
   { id: 'bend-release', name: 'Bend y release en la caja 1', style: 'Blues-rock', rootPc: 9, notes: [[2, 7, 2, { bend: [0, 2, 0] }], [2, 5, 1], [3, 7, 1], [3, 5, 2], [4, 7, 2]], subdivision: 2 },
@@ -22,10 +23,13 @@ export const BUILTIN_LICKS = [
   { id: 'albert', name: 'Bend de tono y medio (R → ♭3)', style: 'Blues', rootPc: 9, notes: [[1, 10, 2, { bend: [0, 3] }], [0, 8, 1], [1, 10, 1], [1, 8, 2], [2, 9, 2, { vib: true }]], subdivision: 2 },
   { id: 'rock-triplet', name: 'Tresillos de rock', style: 'Rock', rootPc: 9, notes: [[2, 7], [1, 5], [0, 5], [2, 7], [1, 5], [0, 5], [2, 7], [1, 5], [0, 5], [1, 8]], subdivision: 3 },
   { id: 'country-hybrid', name: 'Doble parada country', style: 'Country', rootPc: 9, notes: [[1, 5], [2, 7], [1, 5], [2, 5], [3, 7], [3, 5]], subdivision: 2 },
-  { id: 'minor-descend', name: 'Descenso menor', style: 'Menor', rootPc: 9, notes: [[0, 8], [0, 5], [1, 8], [1, 5], [2, 7], [2, 5], [3, 7], [3, 5]], subdivision: 2 },
-  { id: 'octave-hook', name: 'Gancho de octava', style: 'Pop', rootPc: 9, notes: [[0, 5], [2, 7], [0, 5], [1, 5], [2, 7]], subdivision: 1 },
+  { id: 'minor-descend', name: 'Descenso menor', style: 'Blues-rock', rootPc: 9, notes: [[0, 8], [0, 5], [1, 8], [1, 5], [2, 7], [2, 5], [3, 7], [3, 5]], subdivision: 2 },
+  { id: 'octave-hook', name: 'Gancho de octava', style: 'Pop-rock', rootPc: 9, notes: [[0, 5], [2, 7], [0, 5], [1, 5], [2, 7]], subdivision: 1 },
   { id: 'jazz-arp', name: 'Arpegio menor séptima', style: 'Jazz', rootPc: 9, notes: [[3, 7], [2, 5], [1, 5], [0, 5], [1, 8], [2, 7], [3, 7]], subdivision: 2 },
 ];
+
+/** Los licks de ejemplo más la librería de blues y rock (core/lickbook.js). */
+export const BUILTIN_LICKS = [...FIRST_LICKS, ...LICK_BOOK];
 
 const BEND_SUFFIX = { b: [0, 2], 'b½': [0, 1], bh: [0, 1], b3: [0, 3], br: [0, 2, 0], pb: [2], pbr: [2, 0] };
 

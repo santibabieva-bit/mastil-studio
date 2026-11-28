@@ -29,6 +29,7 @@ function mount(root, ctx) {
   const all = () => [...BUILTIN_LICKS, ...custom];
   const cfg = {
     lick: ctx.storage.get('licks-id', BUILTIN_LICKS[0].id),
+    style: ctx.storage.get('licks-style', 'all'),
     order: 'fifths',
     index: 0,
     bpm: ctx.storage.get('licks-bpm', 70),
@@ -87,6 +88,9 @@ function mount(root, ctx) {
   ctx.onCleanup(() => { transport.stop(); clearInterval(micTimer); mic?.close(); });
 
   const current = () => all().find((l) => l.id === cfg.lick) ?? BUILTIN_LICKS[0];
+  const styles = () => [...new Set(all().map((l) => l.style ?? 'Propio'))];
+  /** Licks del estilo elegido (siempre incluye el actual para que el menú lo muestre). */
+  const filtered = () => all().filter((l) => cfg.style === 'all' || l.style === cfg.style || l.id === cfg.lick);
   const keys = () => lickInAllKeys(current(), { order: cfg.order });
   const stepsOf = (lick) => lick.notes.reduce((a, n) => a + (n[2] ?? 1), 0);
 
@@ -192,7 +196,14 @@ function mount(root, ctx) {
     stage.append(
       h('section', { class: 'panel stack' },
         h('div', { class: 'grid-2' },
-          h('div', { class: 'field' }, h('label', {}, 'Lick'), select(all().map((l) => ({ value: l.id, label: `${l.name} · ${l.style}` })), cfg.lick, (v) => { transport.stop(); cfg.lick = v; cfg.index = 0; ctx.storage.set('licks-id', v); draw(); })),
+          h('div', { class: 'field' }, h('label', {}, `Estilo (${all().length} licks)`), select([{ value: 'all', label: 'Todos los estilos' }, ...styles().map((st) => ({ value: st, label: `${st} (${all().filter((l) => l.style === st).length})` }))], cfg.style, (v) => {
+            cfg.style = v;
+            ctx.storage.set('licks-style', v);
+            const first = all().find((l) => v === 'all' || l.style === v);
+            if (first && v !== 'all' && current().style !== v) { transport.stop(); cfg.lick = first.id; cfg.index = 0; ctx.storage.set('licks-id', first.id); }
+            draw();
+          })),
+          h('div', { class: 'field' }, h('label', {}, 'Lick'), select(filtered().map((l) => ({ value: l.id, label: cfg.style === 'all' ? `${l.name} · ${l.style}` : l.name })), cfg.lick, (v) => { transport.stop(); cfg.lick = v; cfg.index = 0; ctx.storage.set('licks-id', v); draw(); })),
           h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Orden de tonalidades'), segmented([{ value: 'fifths', label: 'Círculo de quintas' }, { value: 'chromatic', label: 'Cromático' }], cfg.order, (v) => { cfg.order = v; cfg.index = 0; draw(); })),
         ),
         h('p', { class: 'hint' }, `En ${prettyNote(pcName(shown.rootPc, 'sharp'))}: ${lickToText(shown.notes)} (cuerda:traste; 1 = cuerda más aguda).`),

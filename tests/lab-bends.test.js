@@ -71,7 +71,7 @@ test('transposing keeps bends; targets include the bent pitch', () => {
 
 test('built-in bend licks land on notes of A minor blues', () => {
   const blues = new Set([9, 0, 2, 3, 4, 7]); // A C D E♭ E G (+ C♯ del medio tono)
-  for (const lick of BUILTIN_LICKS.filter((l) => l.notes.some((n) => n[3]?.bend))) {
+  for (const lick of BUILTIN_LICKS.filter((l) => !l.scale && l.notes.some((n) => n[3]?.bend))) {
     for (const [i, midi] of lickTargets(lick, tuning).entries()) {
       const pc = midi % 12;
       assert.ok(blues.has(pc) || (pc === 1 && lick.id === 'half-step'), `${lick.id} nota ${i}: ${pc}`);
