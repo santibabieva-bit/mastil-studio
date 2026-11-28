@@ -4,16 +4,16 @@ import { readFileSync } from 'node:fs';
 import { DIAGRAM_THEMES, PAGE_THEMES, resolveThemes } from '../lab/js/ui/theme.js';
 
 test('auto themes follow the system and the page', () => {
-  assert.deepEqual(resolveThemes('auto', 'auto', false), { page: 'light', diagram: 'classic' });
-  assert.deepEqual(resolveThemes('auto', 'auto', true), { page: 'dark', diagram: 'night' });
-  assert.deepEqual(resolveThemes('light', 'auto', true), { page: 'light', diagram: 'classic' });
+  assert.deepEqual(resolveThemes('auto', 'auto', false), { page: 'light', diagram: 'renewed' });
+  assert.deepEqual(resolveThemes('auto', 'auto', true), { page: 'dark', diagram: 'neon' });
+  assert.deepEqual(resolveThemes('light', 'auto', true), { page: 'light', diagram: 'renewed' });
   assert.deepEqual(resolveThemes('dark', 'wood', false), { page: 'dark', diagram: 'wood' });
 });
 
 test('every theme has its palette in lab.css', () => {
   const css = readFileSync(new URL('../lab/lab.css', import.meta.url), 'utf8');
   assert.match(css, /:root\[data-theme="dark"\]/);
-  for (const t of DIAGRAM_THEMES.filter((d) => d.value !== 'auto' && d.value !== 'classic')) {
+  for (const t of DIAGRAM_THEMES.filter((d) => !['auto', 'classic', 'neon'].includes(d.value))) {
     assert.match(css, new RegExp(`:root\\[data-diagram="${t.value}"\\]`), t.value);
   }
   assert.deepEqual(PAGE_THEMES.map((t) => t.value), ['auto', 'light', 'dark']);

@@ -15,6 +15,9 @@ export const PAGE_THEMES = [
 /** Colores de muestra (los de verdad están en lab.css). */
 export const DIAGRAM_THEMES = [
   { value: 'auto', label: 'Según la página', swatch: null },
+  { value: 'neon', label: 'Neón', swatch: { paper: '#0b0e0d', board: '#0b0e0d', fret: '#eceae4', string: '#d9d6cf', note: '#f6f4ee', text: '#121412', frame: '#3dff6e', root: '#ef4d5a' } },
+  { value: 'amber', label: 'Neón ámbar', swatch: { paper: '#0b0e0d', board: '#0b0e0d', fret: '#eceae4', string: '#d9d6cf', note: '#f6f4ee', text: '#121412', frame: '#ffb02e', root: '#ff8a2e' } },
+  { value: 'renewed', label: 'Clásico renovado', swatch: { paper: '#fffdf8', board: '#fffdf8', fret: '#cbbfa8', string: '#7d7565', note: '#1c201d', text: '#fff', frame: '#ff7a1a', root: '#e0483d' } },
   { value: 'classic', label: 'Clásico', swatch: { paper: '#fffdf8', board: '#faf7f0', fret: '#b9ad95', string: '#6c6657', note: '#12120f', text: '#fff' } },
   { value: 'night', label: 'Noche', swatch: { paper: '#1b1a19', board: '#1b1a19', fret: '#e9e5dd', string: '#d6d1c7', note: '#f4f1ea', text: '#1b1a18' } },
   { value: 'wood', label: 'Madera', swatch: { paper: '#2a1d15', board: '#4b2f20', fret: '#d8d2c4', string: '#e6dccb', note: '#f6efe0', text: '#2b1a10' } },
@@ -36,7 +39,7 @@ const systemDark = () => !!globalThis.matchMedia?.('(prefers-color-scheme: dark)
 /** Tema efectivo: «auto» se resuelve con el sistema (página) o con la página (diagramas). */
 export function resolveThemes(page = getPageTheme(), diagram = getDiagramTheme(), dark = systemDark()) {
   const p = page === 'auto' ? (dark ? 'dark' : 'light') : page;
-  const d = diagram === 'auto' ? (p === 'dark' ? 'night' : 'classic') : diagram;
+  const d = diagram === 'auto' ? (p === 'dark' ? 'neon' : 'renewed') : diagram;
   return { page: p, diagram: d };
 }
 
@@ -60,13 +63,15 @@ export function watchSystemTheme() {
 /** Mini mástil para la muestra de un tema. */
 function swatchSvg(c) {
   if (!c) {
-    return '<svg viewBox="0 0 90 44" aria-hidden="true"><rect width="45" height="44" fill="#faf7f0"/><rect x="45" width="45" height="44" fill="#1b1a19"/><text x="45" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#df812f">A</text></svg>';
+    return '<svg viewBox="0 0 90 44" aria-hidden="true"><rect width="45" height="44" fill="#faf7f0"/><rect x="45" width="45" height="44" fill="#0b0e0d"/><text x="45" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#df812f">A</text></svg>';
   }
   const lines = [10, 20, 30, 40].map((y) => `<line x1="4" x2="86" y1="${y - 3}" y2="${y - 3}" stroke="${c.string}" stroke-width="1"/>`).join('');
   const frets = [4, 30, 58, 86].map((x) => `<line x1="${x}" x2="${x}" y1="7" y2="37" stroke="${c.fret}" stroke-width="1.6"/>`).join('');
   return `<svg viewBox="0 0 90 44" aria-hidden="true"><rect width="90" height="44" fill="${c.paper}"/><rect x="4" y="7" width="82" height="30" fill="${c.board}"/>${lines}${frets}`
     + `<circle cx="44" cy="17" r="6" fill="${c.note}"/><text x="44" y="20" text-anchor="middle" font-size="8" font-weight="700" fill="${c.text}">C</text>`
-    + '<circle cx="72" cy="27" r="6" fill="#d84a3e"/><text x="72" y="30" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">R</text></svg>';
+    + `<circle cx="72" cy="27" r="6" fill="${c.root ?? '#d84a3e'}"/>`
+    + (c.frame ? `<rect x="1" y="1" width="88" height="42" rx="6" fill="none" stroke="${c.frame}" stroke-width="2"/>` : '')
+    + '<text x="72" y="30" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">R</text></svg>';
 }
 
 /** Botón «Tema» con el menú desplegable (página + diagramas). */

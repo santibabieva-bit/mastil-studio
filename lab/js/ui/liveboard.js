@@ -75,7 +75,7 @@ export function createLiveBoard(container, { morph = true } = {}) {
         sig = key;
         cursorOn = new Map();
       }
-      board.setTitle(title);
+      board.setTitle(title, title != null);
       let visible = notes.filter((n) => n.s >= 0 && n.s < geo.tuning.length);
       // Etiqueta común (R 3 5, grado, nota, dedo o nada): o.labels = { mode, tonicPc, chord, fingers }.
       if (o.labels?.mode) {

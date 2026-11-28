@@ -1,3 +1,7 @@
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("./assets/fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("./assets/fonts/fraunces.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("./assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+
 :root {
   color-scheme: light;
   --page: #eee7d9;
@@ -37,9 +41,9 @@
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-sm: 10px;
-  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --font-sans: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -188,8 +192,10 @@ input[type="range"] { width: 100%; accent-color: var(--orange); }
 .group-title { font-family: var(--font-display); font-size: 1.25rem; margin: 26px 0 12px; }
 
 /* ─── Mástil ─── */
-.fb-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--fb-paper); padding: 6px; }
-.fb-wrap svg { display: block; width: 100%; height: auto; min-width: 760px; }
+.fb-wrap { overflow-x: auto; border: 2px solid var(--fb-frame); border-radius: 22px; background: var(--fb-paper); padding: 10px; box-shadow: var(--fb-frame-glow); transition: border-color .3s, box-shadow .3s, background .3s; }
+.fb-wrap svg { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
+.fb-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 2.2vw, 1.5rem); text-align: center; color: var(--fb-title); margin: 4px 0 2px; letter-spacing: -0.01em; }
+.fb-sub { text-align: center; font-size: .85rem; font-weight: 600; color: var(--fb-label); margin-bottom: 4px; }
 .fb-wrap .note-dot.is-playing { stroke: #ffb347 !important; stroke-width: 5 !important; filter: drop-shadow(0 0 5px rgba(255, 170, 60, 0.9)); }
 .fb-wrap.is-quiz svg [data-hit] { cursor: pointer; }
 .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--ink-soft); margin-top: 8px; }
@@ -477,7 +483,7 @@ details.syntax pre { font-family: var(--font-mono); font-size: 0.82rem; white-sp
 
 /* Mástiles «vivos» dentro de un contenedor que ya tiene marco */
 .is-live > .anim-board { border: 0; padding: 0; background: none; overflow: visible; }
-.voicing-card .fb-wrap svg { min-width: 0; }
+.voicing-card .fb-wrap svg { min-width: 0 !important; }
 
 /* ═══════════════ Modo oscuro de la página ═══════════════ */
 :root[data-theme="dark"] {
@@ -549,6 +555,7 @@ details.syntax pre { font-family: var(--font-mono); font-size: 0.82rem; white-sp
   --fb-string: #c4d1de; --fb-inlay: #2f4154; --fb-label: #9fb3c7; --fb-note: #e6edf4; --fb-note-stroke: #e6edf4;
   --fb-note-text: #142029; --fb-hollow: #2b3b4c; --fb-ghost: #4f6378; --fb-ghost-text: #8aa0b5; --fb-trail: #6c8197;
 }
+.fb-wrap svg.fb-svg > rect[fill="#fffdf8"] { fill: transparent; }
 svg.fb-svg > rect[fill="#fffdf8"] { fill: var(--fb-paper); }
 svg.fb-svg rect[fill="#faf7f0"] { fill: var(--fb-board); stroke: var(--fb-edge); }
 svg.fb-svg circle[fill="#e4d9c3"] { fill: var(--fb-inlay); }
@@ -578,3 +585,59 @@ svg.cb-svg line[stroke="#6c6657"] { stroke: var(--cb-string); }
 .theme-swatch { display: grid; gap: 4px; padding: 6px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: .78rem; font-weight: 700; color: var(--ink); }
 .theme-swatch.is-active { border-color: var(--orange); }
 .theme-swatch svg { width: 100%; height: auto; border-radius: 6px; display: block; }
+
+/* ═══════════════ Temas Neón y Clásico renovado ═══════════════ */
+:root { --fb-frame: var(--line); --fb-frame-glow: none; --fb-title: var(--ink); --fb-active: #df812f; --fb-active-text: #fff; --fb-active-glow: none; }
+:root[data-diagram="neon"], :root[data-diagram="amber"] {
+  --fb-paper: #0b0e0d; --fb-board: #0b0e0d; --fb-edge: #0b0e0d; --fb-fret: #eceae4; --fb-nut: #ffffff;
+  --fb-string: #d9d6cf; --fb-inlay: #1d2220; --fb-label: #9ca39b; --fb-note: #f6f4ee; --fb-note-stroke: #f6f4ee;
+  --fb-note-text: #121412; --fb-hollow: #1a1f1d; --fb-ghost: #4a514d; --fb-ghost-text: #8b928a; --fb-trail: #6f7570;
+  --fb-root-fill: #ef4d5a; --fb-root-text: #ffffff; --fb-title: #f4f2ec;
+  --fb-active: #3dff6e; --fb-active-text: #0b0e0d; --fb-active-glow: drop-shadow(0 0 7px rgba(61, 255, 110, .85));
+  --fb-frame: #3dff6e; --fb-frame-glow: 0 0 0 5px rgba(61, 255, 110, .13), 0 18px 40px rgba(0, 0, 0, .3);
+}
+:root[data-diagram="amber"] {
+  --fb-root-fill: #ff8a2e; --fb-active: #ffb02e; --fb-active-glow: drop-shadow(0 0 7px rgba(255, 176, 46, .85));
+  --fb-frame: #ffb02e; --fb-frame-glow: 0 0 0 5px rgba(255, 176, 46, .14), 0 18px 40px rgba(0, 0, 0, .3);
+  --fb-label: #a49c8e; --fb-inlay: #1f1c17;
+}
+:root[data-diagram="renewed"] {
+  --fb-paper: #fffdf8; --fb-board: #fffdf8; --fb-edge: #fffdf8; --fb-fret: #cbbfa8; --fb-nut: #2b2a26;
+  --fb-string: #7d7565; --fb-inlay: #efe7d6; --fb-label: #8a8272; --fb-note: #1c201d; --fb-note-stroke: #1c201d;
+  --fb-note-text: #ffffff; --fb-root-fill: #e0483d; --fb-root-text: #ffffff;
+  --fb-active: #ff7a1a; --fb-active-glow: drop-shadow(0 0 6px rgba(255, 122, 26, .6));
+  --fb-frame: #ff7a1a; --fb-frame-glow: 0 0 0 5px rgba(255, 122, 26, .1), 0 14px 32px rgba(60, 40, 10, .1);
+}
+/* Tónicas rellenas y nota que suena con brillo (en los temas que lo definen). */
+svg.fb-svg circle.note-dot[fill="#12120f"][stroke="#d84a3e"], svg.fb-svg circle.note-dot[fill="#2b2a26"][stroke="#d84a3e"] { fill: var(--fb-root-fill, var(--fb-note)); }
+svg.fb-svg circle.note-dot[fill="#12120f"][stroke="#d84a3e"] ~ text[fill="#fff"], svg.fb-svg circle.note-dot[fill="#2b2a26"][stroke="#d84a3e"] ~ text[fill="#fff"] { fill: var(--fb-root-text, var(--fb-note-text)); }
+svg.fb-svg circle.note-dot[fill="#df812f"] { fill: var(--fb-active); filter: var(--fb-active-glow); }
+svg.fb-svg circle.note-dot[fill="#df812f"] ~ text[fill="#fff"] { fill: var(--fb-active-text); }
+svg.fb-svg [data-layer="fx"] circle.note-dot[stroke="#df812f"] { stroke: var(--fb-active); filter: var(--fb-active-glow); }
+.fb-wrap .note-dot.is-playing { stroke: var(--fb-active) !important; filter: var(--fb-active-glow) !important; }
+
+/* Las notas aparecen con un pequeño rebote. */
+.anim-board .ab-dot .note-dot { transform-box: fill-box; transform-origin: center; transition: transform .38s cubic-bezier(.3, 1.6, .5, 1), fill .25s, r .2s; }
+.anim-board .ab-dot.is-entering .note-dot { transform: scale(.35); }
+@media (prefers-reduced-motion: reduce) { .anim-board .ab-dot .note-dot { transition: none; } }
+
+/* ═══════════════ Interfaz más pulida ═══════════════ */
+body { font-feature-settings: "cv11", "ss01"; letter-spacing: -0.005em; }
+.tool-head h1, .hero h1 { font-weight: 800; letter-spacing: -0.015em; }
+.panel { border-radius: 24px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(40, 30, 10, .04), 0 14px 34px rgba(40, 30, 10, .06); }
+:root[data-theme="dark"] .panel { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px rgba(0, 0, 0, .3); }
+.panel > h2, .panel-title { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; }
+.btn { transition: transform .12s, box-shadow .15s, background .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn-accent { background: linear-gradient(180deg, #ff8a2e, #f26b0f); border-color: transparent; box-shadow: 0 6px 16px rgba(242, 107, 15, .3), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn-accent:hover { background: linear-gradient(180deg, #ff9640, #f2700f); box-shadow: 0 10px 22px rgba(242, 107, 15, .38), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.segmented { border-radius: 14px; }
+.segmented button { border-radius: 10px; font-weight: 600; transition: background .15s, color .15s; }
+.segmented button.is-active { box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.nav-link { border-radius: 12px; transition: background .15s, transform .12s; }
+.nav-link:hover { transform: translateX(2px); }
+.tool-head .eyebrow, .eyebrow { color: var(--orange-dark); letter-spacing: .14em; }
+.voicing-card .fb-title, .voicing-card .fb-wrap { box-shadow: none; }
+.voicing-card .fb-title { display: none; }
+.voicing-card .fb-wrap { border-width: 1px; padding: 4px; border-radius: 12px; }

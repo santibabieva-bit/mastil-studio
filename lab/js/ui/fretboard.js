@@ -28,9 +28,11 @@ const DOUBLE_INLAYS = new Set([12, 24]);
 
 const STRING_LETTERS_STANDARD = ['e', 'B', 'G', 'D', 'A', 'E', 'B', 'F'];
 
-function wirePos(n) {
-  return 1 - 2 ** (-n / 12);
-}
+/** Ancho del 1.er traste en separaciones de cuerda y estrechamiento por traste. */
+const FRET_RATIO = 1.95;
+const FRET_TAPER = 0.982;
+/** Ancho máximo por defecto: un mástil entero cabe sin barra de desplazamiento. */
+const MAX_WIDTH = 1240;
 
 export const ROLE_COLORS = { root: COLORS.root, third: COLORS.third, fifth: COLORS.fifth, seventh: COLORS.seventh };
 
@@ -65,28 +67,37 @@ function esc(text) {
  */
 export function boardGeometry(o) {
   const {
-    tuning, from = 0, to = 15, lefty = false, stringNames = true, width = 1200, gap: gapOverride,
+    tuning, from = 0, to = 15, lefty = false, stringNames = true, width: maxWidth = MAX_WIDTH, gap: gapOverride,
   } = o;
   const strings = tuning.length;
-  const gap = gapOverride ?? (strings > 6 ? 30 : 34);
+  const gap = gapOverride ?? (strings > 6 ? 32 : 38);
   const showOpen = from === 0;
-  const gutter = showOpen ? 44 : 0;
+  const gutter = showOpen ? 48 : 0;
   const leftMargin = (stringNames ? 34 : 14) + gutter;
-  const rightMargin = 16;
+  const rightMargin = 18;
   const top = 26;
   const pad = 18;
   const boardH = (strings - 1) * gap + pad * 2;
-  const boardW = width - leftMargin - rightMargin;
   const height = top + boardH + 34;
   const lo = from > 0 ? from - 1 : 0;
-  const span = wirePos(to) - wirePos(lo);
-  const xWire = (n) => leftMargin + (boardW * (wirePos(n) - wirePos(lo))) / span;
+  // Proporciones: cada traste mide lo suyo (unas dos separaciones de cuerda,
+  // algo menos hacia el agudo, como en una guitarra) en vez de estirar el
+  // mástil a un ancho fijo. Solo se encoge si no cabe en el ancho máximo.
+  const shrink = (f) => FRET_TAPER ** (f - 1);
+  let natural = 0;
+  for (let f = lo + 1; f <= to; f += 1) natural += shrink(f);
+  const base = Math.min(gap * FRET_RATIO, (maxWidth - leftMargin - rightMargin) / Math.max(1, natural));
+  const offsets = [0];
+  for (let f = lo + 1; f <= to; f += 1) offsets.push(offsets[offsets.length - 1] + base * shrink(f));
+  const boardW = offsets[offsets.length - 1];
+  const width = Math.round(leftMargin + boardW + rightMargin);
+  const xWire = (n) => leftMargin + (offsets[Math.max(0, Math.min(offsets.length - 1, n - lo))] ?? 0);
   const mirror = (x) => (lefty ? width - x : x);
   const xCenter = (f) => (f === 0 ? leftMargin - gutter / 2 : (xWire(f - 1) + xWire(f)) / 2);
   const yString = (s) => top + pad + s * gap;
   let minFretW = Infinity;
   for (let f = Math.max(1, from); f <= to; f += 1) minFretW = Math.min(minFretW, xWire(f) - xWire(f - 1));
-  const radius = Math.max(7, Math.min(14, gap * 0.4, minFretW * 0.46));
+  const radius = Math.max(7, Math.min(16, gap * 0.42, minFretW * 0.44));
   return {
     strings, gap, showOpen, gutter, leftMargin, boardW, boardH, top, pad, width, height, lo, from, to,
     xWire, mirror, xCenter, yString, radius,
@@ -107,7 +118,7 @@ export function renderFretboard(o) {
   } = g;
 
   const parts = [];
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" class="fb-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(title)}" font-family="Segoe UI, system-ui, Arial, sans-serif">`);
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" class="fb-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(title)}" font-family="Inter, Segoe UI, system-ui, Arial, sans-serif" style="min-width:${Math.min(width, Math.round(60 + 36 * (to - lo)))}px">`);
   if (background) parts.push(`<rect width="${width}" height="${height}" fill="#fffdf8" rx="14"/>`);
   parts.push(`<rect x="${lefty ? width - leftMargin - boardW : leftMargin}" y="${top}" width="${boardW}" height="${boardH}" rx="5" fill="${COLORS.board}" stroke="${COLORS.boardEdge}" stroke-width="1.4"/>`);
 

@@ -42,6 +42,9 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
   const wrap = h('div', { class: 'fb-wrap anim-board' });
   wrap.innerHTML = renderFretboard({ tuning, from, to, notes: [], title, ...rest });
   const svg = wrap.querySelector('svg');
+  // Título visible encima del mástil (solo si la herramienta lo pide).
+  const titleEl = h('div', { class: 'fb-title', hidden: true });
+  wrap.prepend(titleEl);
   const layer = {};
   for (const name of LAYERS) {
     layer[name] = el('g', { 'data-layer': name, 'pointer-events': 'none' });
@@ -216,7 +219,10 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
 
     clearArrows() { keyed.arrows.clear(); layer.arrows.replaceChildren(); },
 
-    setTitle(text) { if (text) svg.setAttribute('aria-label', text); },
+    setTitle(text, show = false) {
+      if (text) svg.setAttribute('aria-label', text);
+      if (show) { titleEl.textContent = text ?? ''; titleEl.hidden = !text; }
+    },
 
     /** Recuadro de la mano sobre los trastes win.from … win.to (null lo oculta). */
     hand(win, { label = null } = {}) {
