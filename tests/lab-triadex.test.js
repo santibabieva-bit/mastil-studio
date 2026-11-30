@@ -28,7 +28,7 @@ test('hay al menos 15 ejercicios y todos los no interactivos generan acordes cor
       for (const st of steps) {
         for (const n of st.notes) {
           assert.equal(STD[n.s] + n.f, n.midi, `${ex.id}: altura`);
-          assert.ok(n.f >= 0 && n.f <= 17, `${ex.id}: traste ${n.f}`);
+          assert.ok(n.f >= 0 && n.f <= 19, `${ex.id}: traste ${n.f}`);
         }
         if (st.kind === 'chord') assert.ok(pcsOk(st), `${ex.id}: notas del acorde ${st.chord.name}`);
       }
@@ -39,7 +39,9 @@ test('hay al menos 15 ejercicios y todos los no interactivos generan acordes cor
 test('inversiones en horizontal: F → 1.ª → 2.ª subiendo, en el mismo grupo de cuerdas', () => {
   for (let si = 0; si < 4; si += 1) {
     const ladder = inversionLadder({ rootPc: 0, typeId: 'maj' }, si);
-    assert.ok(ladder.length >= 3, `grupo ${si}`);
+    assert.equal(ladder.length, 4, `grupo ${si}`);
+    // La cuarta posición es la primera una octava más arriba.
+    assert.deepEqual(ladder[3].notes.map((n) => n.f), ladder[0].notes.map((n) => n.f + 12));
     for (let i = 1; i < ladder.length; i += 1) {
       assert.equal(ladder[i].inversion, (ladder[i - 1].inversion + 1) % 3);
       assert.equal(ladder[i].strings[0], SETS[si][0]);

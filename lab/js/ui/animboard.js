@@ -5,7 +5,7 @@
  * reproductor que sincroniza la animación con el audio.
  */
 
-import { boardGeometry, hitFromEvent, renderFretboard } from './fretboard.js';
+import { boardGeometry, hitFromEvent, renderFretboard, stripPaths } from './fretboard.js';
 import { midiName, prettyNote } from '../core/music.js';
 import {
   crossingType, fingerFor, fingerLayout, handPositions, stepTimes,
@@ -20,7 +20,16 @@ export const COLORS = {
   root: '#d84a3e', third: '#3f8f5a', fifth: '#df812f', seventh: '#3b73c9', tension: '#8a4fb0', avoid: '#c2412f',
   note: '#2b2a26', accent: '#df812f', ghost: '#cfc6b2', ok: '#2f8a57', bad: '#c2412f', hand: '#3b73c9', finger: '#8a4fb0',
 };
-const LAYERS = ['zones', 'hand', 'preview', 'trail', 'arrows', 'notes', 'fingers', 'fx'];
+/** Color por función respecto a la tónica: R rojo, 3.ª verde, 5.ª naranja, 7.ª azul; el resto, gris. */
+export function degreeColor(interval) {
+  const i = ((interval % 12) + 12) % 12;
+  if (i === 0) return COLORS.root;
+  if (i === 3 || i === 4) return COLORS.third;
+  if (i === 7) return COLORS.fifth;
+  if (i === 10 || i === 11) return COLORS.seventh;
+  return '#8a8272';
+}
+const LAYERS = ['zones', 'hand', 'preview', 'trail', 'links', 'arrows', 'notes', 'fingers', 'fx'];
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,19 +100,15 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     }
     const [halo, pieG, circle, text] = g.children;
     circle.setAttribute('r', rad);
-    // Varios colores (zonas CAGED solapadas): un sector por color bajo el aro.
-    const pieColors = Array.isArray(item.colors) && item.colors.length > 1 ? item.colors : null;
-    pieG.replaceChildren(...(pieColors ? pieColors.map((color, i, arr) => {
-      const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / arr.length;
-      const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / arr.length;
-      const pt = (a) => `${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a)).toFixed(2)}`;
-      return el('path', { d: `M0 0 L${pt(a0)} A${rad} ${rad} 0 0 1 ${pt(a1)} Z`, fill: color });
-    }) : []));
+    // Varios colores (zonas CAGED solapadas): una franja vertical por color bajo
+    // el aro, la primera a la izquierda (zona más grave); en zurdo, al revés.
+    const pieColors = Array.isArray(item.colors) && item.colors.length > 1 ? (rest.lefty ? [...item.colors].reverse() : item.colors) : null;
+    pieG.replaceChildren(...(pieColors ? stripPaths(0, 0, rad, pieColors).map((p) => el('path', { d: p.d, fill: p.color })) : []));
     if (item.halo) {
       halo.setAttribute('r', rad + 3.4);
       halo.setAttribute('stroke', item.halo);
-      halo.setAttribute('stroke-opacity', '.25');
-      halo.setAttribute('stroke-width', 2);
+      halo.setAttribute('stroke-opacity', String(item.haloAlpha ?? 0.25));
+      halo.setAttribute('stroke-width', item.haloWidth ?? 2);
     } else halo.setAttribute('stroke', 'none');
     circle.setAttribute('fill', pieColors ? 'none' : (item.fill ?? COLORS.note));
     circle.setAttribute('stroke', item.stroke ?? '#fffdf8');
@@ -152,6 +157,25 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
       for (const name of layerName ? [layerName] : LAYERS) {
         keyed[name].clear();
         layer[name].replaceChildren();
+      }
+    },
+
+    /**
+     * Líneas que unen las notas de cada figura (tercera, tríada, arpegio…),
+     * por debajo de las notas. list: [{ pts:[{s,f}], hot, color, width, alpha }];
+     * `hot` = la que suena; color/width/alpha sustituyen al estilo del tema.
+     */
+    links(list = []) {
+      layer.links.replaceChildren();
+      for (const l of list) {
+        const pts = l.pts.filter((p) => visible(p.f));
+        if (pts.length < 2) continue;
+        const d = pts.map((p, i) => { const { x, y } = pos(p.s, p.f); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join(' ');
+        const path = el('path', { d, class: l.hot ? 'ab-link is-hot' : 'ab-link', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        if (l.color) path.style.stroke = l.color;
+        if (l.width) path.style.strokeWidth = String(l.width);
+        if (l.alpha != null) path.style.strokeOpacity = String(l.alpha);
+        layer.links.append(path);
       }
     },
 

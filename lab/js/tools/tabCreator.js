@@ -42,6 +42,7 @@ function mount(root, ctx) {
   player.onStop = () => {
     play.set(false);
     editor.querySelectorAll('.is-now').forEach((el) => el.classList.remove('is-now'));
+    live.hideFollow();
   };
   ctx.onCleanup(() => player.stop());
   const play = playToggle({ startLabel: '▶ Reproducir', onStart: () => startPlay(0), onStop: () => player.stop(), size: 'btn-lg' });
@@ -183,6 +184,7 @@ function mount(root, ctx) {
       countIn: view.countIn,
       from,
       onColumn: (col) => {
+        live.seekBeat(col);
         editor.querySelectorAll('.is-now').forEach((el) => el.classList.remove('is-now'));
         editor.querySelectorAll(`[data-c="${col}"]`).forEach((el) => el.classList.add('is-now'));
         const el = cellEl(0, col);

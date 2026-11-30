@@ -49,7 +49,7 @@ function mount(root, ctx) {
   ctx.onCleanup(() => transport.stop());
 
   const tabBox = h('div', { class: 'drill-score' });
-  const score = createScore(tabBox, { stave: 'tab', fingers: true, cursor: false });
+  const score = createScore(tabBox, { stave: 'tab', fingers: true, cursor: false, backdrop: () => built?.backdrop });
   ctx.onCleanup(() => score.destroy());
   const info = h('div', { class: 'stack' });
   const ladderBox = h('div', { class: 'stack' });
@@ -61,6 +61,7 @@ function mount(root, ctx) {
   transport.onStop = () => {
     play.set(false);
     score.seekBeat(0);
+    score.clearNeck();
   };
 
   function rebuild() {

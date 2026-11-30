@@ -58,13 +58,14 @@ function mount(root, ctx) {
   const live = createLiveBoard(board);
   const labelPick = labelPicker({ ctx, available: () => availableModes({ chord: state.family !== 'scale', finger: true }), onChange: () => render() });
   const tabBox = h('div', { id: 'tab-out', 'aria-label': 'Tablatura del ejercicio (alphaTab)' });
-  const score = createScore(tabBox, { stave: 'tab', cursor: false });
+  const score = createScore(tabBox, { stave: 'tab', cursor: false, neck: false });
   ctx.onCleanup(() => score.destroy());
   const meta = h('p', { class: 'hint' });
   const positionControls = h('div', { class: 'stack' });
   const transport = new Transport(engine, 'exercises');
   transport.onStop = () => {
     play.set(false);
+    board.classList.remove('is-sounding');
     clearPlaying(board);
     score.seekBeat(0);
   };
@@ -159,6 +160,7 @@ function mount(root, ctx) {
   async function start() {
     await engine.ensure();
     if (!sequence.length) throw new Error('Sin notas');
+    board.classList.add('is-sounding');
     const beatSteps = state.sub;
     const countSteps = state.countIn ? 4 * beatSteps : 0;
     const total = countSteps + sequence.length;

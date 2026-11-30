@@ -82,7 +82,8 @@ const MINOR_TEMPLATES = {
   G: {
     id: 'G',
     anchorString: 5,
-    offsets: { 5: 0, 4: -2, 3: -3, 2: 0, 1: 0, 0: 0 },
+    // Tónicas en la 6.ª, 3.ª y 1.ª cuerda: Sol menor = 3-1-0-0-3-3.
+    offsets: { 5: 0, 4: -2, 3: -3, 2: -3, 1: 0, 0: 0 },
     window: [-4, 0],
     anchorLabel: '6ª cuerda',
   },

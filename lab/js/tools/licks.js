@@ -43,7 +43,7 @@ function mount(root, ctx) {
   const buf = new Float32Array(2048);
   const stage = h('div', { class: 'stack' });
   const scoreHost = h('div');
-  const lickScore = createScore(scoreHost, { stave: 'tab', cursor: false });
+  const lickScore = createScore(scoreHost, { stave: 'tab', cursor: false, neck: false });
   ctx.onCleanup(() => lickScore.destroy());
   // Mástil animado: las cuerdas se doblan en los bends al ritmo del sonido.
   const boardHost = h('div', { class: 'fretboard-wrap', style: 'overflow-x:auto' });

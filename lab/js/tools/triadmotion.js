@@ -60,13 +60,13 @@ function mount(root, ctx) {
   const save = () => ctx.storage.set('triadmotion', { ...st, memory: undefined });
   const keyPc = () => parseRoot(st.key)?.pc ?? 0;
 
-  const board = createAnimBoard({ tuning: TUNING, from: 0, to: 15, title: 'Tríadas en movimiento' });
-  board.el.classList.add('is-clickable');
+  const board = createAnimBoard({ tuning: TUNING, from: 0, to: 19, title: 'Tríadas en movimiento' });
+  board.el.classList.add('is-clickable', 'triad-board');
   // Partitura y tablatura de alphaTab; el sonido lo pone el reproductor animado
   // y el cursor de la partitura sigue al paso que suena.
   const scoreHost = h('div', { class: 'triad-score' });
   // Sin cursor ni barra de progreso: se iluminan las notas que hay que tocar.
-  const score = createScore(scoreHost, { stave: 'scoretab', scale: 0.85, cursor: false });
+  const score = createScore(scoreHost, { stave: 'scoretab', scale: 0.85, cursor: false, neck: false });
   ctx.onCleanup(() => score.destroy());
   const scoreBox = h('div', { class: 'stack' }, scoreToolbar(score, { playback: false, layout: false }), scoreHost);
   let firstBeat = [];

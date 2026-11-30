@@ -99,7 +99,6 @@ function buildNav() {
           { class: 'nav-link', href: `#/${t.id}`, dataset: { tool: t.id } },
           h('span', { class: 'nav-ico' }, t.icon),
           t.title,
-          t.isNew ? h('span', { class: 'nav-new' }, 'NUEVO') : null,
         )),
       ),
     );

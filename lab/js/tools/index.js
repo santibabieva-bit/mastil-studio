@@ -39,6 +39,7 @@ import theorymotion from './theorymotion.js';
 import neckgames from './neckgames.js';
 import callresponse from './callresponse.js';
 import phrasestudio from './phrasestudio.js';
+import cagedlayers from './cagedlayers.js';
 
 export const GROUPS = [
   { id: 'neck', label: 'Aprender el mástil' },
@@ -49,7 +50,7 @@ export const GROUPS = [
 ];
 
 export const TOOLS = [
-  navigator, animneck, theorymotion, neckgames, blind, neckmap, triadmotion, triads, quiz, chords,
+  navigator, cagedlayers, animneck, theorymotion, neckgames, blind, neckmap, triadmotion, triads, quiz, chords,
   curriculum, routine, repertoire, drills, timing, exlib, exercises, audiolab, recorder, metronome, strum, rhythm, vibrato, log,
   jam, callresponse, phrasestudio, backing, tab, score, licks, randomiser, capo,
   ear, earplay, eq, bendlab, tuner,

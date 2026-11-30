@@ -186,16 +186,17 @@ function flat(lists) {
 export function buildSequence(ladder, patternId = 'straight', direction = 'up') {
   const pattern = PATTERNS[patternId] ?? PATTERNS.straight;
   if (ladder.length < 2) return [];
-  const forward = pattern.build(ladder.length).filter((i) => i >= 0 && i < ladder.length);
-  const mapUp = (indices) => indices.map((i) => ({ ...ladder[i] }));
-  if (direction === 'up') return mapUp(forward);
-  const reversed = [...ladder].reverse();
-  const backIndices = pattern.build(reversed.length).filter((i) => i >= 0 && i < reversed.length);
-  const down = backIndices.map((i) => ({ ...reversed[i] }));
+  return runPattern(ladder, pattern.build, direction);
+}
+
+/** Recorre la escalera con un patrón de índices; en la ida y vuelta no repite la nota de giro. */
+export function runPattern(ladder, indexFn, direction = 'up') {
+  const run = (list) => indexFn(list.length).filter((i) => i >= 0 && i < list.length).map((i) => ({ ...list[i] }));
+  if (direction === 'up') return run(ladder);
+  const down = run([...ladder].reverse());
   if (direction === 'down') return down;
-  // Ida y vuelta: evitamos repetir la nota de giro.
-  const up = mapUp(forward);
-  if (down.length && up.length && down[0].midi === up[up.length - 1].midi) down.shift();
+  const up = run(ladder);
+  if (up.length && down.length && up[up.length - 1].midi === down[0].midi) down.shift();
   return [...up, ...down];
 }
 

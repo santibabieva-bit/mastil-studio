@@ -2,7 +2,7 @@
 
 import {
   PERMUTATION3_NAMES, PERMUTATION_NAMES, DIRECTIONS, EXERCISES, EX_FAMILIES, availablePairs, buildExercise, exerciseById,
-  exercisesByFamily, fingeringLine, stringPairLabel, cagedShapes, cagedPairs, cagedBoard, CAGED_COLORS, CAGED_ORDER,
+  exercisesByFamily, fingeringLine, stringPairLabel, cagedShapes, cagedPairs, cagedBoard, CAGED_ORDER,
 } from '../core/exlib.js';
 import { INSTRUMENTS, beatsToAlphaTex } from '../core/alphatex.js';
 import { positionLabel, rootPosition } from '../core/exercises.js';
@@ -10,6 +10,7 @@ import { TUNINGS, getTuning } from '../core/music.js';
 import { tabFromSequence, tabToJson } from '../core/tab.js';
 import { coerce } from '../core/state.js';
 import { createLiveBoard } from '../ui/liveboard.js';
+import { degreeColor } from '../ui/animboard.js';
 import { chordPcs } from '../core/chords.js';
 import { autoFingers, availableModes, labelPicker } from '../ui/labels.js';
 
@@ -83,8 +84,9 @@ function mount(root, ctx) {
   const listBox = h('div', { class: 'ex-list', role: 'listbox', 'aria-label': 'Ejercicios' });
   const paramBox = h('div', { class: 'stack' });
   const score = createScore(stageScore, {
+    neck: false,
     fingers: st.fingers,
-    onPlaying: (on) => { ctx.engine.notePlaying('exlib', on); if (!on) live.cursor(null); },
+    onPlaying: (on) => { ctx.engine.notePlaying('exlib', on); board.classList.toggle('is-sounding', on); if (!on) live.cursor(null); },
     // mientras suena, el mástil marca el par que toca en cada momento
     onBeat: (beat) => {
       if (!built) return;
@@ -158,7 +160,7 @@ function mount(root, ctx) {
         return {
           s: n.s, f: n.f, kind: isHot ? 'select' : 'note',
           label: n.name,
-          colors: n.zones.length ? n.zones.map((z) => CAGED_COLORS[z]) : ['#8a8272'],
+          colors: [degreeColor(n.midi - built.collection.root.pc)],
           ring: isHot ? '#17231e' : null,
           alpha: isHot ? 1 : row ? (inFocus ? 0.4 : 0.16) : (inFocus ? 0.55 : 0.2),
           role: n.isRoot && !isHot ? 'root' : null,
@@ -170,9 +172,9 @@ function mount(root, ctx) {
     clear(legendBox);
     for (const id of CAGED_ORDER) {
       const spans = shapes.filter((z) => z.id === id).map((z) => `${z.from}-${z.to}`).join(' y ');
-      legendBox.append(h('span', { class: 'chip caged-chip', style: `border-left:10px solid ${CAGED_COLORS[id]}` }, `Forma ${id} · trastes ${spans}`));
+      legendBox.append(h('span', { class: 'chip caged-chip' }, `Forma ${id} · trastes ${spans}`));
     }
-    legendBox.append(h('span', { class: 'hint' }, 'Donde las zonas se solapan, la nota lleva varios colores. Aro rojo = tónica.'));
+    legendBox.append(h('span', { class: 'hint' }, 'Colores: R rojo · 3.ª verde · 5.ª naranja · 7.ª azul · el resto, gris.'));
   }
 
   function updateNav() {

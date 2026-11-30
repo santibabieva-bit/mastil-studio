@@ -110,6 +110,7 @@ const DRILLS = [
   /* ───────────── Púa ───────────── */
   {
     id: 'alt-chromatic',
+    backdrop: 'notes',
     group: 'picking',
     title: 'Púa alterna: cromático 1-2-3-4',
     desc: 'Cuatro trastes seguidos por cuerda, abajo-arriba sin parar, por las seis cuerdas.',
@@ -126,6 +127,7 @@ const DRILLS = [
   },
   {
     id: 'string-crossing',
+    backdrop: 'notes',
     group: 'picking',
     title: 'Cruce de cuerdas con púa alterna',
     desc: 'Notas repartidas entre dos cuerdas vecinas, siempre en alternada. Por fuera la púa rodea las dos cuerdas; por dentro queda atrapada entre ellas.',
@@ -199,6 +201,7 @@ const DRILLS = [
   },
   {
     id: 'skipping',
+    backdrop: ['notes', 'scale'],
     group: 'picking',
     title: 'Saltos de cuerda',
     desc: 'Notas separadas por una cuerda intermedia: el golpe de púa tiene que «saltar» sin tocarla.',
@@ -271,6 +274,7 @@ const DRILLS = [
   /* ───────────── Legato ───────────── */
   {
     id: 'legato',
+    backdrop: ['notes', 'scale', 'scale'],
     group: 'legato',
     title: 'Legato: hammer-ons y pull-offs',
     desc: 'Pica sólo la primera nota de cada cuerda; el resto sale con la mano izquierda.',
@@ -299,6 +303,7 @@ const DRILLS = [
   },
   {
     id: 'trill',
+    backdrop: 'notes',
     group: 'legato',
     title: 'Trinos con cada pareja de dedos',
     desc: 'Alterna dos notas lo más rápido posible usando sólo la mano izquierda. Cada pareja de dedos tiene su variante: las de 3-4 y 2-4 son las que más cuestan.',
@@ -321,6 +326,7 @@ const DRILLS = [
   },
   {
     id: 'open-pulloffs',
+    backdropRoot: 4, // siempre en Mi menor
     group: 'legato',
     title: 'Ligados con cuerdas al aire (Mi menor)',
     desc: 'El clásico «0h3p0»: la cuerda al aire, hammer-on y pull-off de vuelta, por las seis cuerdas con las notas de la pentatónica de Mi menor.',
@@ -342,6 +348,7 @@ const DRILLS = [
   /* ───────────── Manos ───────────── */
   {
     id: 'independence',
+    backdrop: 'notes',
     group: 'hands',
     title: 'Independencia de dedos (24 permutaciones)',
     desc: 'Todas las ordenaciones de 1-2-3-4. Cambia de permutación con el selector.',
@@ -353,6 +360,7 @@ const DRILLS = [
   },
   {
     id: 'spider',
+    backdrop: 'notes',
     group: 'hands',
     title: 'La araña: dedos en cuerdas alternas',
     desc: 'Dos dedos en una cuerda y otros dos en la vecina, siempre un dedo por traste. Obliga a mover cada dedo sin arrastrar a los demás.',
@@ -492,7 +500,18 @@ export function buildDrill(id, { tuning, root = 9, startFret = 5, variant = 0, q
   const drill = drillById(id);
   let events = drill.build({ tuning, root, startFret, variant, quality });
   if (drill.picking === 'alternate' || drill.picking === 'economy') events = assignPicking(events, drill.picking);
-  return { drill, events };
+  return { drill, events, backdrop: drillBackdrop(drill, { root, variant }) };
+}
+
+/**
+ * Qué fondo lleva el mástil que acompaña al drill: la escala de la posición
+ * (`mode: 'scale'`, con su tónica) o sólo las notas del patrón (`'notes'`)
+ * para los ejercicios mecánicos de trastes fijos, que no están en ninguna escala.
+ */
+export function drillBackdrop(drill, { root = 9, variant = 0 } = {}) {
+  const b = drill.backdrop ?? 'scale';
+  const mode = Array.isArray(b) ? b[vi(variant, b.length)] : b;
+  return { mode, rootPc: drill.backdropRoot ?? root };
 }
 
 /** MIDI de cada evento. */

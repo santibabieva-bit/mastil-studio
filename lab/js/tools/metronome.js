@@ -55,11 +55,70 @@ function mount(root, ctx) {
     lights.querySelectorAll('.beat-light').forEach((l) => l.classList.remove('is-on'));
   };
 
+  /* Dial circular: arco de 270° de 20 a 320 bpm; se arrastra, se gira con la rueda o con las flechas. */
+  const DIAL = { min: 20, max: 320, cx: 150, cy: 150, r: 124, start: 135, sweep: 270 };
+  const polar = (deg, r = DIAL.r) => [DIAL.cx + r * Math.cos((deg * Math.PI) / 180), DIAL.cy + r * Math.sin((deg * Math.PI) / 180)];
+  const [sx, sy] = polar(DIAL.start);
+  const [ex, ey] = polar(DIAL.start + DIAL.sweep);
+  const arcD = `M ${sx} ${sy} A ${DIAL.r} ${DIAL.r} 0 1 1 ${ex} ${ey}`;
+  const dial = h('div', {
+    class: 'metro-dial', role: 'slider', tabindex: '0', 'aria-label': 'Tempo', 'aria-valuemin': String(DIAL.min), 'aria-valuemax': String(DIAL.max),
+  });
+  dial.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">
+    <circle class="dial-pulse" cx="150" cy="150" r="104"/>
+    <path class="dial-track" d="${arcD}" fill="none" stroke-width="12" stroke-linecap="round"/>
+    <path class="dial-arc" d="${arcD}" fill="none" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
+    <path class="dial-hit" d="${arcD}" fill="none" stroke-width="44"/>
+    <circle class="dial-knob" r="12"/>
+  </svg>`;
+  const dialArc = dial.querySelector('.dial-arc');
+  const dialKnob = dial.querySelector('.dial-knob');
+  dial.append(h('div', { class: 'bpm-display' }, bpmOut, h('div', { class: 'tempo-name' }, 'BPM'), nameOut));
+  function drawDial() {
+    const frac = (state.bpm - DIAL.min) / (DIAL.max - DIAL.min);
+    dialArc.setAttribute('stroke-dashoffset', String(100 - frac * 100));
+    const [kx, ky] = polar(DIAL.start + frac * DIAL.sweep);
+    dialKnob.setAttribute('cx', kx.toFixed(1));
+    dialKnob.setAttribute('cy', ky.toFixed(1));
+    dial.setAttribute('aria-valuenow', String(state.bpm));
+    dial.setAttribute('aria-valuetext', `${state.bpm} bpm, ${tempoName(state.bpm)}`);
+  }
+  drawDial();
+  function bpmFromPointer(e) {
+    const box = dial.getBoundingClientRect();
+    const x = ((e.clientX - box.left) / box.width) * 300 - DIAL.cx;
+    const y = ((e.clientY - box.top) / box.height) * 300 - DIAL.cy;
+    let rel = ((Math.atan2(y, x) * 180) / Math.PI - DIAL.start + 720) % 360;
+    if (rel > DIAL.sweep) rel = rel > DIAL.sweep + (360 - DIAL.sweep) / 2 ? 0 : DIAL.sweep;
+    return Math.round(DIAL.min + (rel / DIAL.sweep) * (DIAL.max - DIAL.min));
+  }
+  dial.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.dial-knob, .dial-hit')) return;
+    dial.setPointerCapture(e.pointerId);
+    dial.classList.add('is-dragging');
+    setBpm(bpmFromPointer(e));
+  });
+  dial.addEventListener('pointermove', (e) => { if (dial.classList.contains('is-dragging')) setBpm(bpmFromPointer(e)); });
+  const endDrag = () => dial.classList.remove('is-dragging');
+  dial.addEventListener('pointerup', endDrag);
+  dial.addEventListener('pointercancel', endDrag);
+  dial.addEventListener('wheel', (e) => { e.preventDefault(); setBpm(state.bpm + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+  dial.addEventListener('keydown', (e) => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (step) { e.preventDefault(); e.stopPropagation(); setBpm(state.bpm + step); }
+  });
+  function pulseDial(strong) {
+    dial.classList.remove('is-beat', 'is-beat-strong');
+    void dial.offsetWidth;
+    dial.classList.add(strong ? 'is-beat-strong' : 'is-beat');
+  }
+
   let bpmSlider;
   function setBpm(value, { fromTrainer = false } = {}) {
     state.bpm = clampBpm(value);
     bpmOut.textContent = String(state.bpm);
     nameOut.textContent = tempoName(state.bpm);
+    drawDial();
     if (bpmSlider) bpmSlider.setValue(state.bpm);
     if (!fromTrainer) {
       ctx.session.set({ bpm: state.bpm });
@@ -135,6 +194,7 @@ function mount(root, ctx) {
         if (within === 0) {
           engine.at(time, () => {
             lights.querySelectorAll('.beat-light').forEach((l, i) => l.classList.toggle('is-on', i === beat));
+            if (audible && state.accents[beat] > 0) pulseDial(state.accents[beat] === 2);
           });
         }
         return true;
@@ -166,7 +226,7 @@ function mount(root, ctx) {
     stage.append(
       h('div', { class: 'tool-grid tool-grid--rev' },
         h('section', { class: 'panel stack' },
-          h('div', { class: 'bpm-display' }, bpmOut, h('div', { class: 'tempo-name' }, 'BPM'), nameOut),
+          dial,
           h('div', { class: 'row', style: 'justify-content:center' }, adj(-10), adj(-1), adj(1), adj(10)),
           bpmSlider,
           lights,

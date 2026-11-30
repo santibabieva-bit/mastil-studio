@@ -49,7 +49,7 @@ export function applyTheme() {
   const { page, diagram } = resolveThemes();
   root.dataset.theme = page;
   root.dataset.diagram = diagram;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page === 'dark' ? '#121513' : '#17251f');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page === 'dark' ? '#161618' : '#f4f4f6');
 }
 
 export function setPageTheme(v) { write(PAGE_KEY, v); applyTheme(); }

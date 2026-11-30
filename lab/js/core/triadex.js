@@ -113,12 +113,12 @@ export function chordStep(v, chord, d = 2, extra = {}) {
 
 const note = (s, f, extra = {}) => ({ s, f, midi: STD[s] + f, ...extra });
 
-export function candidates(chord, setIdx, { win = null, inversion = null, open = false } = {}) {
+export function candidates(chord, setIdx, { win = null, inversion = null, open = false, maxFret = MAX_FRET } = {}) {
   // Acordes «libres» (chord.pcs): cualquier grupo de tres notas, con la inversión según el bajo.
   let list = chord.pcs
-    ? stringSetVoicings({ tuning: STD, pcs: chord.pcs, rootPc: chord.rootPc, maxFret: MAX_FRET, maxSpan: 4 })
+    ? stringSetVoicings({ tuning: STD, pcs: chord.pcs, rootPc: chord.rootPc, maxFret, maxSpan: 4 })
       .filter((v) => v.strings[0] === SETS[setIdx][0] && (inversion == null || v.inversion === inversion) && !(v.notes.some((n) => n.f === 0) && v.high > 5))
-    : voicingsOnSet({ tuning: STD, rootPc: chord.rootPc, typeId: chord.typeId, set: SETS[setIdx], inversion, maxFret: MAX_FRET });
+    : voicingsOnSet({ tuning: STD, rootPc: chord.rootPc, typeId: chord.typeId, set: SETS[setIdx], inversion, maxFret });
   if (win) list = list.filter((v) => v.notes.every((n) => n.f >= win.from - 1 && n.f <= win.to + 1) && v.notes.some((n) => n.f >= win.from && n.f <= win.to));
   if (open) return list;
   // Formas móviles (sin cuerdas al aire), salvo que no quede otra.
@@ -153,23 +153,35 @@ export function leadPath(chords, candFor, { startCost = (v) => avgFret(v) * 0.05
   return out;
 }
 
-/** Cadena de inversiones subiendo por el mástil en un juego de cuerdas: F → 1.ª → 2.ª → F… */
-export function inversionLadder(chord, setIdx, { maxFret = MAX_FRET, startInv = null } = {}) {
-  const all = candidates(chord, setIdx).filter((v) => v.high <= maxFret);
+/** Cadena de inversiones subiendo por el mástil en un juego de cuerdas: F → 1.ª → 2.ª → F una octava arriba. */
+export function inversionLadder(chord, setIdx, { maxFret = MAX_FRET, startInv = null, octave = true } = {}) {
+  // Con la octava, las tres primeras formas pueden pasar del traste 15 (el mástil se alarga).
+  const all = candidates(chord, setIdx, { maxFret: octave ? 24 : maxFret }).filter((v) => v.high <= (octave ? 24 : maxFret));
   if (!all.length) return [];
   const sorted = all.sort((a, b) => avgFret(a) - avgFret(b));
   let cur = startInv == null ? sorted[0] : (sorted.find((v) => v.inversion === startInv) ?? sorted[0]);
   const out = [cur];
   const n = CHORD_TYPES[chord.typeId].intervals.length;
   for (;;) {
+    if (octave && out.length === n) break;
     const want = (cur.inversion + 1) % n;
     const next = sorted.find((v) => v.inversion === want && avgFret(v) > avgFret(cur) + 0.5);
     if (!next) break;
     out.push(next);
     cur = next;
   }
+  // Cierra el ciclo con la primera forma una octava más arriba (cuatro posiciones por grupo).
+  if (octave && out.length === n) out.push(octaveUp(out[0]));
   return out;
 }
+
+/** La misma forma doce trastes más arriba. */
+export const octaveUp = (v) => ({
+  ...v,
+  notes: v.notes.map((x) => ({ ...x, f: x.f + 12 })),
+  low: v.low + 12,
+  high: v.high + 12,
+});
 
 /** Ventanas CAGED de una tónica (solo la primera aparición de cada forma que quepa). */
 export function cagedWindows(rootPc, maxFret = MAX_FRET) {
@@ -417,7 +429,8 @@ function spreadTriads(p) {
   const chord = { rootPc: p.rootPc, typeId, name: chordName(p.rootPc, typeId) };
   const steps = [];
   for (const si of setsOf(p.set === 'all' ? 1 : p.set)) {
-    for (const v of inversionLadder(chord, si)) {
+    // Sin la octava: arriba del 15 la forma abierta ya no cabe en el mástil.
+    for (const v of inversionLadder(chord, si, { octave: false })) {
       const sp = spreadVoicing(v, p.rootPc);
       steps.push(chordStep(v, chord, p.beats, { label: 'cerrada' }));
       if (sp) steps.push({ ...chordStep(sp, chord, p.beats, { label: 'abierta' }), set: -1 });

@@ -36,15 +36,24 @@ const MAX_WIDTH = 1240;
 
 export const ROLE_COLORS = { root: COLORS.root, third: COLORS.third, fifth: COLORS.fifth, seventh: COLORS.seventh };
 
-/** Círculo repartido en sectores iguales, uno por color. */
-function pie(cx, cy, r, colors) {
+/**
+ * Círculo repartido en franjas verticales iguales, una por color, de
+ * izquierda a derecha: el primer color es el de la zona más grave del mástil
+ * (a la izquierda) y el último el de la más aguda. Devuelve los trazados.
+ */
+export function stripPaths(cx, cy, r, colors) {
   const n = colors.length;
+  const yAt = (x) => Math.sqrt(Math.max(0, r * r - x * x));
   return colors.map((color, i) => {
-    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-    const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / n;
-    const p = (a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
-    return `<path d="M${cx} ${cy} L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z" fill="${color}"/>`;
-  }).join('');
+    const x0 = -r + (2 * r * i) / n;
+    const x1 = -r + (2 * r * (i + 1)) / n;
+    const P = (x, y) => `${(cx + x).toFixed(2)} ${(cy + y).toFixed(2)}`;
+    const d = `M${P(x0, -yAt(x0))} A${r} ${r} 0 0 1 ${P(x1, -yAt(x1))} L${P(x1, yAt(x1))} A${r} ${r} 0 0 1 ${P(x0, yAt(x0))} Z`;
+    return { d, color };
+  });
+}
+function pie(cx, cy, r, colors) {
+  return stripPaths(cx, cy, r, colors).map((p) => `<path d="${p.d}" fill="${p.color}"/>`).join('');
 }
 
 function esc(text) {
@@ -221,7 +230,7 @@ export function renderFretboard(o) {
     const zoned = Array.isArray(n.colors) && n.colors.length > 0;
     if (zoned) { fill = n.colors[0]; stroke = n.ring ?? '#fffdf8'; sw = n.ring ? 3 : 1.2; }
     const dot = zoned && n.colors.length > 1
-      ? pie(cx, cy, radius, n.colors) + `<circle class="note-dot" cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`
+      ? pie(cx, cy, radius, lefty ? [...n.colors].reverse() : n.colors) + `<circle class="note-dot" cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`
       : `<circle class="note-dot" cx="${cx}" cy="${cy}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
     noteParts.push(
       `<g data-pos="${n.s}-${n.f}" opacity="${opacity}" pointer-events="none">`

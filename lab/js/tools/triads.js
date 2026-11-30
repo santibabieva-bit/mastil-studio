@@ -120,10 +120,18 @@ function mount(root, ctx) {
         segmented(sets.map((s, i) => ({ value: i, label: stringSetLabel(s) })), state.setIndex, (v) => { state.setIndex = Number(v); refresh(); draw(); })),
       legend(),
     );
+    // Las tres inversiones en una sola cuadrícula compacta: una fila por inversión, todo a la vista.
+    // Con muchas posiciones por inversión, diagramas más bajos y de dos en dos para que todo quepa.
+    const most = Math.max(...Object.values(by).map((l) => Math.min(6, l.length)));
+    const size = most > 2 ? '--card-h:112px;--card-min:105px' : '--card-h:160px;--card-min:150px';
+    const grid = h('section', { class: 'panel inv-grid', style: `--cols:${Object.keys(by).length};${size}` });
     for (const [inv, list] of Object.entries(by)) {
-      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, `${INVERSION_LABELS[inv]} · trastes ${v.low || 0}–${v.high}`));
-      box.append(h('section', { class: 'panel stack' }, h('h2', {}, INVERSION_LABELS[inv]), cards.length ? h('div', { class: 'row' }, cards) : h('p', { class: 'hint' }, 'Sin voicing cómodo en este juego de cuerdas.')));
+      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, `trastes ${v.low || 0}–${v.high}`));
+      grid.append(h('div', { class: 'inv-row' },
+        h('h3', {}, INVERSION_LABELS[inv]),
+        cards.length ? h('div', { class: 'inv-cards' }, cards) : h('p', { class: 'hint' }, 'Sin voicing cómodo en este juego de cuerdas.')));
     }
+    box.append(grid);
   }
 
   function viewScale(box) {
@@ -190,7 +198,7 @@ function mount(root, ctx) {
     );
     if (!path.length) { box.append(h('p', { class: 'hint' }, 'No encontré un camino cómodo para esta progresión.')); return; }
     const total = path.reduce((s, x) => s + x.move, 0);
-    box.append(h('div', { class: 'row' }, path.map((step) => voicingCard(step.voicing, chordTones(step.chord.rootPc, step.chord.typeId), prettyNote(step.chord.symbol), h('div', { class: 'hint' }, step.move ? `movimiento ${step.move}` : 'inicio')))));
+    box.append(h('div', { class: 'inv-cards' }, path.map((step) => voicingCard(step.voicing, chordTones(step.chord.rootPc, step.chord.typeId), prettyNote(step.chord.symbol), h('div', { class: 'hint' }, step.move ? `movimiento ${step.move}` : 'inicio')))));
     box.append(
       h('p', { class: 'hint' }, `Movimiento total: ${Math.round(total * 10) / 10}.`),
       h('div', { class: 'row' }, button('▶ Oír el recorrido', { variant: 'accent', onClick: async () => {

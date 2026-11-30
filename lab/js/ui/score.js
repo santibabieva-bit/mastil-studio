@@ -5,6 +5,7 @@
  */
 
 import { button, h, segmented, select, toggle } from './dom.js';
+import { beatsToNeck, createTabNeck } from './tabneck.js';
 
 const VENDOR = new URL('../../vendor/alphatab/', import.meta.url);
 let modulePromise = null;
@@ -29,13 +30,23 @@ const PLAYING = 1;
 
 /**
  * @param {HTMLElement} host contenedor (se crea dentro el área de render)
- * @param {object} o { stave, layout, scale, fingers, onState, onError, onLoaded, onBeat, scroll }
+ * @param {object} o { stave, layout, scale, fingers, onState, onError, onLoaded, onBeat, scroll, neck, backdrop }
+ *   neck: false quita el mástil animado que acompaña a la tab (para vistas que ya tienen el suyo).
+ *   backdrop: () => ({ rootPc, mode }) tónica conocida y tipo de fondo del mástil ('scale' o 'notes').
  */
 export function createScore(host, o = {}) {
+  const neckHost = h('div', { class: 'tab-neck-host' });
   const wrap = h('div', { class: 'score-scroll' });
   const surface = h('div', { class: 'at-host' });
   wrap.append(surface);
+  if (o.neck !== false) host.append(neckHost);
   host.append(wrap);
+  const neck = o.neck !== false ? createTabNeck(neckHost) : null;
+  const loadNeck = () => {
+    if (!neck || !state.score) return;
+    const data = beatsToNeck(state.score, state.beats);
+    if (data) neck.load({ ...data, ...(o.backdrop?.() ?? {}) });
+  };
   const follow = h('div', { class: 'at-follow', hidden: true });
   const marks = h('div', { class: 'at-note-marks' });
 
@@ -114,6 +125,7 @@ export function createScore(host, o = {}) {
       state.score = score;
       state.error = null;
       state.beats = collectBeats(score);
+      loadNeck();
       o.onLoaded?.(score);
       emit();
     });
@@ -134,11 +146,15 @@ export function createScore(host, o = {}) {
       const playing = e.state === PLAYING;
       if (playing !== state.playing) {
         state.playing = playing;
+        if (!playing) neck?.clear();
         o.onPlaying?.(playing);
       }
       emit();
     });
-    api.playedBeatChanged?.on((beat) => o.onBeat?.(beat));
+    api.playedBeatChanged?.on((beat) => {
+      neck?.show(state.beats.indexOf(beat));
+      o.onBeat?.(beat);
+    });
     api.metronomeVolume = 0;
     api.countInVolume = 0;
     return api;
@@ -227,6 +243,7 @@ export function createScore(host, o = {}) {
      */
     seekBeat(n) {
       if (state.playing || state.destroyed) return;
+      neck?.show(n);
       const beat = state.beats[n];
       const found = beat && state.bounds ? state.bounds.findBeat(beat) : null;
       if (!found) return;
@@ -243,6 +260,7 @@ export function createScore(host, o = {}) {
     },
     hideFollow() {
       follow.hidden = true;
+      neck?.clear();
       marks.replaceChildren();
     },
     /**
@@ -252,6 +270,7 @@ export function createScore(host, o = {}) {
     highlightBeat(n) {
       marks.replaceChildren();
       if (state.destroyed) return false;
+      neck?.show(n);
       const beat = state.beats[n];
       const lookup = state.bounds;
       if (!beat || !lookup) return false;
@@ -279,6 +298,10 @@ export function createScore(host, o = {}) {
       if (left < wrap.scrollLeft || left > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = Math.max(0, left - 80);
       return true;
     },
+    /** Quita el resaltado del mástil (al parar un ejercicio que suena con el motor del Lab). */
+    clearNeck() { neck?.clear(); },
+    /** Vuelve a elegir la escala de fondo (p. ej. al cambiar de tonalidad). */
+    refreshNeck: loadNeck,
     downloadMidi: () => withApi((api) => api.downloadMidi()),
     destroy() {
       state.destroyed = true;
@@ -288,6 +311,7 @@ export function createScore(host, o = {}) {
         state.api?.destroy();
       } catch { /* ya destruido */ }
       wrap.remove();
+      neckHost.remove();
     },
   };
   (globalThis.__labScores ??= []).push(controller); // depuración desde la consola

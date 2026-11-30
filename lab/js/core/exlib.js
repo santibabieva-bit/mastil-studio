@@ -17,7 +17,7 @@ import { arpeggioPositions } from './triads.js';
 import { approachFinger, fingerDouble, withFingers } from './fingers.js';
 import { independenceEvents, permutations24 } from './drills.js';
 import {
-  PATTERNS, defaultPerString, intervalPattern, ladderPerString, rootPosition, positionLabel,
+  PATTERNS, defaultPerString, intervalPattern, ladderPerString, rootPosition, positionLabel, runPattern,
 } from './exercises.js';
 
 export const EX_FAMILIES = [
@@ -87,13 +87,7 @@ function ladderFor(o, collection, positionOverride = null) {
 
 /** Aplica un generador de índices sobre la escalera según la dirección. */
 function directed(ladder, indexFn, direction = 'up') {
-  const run = (list) => indexFn(list.length).filter((i) => i >= 0 && i < list.length).map((i) => ({ ...list[i] }));
-  if (direction === 'up') return run(ladder);
-  const down = run([...ladder].reverse());
-  if (direction === 'down') return down;
-  const up = run(ladder);
-  if (up.length && down.length && up[up.length - 1].midi === down[0].midi) down.shift();
-  return [...up, ...down];
+  return runPattern(ladder, indexFn, direction);
 }
 
 /* ───────────── dobles cuerdas ───────────── */
@@ -208,7 +202,8 @@ export function cagedBoard({ tuning, collection, maxFret = 17 }) {
       const midi = tuning[s] + f;
       const note = collection.noteByPc.get(mod(midi, 12));
       if (!note) continue;
-      const zones = [...new Set(CAGED_ORDER.filter((id) => shapes.some((z) => z.id === id && f >= z.from && f <= z.to)))];
+      // Zonas que contienen el traste, de la más grave a la más aguda (así se pinta la nota: izquierda → derecha).
+      const zones = [...new Set(shapes.filter((z) => f >= z.from && f <= z.to).sort((a, b) => (a.from + a.to) - (b.from + b.to)).map((z) => z.id))];
       notes.push({ s, f, midi, name: note.name, zones, isRoot: note.pc === collection.root.pc });
     }
   }
