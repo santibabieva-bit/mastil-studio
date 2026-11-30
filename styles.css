@@ -1330,3 +1330,18 @@ body { font-feature-settings: "cv11", "ss01"; letter-spacing: -0.006em; }
 :root[data-theme="dark"] .preview-panel { border-color: var(--line); }
 :root[data-theme="dark"] .preview-panel { background: radial-gradient(circle at 86% -4%, rgba(255, 164, 27, 0.08), transparent 28rem), #1c1c1f; }
 :root[data-theme="dark"] .query-panel { background: radial-gradient(circle at 106% -10%, rgba(255, 164, 27, 0.2), transparent 17rem), #1e1e21; }
+
+/* Selector de tema (el mismo que en Mástil Lab) */
+.btn-outline { color: var(--ink); background: transparent; border-color: var(--line); }
+.btn-outline:hover { border-color: var(--ink-muted); }
+.btn-sm { min-height: 34px; padding: 0 13px; font-size: 12px; }
+.theme-menu { position: relative; }
+.theme-menu > summary { list-style: none; cursor: pointer; }
+.theme-menu > summary::-webkit-details-marker { display: none; }
+.theme-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(92vw, 360px); padding: 14px; display: grid; gap: 12px; color: var(--ink); background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+.theme-pop .field { margin: 0; }
+.theme-pop .legend { display: block; margin-bottom: 7px; color: var(--ink-soft); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.theme-swatch { display: grid; gap: 4px; padding: 6px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; color: var(--ink); }
+.theme-swatch.is-active { border-color: var(--orange); }
+.theme-swatch svg { width: 100%; height: auto; border-radius: 6px; display: block; }

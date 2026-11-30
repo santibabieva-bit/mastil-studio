@@ -9,6 +9,7 @@ import {
 } from './theory.js';
 import { parseQuery } from './parser.js';
 import { buildDiagram } from './diagram.js';
+import { applyTheme, resolveThemes, themeMenu, watchSystemTheme } from '../lab/js/ui/theme.js';
 
 const DEFAULT_STATE = {
   rootValue: 'A',
@@ -278,6 +279,8 @@ function render({ announce = false } = {}) {
       circleScale: state.circleScale,
       noteTextScale: state.noteTextScale,
       typeScale: state.typeScale,
+      // Tema de los diagramas, el mismo que en Mástil Lab.
+      theme: resolveThemes().diagram,
     },
   });
 
@@ -657,7 +660,20 @@ function bindEvents() {
   elements.downloadPng.addEventListener('click', downloadPng);
 }
 
+/** Botón «Tema» (página y diagramas, compartido con el Lab) y redibujo al cambiarlo. */
+function bindTheme() {
+  applyTheme();
+  watchSystemTheme();
+  document.querySelector('.topbar-meta')?.prepend(themeMenu());
+  let last = `${document.documentElement.dataset.theme}|${document.documentElement.dataset.diagram}`;
+  new MutationObserver(() => {
+    const now = `${document.documentElement.dataset.theme}|${document.documentElement.dataset.diagram}`;
+    if (now !== last) { last = now; render(); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-diagram'] });
+}
+
 function init() {
+  bindTheme();
   populateRoots();
   syncControls();
   bindEvents();

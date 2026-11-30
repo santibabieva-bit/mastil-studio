@@ -6,10 +6,9 @@
  */
 
 import { ROOT_CHOICES, parseRoot, prettyNote } from '../core/music.js';
-import { CAGED_COLORS } from '../core/exlib.js';
 import {
   INVERSION_LABELS, PROGRESSIONS, QUALITIES, QUALITY_LABEL, ROLE_LABEL, SETS, TRIAD_EXERCISES, TRIAD_FAMILIES,
-  buildTriadExercise, cagedWindows, checkDrill, chordStep, describeStep, diatonic, drillQuestion, earQuestion,
+  buildTriadExercise, cagedWindows, positionNotes, checkDrill, chordStep, describeStep, diatonic, drillQuestion, earQuestion,
   recordDrill, scaleDegree, setName, stepsToBeats, triadExercise, voiceMoves,
 } from '../core/triadex.js';
 import { beatsToAlphaTex } from '../core/alphatex.js';
@@ -31,6 +30,14 @@ import { header } from './common.js';
 const TUNING = [64, 59, 55, 50, 45, 40];
 const ROLE_COLOR = { root: COLORS.root, third: COLORS.third, fifth: COLORS.fifth, pass: '#8a8272', other: COLORS.note };
 const CAGED_IDS = ['C', 'A', 'G', 'E', 'D'];
+/** Ejercicios que recorren posiciones CAGED (llevan fondo con las notas de la posición). */
+const CAGED_EXERCISES = ['inv-v', 'scale-v', 'prog-caged', 'caged-walk', 'daily'];
+const BACKDROPS = [
+  { value: 'none', label: 'Nada', legend: '' },
+  { value: 'triad', label: 'Tríada', legend: 'tríada de la posición' },
+  { value: 'pent', label: 'Pentatónica', legend: 'pentatónica de la posición' },
+  { value: 'scale', label: 'Escala', legend: 'escala de la posición' },
+];
 
 function mount(root, ctx) {
   const { engine } = ctx;
@@ -55,6 +62,7 @@ function mount(root, ctx) {
     bass: saved.bass ?? false,
     click: saved.click ?? true,
     loop: saved.loop ?? false,
+    backdrop: saved.backdrop ?? (saved.position === false ? 'none' : 'scale'),
     memory: false,
   };
   const save = () => ctx.storage.set('triadmotion', { ...st, memory: undefined });
@@ -131,8 +139,9 @@ function mount(root, ctx) {
       : s.kind === 'pass' ? `Nota de paso: ${noteName(sounding[sounding.length - 1].midi)} (de la escala)`
         : s.kind === 'rest' || s.kind === 'orn' ? describeStep(s)
           : `${s.chord?.name ?? ''} · ${sounding[0] ? noteName(sounding[0].midi) : ''}`;
-    if (s.shape) board.zones([{ from: s.shape.from, to: s.shape.to, color: s.shape.color ?? CAGED_COLORS[s.shape.id], label: s.shape.label ?? `Forma ${s.shape.id}`, alpha: 0.13 }]);
+    if (s.shape) board.zones([{ from: s.shape.from, to: s.shape.to, color: s.shape.color ?? '#8a8272', label: s.shape.label ?? `Forma ${s.shape.id}`, alpha: 0.16 }]);
     else board.zones([]);
+    drawPosition(s);
     board.clearArrows();
     board.dots([], 'trail');
     if (s.kind === 'improv') { caption.textContent = describeStep(s); drawImprovMap(s.chord); return; }
@@ -148,6 +157,25 @@ function mount(root, ctx) {
       }
       for (const c of common) board.pulse(c.s, c.f, COLORS.seventh);
     }
+  }
+
+  /**
+   * Debajo de la tríada, las notas de su posición CAGED (la tríada de la
+   * tónica, la pentatónica o la escala; tónicas con aro rojo): así se ve en
+   * qué posición está la forma.
+   */
+  function drawPosition(s) {
+    if (!s?.shape || st.backdrop === 'none' || s.shape.color) { board.dots([], 'backdrop'); return; }
+    const ex = triadExercise(st.ex);
+    // En la tonalidad: la de la tonalidad (mayor); con un acorde suelto, la de su tónica y calidad.
+    const inKey = ex.params.includes('key') || st.ex === 'daily';
+    const rootPc = st.ex === 'daily' ? dailyKey() : inKey ? keyPc() : s.chord.rootPc;
+    const quality = inKey ? 'maj' : s.chord.typeId;
+    board.dots(positionNotes(s.shape, rootPc, quality, st.backdrop).map((n) => ({
+      key: `bg-${n.s}-${n.f}`, s: n.s, f: n.f, label: '',
+      fill: COLORS.ghost, stroke: n.isRoot ? COLORS.root : COLORS.ghost, strokeWidth: n.isRoot ? 2.4 : 1,
+      alpha: 0.8, scale: 0.68,
+    })), 'backdrop');
   }
 
   const labelPick = labelPicker({ ctx, available: () => availableModes({ chord: true, finger: true }), onChange: () => player.setOptions({ labels: labelOf }) });
@@ -262,6 +290,7 @@ function mount(root, ctx) {
     drill = null;
     board.clear();
     board.zones([]);
+    board.dots([], 'backdrop');
     clear(stage);
     if (ex.interactive) {
       steps = [];
@@ -541,7 +570,7 @@ function mount(root, ctx) {
     }
     if (ps.has('set')) {
       const opts = SETS.map((_, i) => ({ value: String(i), label: `Cuerdas ${setName(i)}` }));
-      if (['inv-h', 'quality', 'scale-h', 'prog-caged', 'prog-sets', 'passing', 'drill', 'tempo', 'hand', 'pedal', 'chromatic', 'bassline', 'sus', 'song'].includes(st.ex)) opts.push({ value: 'all', label: 'Todos los grupos' });
+      if (['inv-h', 'quality', 'scale-h', 'prog-caged', 'prog-sets', 'passing', 'drill', 'tempo', 'hand', 'pedal', 'chromatic', 'bassline', 'sus', 'song', 'caged-walk'].includes(st.ex)) opts.push({ value: 'all', label: 'Todos los grupos' });
       paramBox.append(f('Grupo de cuerdas', select(opts, String(val('set')), (v) => set('set')(v === 'all' ? 'all' : Number(v)))));
     }
     if (ps.has('inversion')) {
@@ -557,6 +586,14 @@ function mount(root, ctx) {
       });
       opts.push({ value: 'all', label: 'Las cinco, por el mástil' });
       paramBox.append(f('Posición CAGED', select(opts, val('shape'), set('shape'))));
+    }
+    if (CAGED_EXERCISES.includes(st.ex)) {
+      paramBox.append(f('Notas de la posición CAGED', segmented(BACKDROPS.map((b) => ({ value: b.value, label: b.label })), st.backdrop, (v) => {
+        st.backdrop = v;
+        save();
+        syncBackdropLegend();
+        drawPosition(steps[Math.max(0, player.index)]);
+      })));
     }
     if (ps.has('progression')) paramBox.append(f('Progresión', select(PROGRESSIONS.map((p) => ({ value: p.id, label: p.label })), val('progression'), set('progression'))));
     if (ps.has('pedal')) {
@@ -590,6 +627,13 @@ function mount(root, ctx) {
     );
   }
 
+  const backdropLegend = h('span', {}, h('i', { style: `background:${COLORS.ghost};opacity:.6` }), h('b', { style: 'font-weight:inherit' }, ''));
+  function syncBackdropLegend() {
+    const b = BACKDROPS.find((x) => x.value === st.backdrop);
+    backdropLegend.hidden = !CAGED_EXERCISES.includes(st.ex) || !b?.legend;
+    backdropLegend.lastChild.textContent = b?.legend ?? '';
+  }
+
   function drawLegend() {
     clear(legend);
     legend.append(
@@ -598,6 +642,7 @@ function mount(root, ctx) {
       h('span', {}, h('i', { style: `background:${COLORS.fifth}` }), '5 quinta'),
       h('span', {}, h('i', { style: `background:${COLORS.seventh}` }), 'nota común (late)'),
       h('span', {}, h('i', { style: 'background:var(--surface);border:2px dashed #df812f' }), 'forma siguiente'),
+      backdropLegend,
     );
   }
 
@@ -667,6 +712,7 @@ function mount(root, ctx) {
   const pcKeyName = (pc) => ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][pc];
 
   function refresh() {
+    syncBackdropLegend();
     drawPlan();
     drawList();
     drawParams();
@@ -704,7 +750,7 @@ export default {
   title: 'Tríadas en movimiento',
   group: 'neck',
   icon: '🔺',
-  summary: '31 ejercicios de tríadas animados (formas, tonalidad, conducción de voces, armonía, ritmo, velocidad, oído e improvisación) y un plan intensivo de 4 semanas.',
+  summary: '32 ejercicios de tríadas animados (formas, tonalidad, conducción de voces, armonía, ritmo, velocidad, oído e improvisación) y un plan intensivo de 4 semanas.',
   isNew: true,
   mount,
 };

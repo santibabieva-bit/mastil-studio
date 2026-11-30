@@ -29,7 +29,7 @@ export function degreeColor(interval) {
   if (i === 10 || i === 11) return COLORS.seventh;
   return '#8a8272';
 }
-const LAYERS = ['zones', 'hand', 'preview', 'trail', 'links', 'arrows', 'notes', 'fingers', 'fx'];
+const LAYERS = ['zones', 'backdrop', 'hand', 'preview', 'trail', 'links', 'arrows', 'notes', 'fingers', 'fx'];
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 

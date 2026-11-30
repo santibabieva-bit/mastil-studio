@@ -14,7 +14,7 @@ import {
   bassLine, borrowedRun, chromaticLine, dailyScale, handStill, improvBacking, ornaments, pedalTop, rhythmGroove,
   secondaryRun, songTriads, susResolve, upperStructures,
 } from './triadmore.js';
-import { cagedShapes } from './exlib.js';
+import { cagedSkeleton } from './cagedlayers.js';
 import {
   INVERSION_LABELS, movementBetween, stringSetLabel, stringSets, voicingsOnSet,
 } from './triads.js';
@@ -183,17 +183,50 @@ export const octaveUp = (v) => ({
   high: v.high + 12,
 });
 
-/** Ventanas CAGED de una tónica (solo la primera aparición de cada forma que quepa). */
+/**
+ * Ventanas CAGED de una tónica mayor: la posición de escala de cada forma (la
+ * misma que en «CAGED en capas»), sólo la primera copia entera de cada forma.
+ */
 export function cagedWindows(rootPc, maxFret = MAX_FRET) {
-  const all = cagedShapes({ tuning: STD, collection: { root: { pc: rootPc } }, maxFret });
   const seen = new Set();
   const out = [];
-  for (const z of all) {
-    if (seen.has(z.id) || z.to > maxFret) continue;
+  for (const z of cagedSkeleton(rootPc, 'major', { maxFret })) {
+    if (z.partial || seen.has(z.id)) continue;
     seen.add(z.id);
-    out.push({ id: z.id, from: Math.max(0, z.from), to: z.to, center: (Math.max(0, z.from) + z.to) / 2 });
+    out.push({ id: z.id, from: z.from, to: z.to, center: (z.from + z.to) / 2 });
   }
   return out.sort((a, b) => a.from - b.from);
+}
+
+const MINOR = [0, 2, 3, 5, 7, 8, 10];
+
+const POSITION_SETS = {
+  maj: { triad: [0, 4, 7], pent: [0, 2, 4, 7, 9], scale: MAJOR },
+  m: { triad: [0, 3, 7], pent: [0, 3, 5, 7, 10], scale: MINOR },
+  dim: { triad: [0, 3, 6], pent: [0, 3, 5, 7, 10], scale: MINOR },
+  aug: { triad: [0, 4, 8], pent: [0, 2, 4, 7, 9], scale: MAJOR },
+};
+
+/**
+ * Notas de una posición CAGED: el fondo de referencia que se dibuja bajo las
+ * tríadas para ver en qué posición están. `layer`: 'triad' (la tríada de la
+ * tónica en toda la posición: la forma CAGED), 'pent' (pentatónica) o
+ * 'scale' (escala: mayor para mayor/aumentada, menor natural para menor/disminuida).
+ */
+export function positionNotes(win, rootPc, quality = 'maj', layer = 'scale') {
+  const sets = POSITION_SETS[quality] ?? POSITION_SETS.maj;
+  const minor = quality === 'm' || quality === 'dim';
+  const pcs = new Set((sets[layer] ?? sets.scale).map((x) => mod(rootPc + x, 12)));
+  // Las ventanas son las de la forma mayor; la caja menor llega un traste más arriba.
+  const to = win.to + (minor ? 1 : 0);
+  const out = [];
+  for (let s = 0; s < STD.length; s += 1) {
+    for (let f = Math.max(0, win.from); f <= to; f += 1) {
+      const midi = STD[s] + f;
+      if (pcs.has(mod(midi, 12))) out.push({ s, f, midi, isRoot: mod(midi - rootPc, 12) === 0 });
+    }
+  }
+  return out;
 }
 
 const nearest = (list, center) => list.reduce((best, v) => (!best || Math.abs(avgFret(v) - center) < Math.abs(avgFret(best) - center) ? v : best), null);
@@ -303,6 +336,47 @@ function progCaged(p) {
       startCost: (v) => Math.abs(avgFret(v) - win.center) * 0.3,
     });
     if (path) path.forEach((v, i) => steps.push(chordStep(v, loop[i], p.beats, { shape: win })));
+  }
+  return steps;
+}
+
+/**
+ * Recorre las cinco posiciones CAGED de la tonalidad, de grave a aguda, y en
+ * cada una toca la progresión elegida en un grupo de cuerdas con el menor
+ * movimiento de voces (si no acaba en el I, se cierra con él). Con «todos»
+ * repite el recorrido en 123, 234, 345 y 456.
+ */
+function cagedWalk(p) {
+  const chords = progressionChords(p);
+  const tonic = diatonic(p.keyPc)[0];
+  const cadence = chords[chords.length - 1].rootPc === tonic.rootPc ? chords : [...chords, tonic];
+  const wins = cagedWindows(p.keyPc);
+  const steps = [];
+  const sets = p.set === 'all' || p.set == null ? [0, 1, 2, 3] : [Number(p.set)];
+  for (const si of sets) {
+    // En cada posición, las formas de dentro (al aire si la posición es la abierta) y,
+    // si no cabe ninguna, un traste más allá. Se quedan las más centradas, para
+    // que cada posición tenga sus propias formas aunque las zonas se solapen.
+    const inWin = (c, win) => {
+      const open = win.from === 0;
+      const all = candidates(c, si, { open });
+      // Dentro de la posición; si no cabe, con uno y luego dos trastes de margen (los grupos graves se estiran más).
+      const within = (m) => all.filter((v) => v.notes.every((n) => n.f >= win.from - m && n.f <= win.to + m) && v.notes.some((n) => n.f >= win.from && n.f <= win.to));
+      const list = [0, 1, 2].map(within).find((l) => l.length) ?? [];
+      if (!list.length) return list;
+      const dist = (v) => Math.abs(avgFret(v) - win.center);
+      const best = Math.min(...list.map(dist));
+      return list.filter((v) => dist(v) <= best + 1.5);
+    };
+    const seq = wins
+      .map((win) => cadence.map((c) => ({ c, win })))
+      .filter((group) => group.every(({ c, win }) => inWin(c, win).length))
+      .flat();
+    if (!seq.length) continue;
+    const path = leadPath(seq, ({ c, win }) => inWin(c, win), {
+      startCost: (v) => Math.abs(avgFret(v) - seq[0].win.center) * 0.3,
+    });
+    if (path) path.forEach((v, i) => steps.push(chordStep(v, seq[i].c, p.beats, { shape: seq[i].win })));
   }
   return steps;
 }
@@ -508,6 +582,9 @@ export const TRIAD_EXERCISES = [
   { id: 'prog-caged', family: 'key', title: 'Progresiones en una posición CAGED', run: progCaged, params: ['key', 'progression', 'shape', 'set'], defaults: { progression: 'I-IV-V', shape: 'E', set: 'all' },
     desc: 'La progresión elegida dos veces sin salir de la posición, con la conducción de voces más corta. Las flechas enseñan qué voz se mueve; la nota común late.',
     tip: 'Busca la nota común entre acordes y déjala pisada: el cambio será más rápido y sonará más ligado.' },
+  { id: 'caged-walk', family: 'key', title: 'Progresiones por las cinco posiciones CAGED', run: cagedWalk, params: ['key', 'progression', 'set'], defaults: { progression: 'I-IV-V', set: 0 },
+    desc: 'La progresión elegida en cada una de las cinco posiciones CAGED de la tonalidad, de grave a aguda, en un grupo de cuerdas (o en los cuatro, uno tras otro) y con el menor movimiento de voces. Debajo puedes ver la tríada, la pentatónica o la escala de la posición.',
+    tip: 'Antes de tocar cada posición, localiza la tónica en el fondo: el acorde del I siempre la contiene. Si la progresión no acaba en el I, se cierra con él.' },
   { id: 'prog-sets', family: 'key', title: 'Una progresión en cuatro sitios', run: progSets, params: ['key', 'progression', 'set'], defaults: { progression: 'I-V-vi-IV', set: 'all' },
     desc: 'La misma progresión en 456, 345, 234 y 123, cada vez con el mínimo movimiento.',
     tip: 'Graba una pasada en cada grupo de cuerdas y compáralas: el carácter cambia aunque los acordes sean los mismos.' },

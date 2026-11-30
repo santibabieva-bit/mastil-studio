@@ -108,7 +108,7 @@ export function createLayout(maxFret = CANVAS.fretCount, visual = {}) {
   };
 }
 
-const COLORS = {
+const BASE_COLORS = {
   paper: '#f6f1e6',
   paperDeep: '#eee6d6',
   ink: '#17231e',
@@ -128,7 +128,71 @@ const COLORS = {
   roleSeventh: '#3b78b8',
   orange: '#df812f',
   orangeDeep: '#b65d18',
+  boardTop: '#ffffff',
+  boardBottom: '#f4eee2',
+  noteText: '#fffdf8',
+  rootFill: null,
+  rootText: '#ffffff',
+  tagFill: '#fffaf0',
+  shadow: '#4a3c27',
+  grain: 1,
 };
+
+const DARK_INK = { roleSeventh: '#5b9be0' };
+
+/**
+ * Paletas de los temas de diagrama (los mismos del Lab). «classic» es el
+ * aspecto de siempre; el resto cambia papel, mástil, notas y textos. La
+ * plantilla exportada (SVG y PNG) sale con el tema elegido.
+ */
+export const DIAGRAM_PALETTES = {
+  classic: {},
+  renewed: {
+    paper: '#fffdf8', paperDeep: '#f7f1e4', board: '#fffdf8', boardTop: '#fffdf8', boardBottom: '#fffdf8', boardEdge: '#efe5d2',
+    fret: '#cbbfa8', fretStrong: '#a99c84', string: '#7d7565', inlay: '#d9ccb2', note: '#1c201d', noteBorder: '#fffdf8',
+    rootFill: '#e0483d', root: '#e0483d', orange: '#ff7a1a', orangeDeep: '#d65f0a',
+  },
+  neon: {
+    ...DARK_INK,
+    paper: '#0b0e0d', paperDeep: '#0b0e0d', board: '#0b0e0d', boardTop: '#0b0e0d', boardBottom: '#0b0e0d', boardEdge: '#3dff6e',
+    ink: '#f4f2ec', inkSoft: '#c9cec8', inkMuted: '#8b928a', string: '#d9d6cf', fret: '#eceae4', fretStrong: '#ffffff', inlay: '#59605c',
+    note: '#f6f4ee', noteBorder: '#0b0e0d', noteText: '#121412', rootFill: '#ef4d5a', root: '#ef4d5a', rootText: '#ffffff',
+    orange: '#3dff6e', orangeDeep: '#3dff6e', tagFill: '#0b0e0d', shadow: '#000000', grain: 0,
+  },
+  amber: {
+    ...DARK_INK,
+    paper: '#0b0e0d', paperDeep: '#0b0e0d', board: '#0b0e0d', boardTop: '#0b0e0d', boardBottom: '#0b0e0d', boardEdge: '#ffb02e',
+    ink: '#f4f2ec', inkSoft: '#cfc8bb', inkMuted: '#a49c8e', string: '#d9d6cf', fret: '#eceae4', fretStrong: '#ffffff', inlay: '#5c5548',
+    note: '#f6f4ee', noteBorder: '#0b0e0d', noteText: '#121412', rootFill: '#ff8a2e', root: '#ff8a2e', rootText: '#ffffff',
+    orange: '#ffb02e', orangeDeep: '#ffb02e', tagFill: '#0b0e0d', shadow: '#000000', grain: 0,
+  },
+  night: {
+    ...DARK_INK,
+    paper: '#1b1a19', paperDeep: '#161514', board: '#1b1a19', boardTop: '#22211f', boardBottom: '#1b1a19', boardEdge: '#3a3835',
+    ink: '#f4f1ea', inkSoft: '#cfc9be', inkMuted: '#8d877c', string: '#d6d1c7', fret: '#e9e5dd', fretStrong: '#ffffff', inlay: '#55514b',
+    note: '#f4f1ea', noteBorder: '#1b1a19', noteText: '#1b1a18', orangeDeep: '#f0a560', tagFill: '#2a2826', shadow: '#000000', grain: 0,
+  },
+  wood: {
+    ...DARK_INK,
+    paper: '#2a1d15', paperDeep: '#24160e', board: '#4b2f20', boardTop: '#55362a', boardBottom: '#42291c', boardEdge: '#24160e',
+    ink: '#f6efe0', inkSoft: '#d9c7a8', inkMuted: '#c6ab8b', string: '#e6dccb', fret: '#d8d2c4', fretStrong: '#efe6d2', inlay: '#e8dfcb',
+    note: '#f6efe0', noteBorder: '#2a1d15', noteText: '#2b1a10', orangeDeep: '#f0a560', tagFill: '#3a271b', shadow: '#000000', grain: 0,
+  },
+  slate: {
+    ...DARK_INK,
+    paper: '#1e2a36', paperDeep: '#18222c', board: '#243241', boardTop: '#2a3a4b', boardBottom: '#1f2c39', boardEdge: '#10171f',
+    ink: '#e6edf4', inkSoft: '#9fb3c7', inkMuted: '#8aa0b5', string: '#c4d1de', fret: '#8fa3b8', fretStrong: '#c4d1de', inlay: '#4f6378',
+    note: '#e6edf4', noteBorder: '#1e2a36', noteText: '#142029', orangeDeep: '#f0a560', tagFill: '#2b3b4c', shadow: '#000000', grain: 0,
+  },
+  contrast: {
+    paper: '#ffffff', paperDeep: '#ffffff', board: '#ffffff', boardTop: '#ffffff', boardBottom: '#ffffff', boardEdge: '#000000',
+    ink: '#000000', inkSoft: '#222222', inkMuted: '#444444', string: '#333333', fret: '#000000', fretStrong: '#000000', inlay: '#999999',
+    note: '#000000', noteBorder: '#ffffff', noteText: '#ffffff', tagFill: '#ffffff', grain: 0,
+  },
+};
+
+/** Colores del dibujo en curso (se fijan al empezar cada renderFretboardSvg). */
+let COLORS = BASE_COLORS;
 
 function escapeXml(value) {
   return String(value)
@@ -528,6 +592,7 @@ export function renderFretboardSvg({
   highlightPositions = null,
   headerBadge = null,
 }) {
+  COLORS = { ...BASE_COLORS, ...(DIAGRAM_PALETTES[visual.theme] ?? {}) };
   const rootPc = collection.root.pc;
   const noteOptions = {
     labelMode,
@@ -680,9 +745,9 @@ export function renderFretboardSvg({
       <stop offset="1" stop-color="${COLORS.paperDeep}" />
     </linearGradient>
     <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0" stop-color="${COLORS.boardTop}" />
       <stop offset="0.5" stop-color="${COLORS.board}" />
-      <stop offset="1" stop-color="#f4eee2" />
+      <stop offset="1" stop-color="${COLORS.boardBottom}" />
     </linearGradient>
     <linearGradient id="capo" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#0f1210" />
@@ -690,11 +755,11 @@ export function renderFretboardSvg({
       <stop offset="1" stop-color="#101310" />
     </linearGradient>
     <filter id="board-shadow" x="-10%" y="-20%" width="120%" height="150%">
-      <feDropShadow dx="0" dy="8" stdDeviation="11" flood-color="#4a3c27" flood-opacity="0.15" />
+      <feDropShadow dx="0" dy="8" stdDeviation="11" flood-color="${COLORS.shadow}" flood-opacity="0.15" />
     </filter>
     <pattern id="paper-grain" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="0.8" fill="${COLORS.ink}" opacity="0.045" />
-      <circle cx="15" cy="17" r="0.55" fill="${COLORS.ink}" opacity="0.035" />
+      <circle cx="2" cy="2" r="0.8" fill="${COLORS.ink}" opacity="${0.045 * COLORS.grain}" />
+      <circle cx="15" cy="17" r="0.55" fill="${COLORS.ink}" opacity="${0.035 * COLORS.grain}" />
     </pattern>
     <style>
       .eyebrow { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(12)}px; font-weight: 700; letter-spacing: 2.5px; fill: ${COLORS.orangeDeep}; }
@@ -715,11 +780,12 @@ export function renderFretboardSvg({
       .capo-label { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(9)}px; font-weight: 700; letter-spacing: 2px; fill: ${COLORS.inkMuted}; }
       .open-label { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(8.5)}px; font-weight: 700; letter-spacing: 1.6px; fill: ${COLORS.inkMuted}; }
       .note-disc { fill: ${COLORS.note}; stroke: ${COLORS.noteBorder}; stroke-width: 1; }
-      .note-label { font-family: "Segoe UI", Arial, sans-serif; font-weight: 800; fill: #fffdf8; letter-spacing: -0.2px; }
+      .note-label { font-family: "Segoe UI", Arial, sans-serif; font-weight: 800; fill: ${COLORS.noteText}; letter-spacing: -0.2px; }
       .root-halo { fill: none; stroke: ${COLORS.root}; stroke-width: 2; opacity: 0.2; }
       .note-halo { fill: none; stroke: ${COLORS.inkMuted}; stroke-width: 1.2; opacity: 0.32; }
       .is-root .note-disc { stroke: ${COLORS.root}; stroke-width: 3.2; }
-      .is-root .note-label { fill: #fff; }
+      .is-root .note-disc { fill: ${COLORS.rootFill ?? COLORS.note}; }
+      .is-root .note-label { fill: ${COLORS.rootFill ? COLORS.rootText : COLORS.noteText}; }
       .role-third .note-disc { stroke: ${COLORS.roleThird}; stroke-width: 2.4; }
       .role-fifth .note-disc { stroke: ${COLORS.roleFifth}; stroke-width: 2.4; }
       .role-seventh .note-disc { stroke: ${COLORS.roleSeventh}; stroke-width: 2.4; }
@@ -728,7 +794,7 @@ export function renderFretboardSvg({
       .role-seventh .note-halo { stroke: ${COLORS.roleSeventh}; }
       .note.is-context { opacity: 0.14; }
       .shape-hull { fill: ${COLORS.orange}; fill-opacity: 0.08; stroke: ${COLORS.orange}; stroke-width: 4.3; stroke-linejoin: round; }
-      .shape-tag rect { fill: #fffaf0; stroke: ${COLORS.orange}; stroke-width: 1.5; }
+      .shape-tag rect { fill: ${COLORS.tagFill}; stroke: ${COLORS.orange}; stroke-width: 1.5; }
       .shape-tag text { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(10)}px; font-weight: 800; letter-spacing: 1.5px; fill: ${COLORS.orangeDeep}; }
       .shape-tag--all rect { fill-opacity: 0.78; stroke-opacity: 0.72; }
       .shape-tag--all text { font-size: ${fs(9)}px; letter-spacing: 0.9px; fill: ${COLORS.inkSoft}; }

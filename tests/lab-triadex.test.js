@@ -318,3 +318,49 @@ test('plan intensivo: 28 días, cinco bloques de 20–25 minutos, ejercicios que
   assert.ok(used.size >= 25, `${used.size} ejercicios usados`);
   assert.equal(planDayIndex('2026-11-20', new Date(2026, 10, 26)), 6);
 });
+
+test('progresiones por las cinco posiciones CAGED: todas las progresiones, cerradas en el I, en los cuatro grupos', async () => {
+  const { positionNotes } = await import('../lab/js/core/triadex.js');
+  for (const prog of PROGRESSIONS) {
+    for (let keyPc = 0; keyPc < 12; keyPc += 1) {
+      const dia = diatonic(keyPc);
+      const wins = cagedWindows(keyPc);
+      const degrees = prog.degrees.at(-1) === 0 ? prog.degrees : [...prog.degrees, 0];
+      for (let set = 0; set < 4; set += 1) {
+        const { steps } = buildTriadExercise('caged-walk', { keyPc, set, progression: prog.id });
+        assert.equal(steps.length, wins.length * degrees.length, `${prog.id} ${keyPc} ${set}`);
+        steps.forEach((s, i) => {
+          const win = wins[Math.floor(i / degrees.length)];
+          assert.equal(s.shape.id, win.id);
+          assert.equal(s.chord.rootPc, dia[degrees[i % degrees.length]].rootPc);
+          assert.equal(s.set, set);
+          // Dentro de la posición, con dos trastes de margen como mucho.
+          assert.ok(s.notes.every((n) => n.f >= win.from - 2 && n.f <= win.to + 2), `${prog.id} ${keyPc} ${set} paso ${i}`);
+          const bg = positionNotes({ from: win.from - 2, to: win.to + 2 }, keyPc);
+          assert.ok(s.notes.every((n) => bg.some((b) => b.s === n.s && b.f === n.f)));
+        });
+      }
+    }
+  }
+  const all = buildTriadExercise('caged-walk', { keyPc: 0, set: 'all', progression: 'I-IV' }).steps;
+  assert.deepEqual([...new Set(all.map((s) => s.set))], [0, 1, 2, 3]);
+});
+
+test('posición CAGED de fondo: escala de la tonalidad en la ventana, con las tónicas', async () => {
+  const { positionNotes } = await import('../lab/js/core/triadex.js');
+  assert.deepEqual(cagedWindows(0).map((w) => `${w.id}${w.from}-${w.to}`), ['C0-3', 'A2-6', 'G4-8', 'E7-10', 'D9-13']);
+  const e = positionNotes({ from: 7, to: 10 }, 0);
+  const pcs = new Set([0, 2, 4, 5, 7, 9, 11]);
+  assert.ok(e.every((n) => n.f >= 7 && n.f <= 10 && pcs.has(n.midi % 12)));
+  assert.equal(e.length, 6 * 7 / 3 + 3); // 2 octavas de escala mayor + 1 nota: 17
+  assert.ok(e.some((n) => n.isRoot && n.s === 5 && n.f === 8));
+  // Menor: menor natural de la tónica del acorde.
+  assert.ok(positionNotes({ from: 5, to: 8 }, 9, 'm').every((n) => new Set([9, 11, 0, 2, 4, 5, 7]).has(n.midi % 12)));
+  // Capas: tríada ⊂ pentatónica ⊂ escala.
+  const keyOf = (l) => new Set(l.map((n) => `${n.s}-${n.f}`));
+  const [tri, pent, scale] = ['triad', 'pent', 'scale'].map((l) => keyOf(positionNotes({ from: 7, to: 10 }, 0, 'maj', l)));
+  assert.ok([...tri].every((k) => pent.has(k)) && [...pent].every((k) => scale.has(k)));
+  assert.ok(positionNotes({ from: 7, to: 10 }, 0, 'maj', 'triad').every((n) => [0, 4, 7].includes(n.midi % 12)));
+  assert.ok(positionNotes({ from: 7, to: 10 }, 0, 'maj', 'pent').every((n) => [0, 2, 4, 7, 9].includes(n.midi % 12)));
+  assert.ok(tri.size < pent.size && pent.size < scale.size);
+});
