@@ -8,6 +8,7 @@ Rama: `revision/pulido-stage`
 - `375a072` — bucle de práctica, cambios de acorde, lectura, test de nivel, buscador y carga diferida.
 - `dc3ec91` — Practice OS: sesión global con cola, pausa, autoavance y resumen.
 - `5584523` — la sesión arranca el quiz directamente y sube la caché a v23.
+- `c0a2897` — play/stop unificado, repetir última sesión e historial en el Practice Log.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
