@@ -11,6 +11,23 @@ const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 
 let stage = null;
 
+const PLAYER_TEXTURE = `
+<defs>
+  <pattern id="stage-wood" width="54" height="12" patternUnits="userSpaceOnUse">
+    <rect width="54" height="12" fill="#1e120c"/>
+    <path d="M0 2.5H54M0 8H54" stroke="#2f1d14" stroke-width="1" opacity=".7"/>
+    <path d="M0 5.5H54" stroke="#120a06" stroke-width=".8" opacity=".6"/>
+    <path d="M7 0V12M35 0V12" stroke="#3a2418" stroke-width=".6" opacity=".4"/>
+  </pattern>
+</defs>`;
+
+function ensurePlayerTexture(svg) {
+  if (svg.querySelector('#stage-wood')) return;
+  const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  wrap.innerHTML = PLAYER_TEXTURE;
+  svg.prepend(wrap);
+}
+
 function readViewBox(svg) {
   const box = svg.viewBox?.baseVal;
   if (box && box.width > 0) return { x: box.x, y: box.y, w: box.width, h: box.height };
@@ -76,7 +93,7 @@ export function openStage(board, meta = {}) {
   const zoomLabel = h('span', { class: 'stage-zoom-label' }, '100 %');
   const recenter = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', title: 'Centrar en lo que se está tocando (0)' }, '◎ Centrar');
   const followBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', 'aria-pressed': 'false', title: 'Seguir las notas mientras se mueven' }, '🎯 Seguir');
-  const tiltBtn = h('button', { type: 'button', class: 'stage-btn', 'aria-pressed': 'false', title: 'Ver el mástil en perspectiva (3)' }, '3D');
+  const tiltBtn = h('button', { type: 'button', class: 'stage-btn', 'aria-pressed': 'false', title: 'Ver el mástil como lo ve el guitarrista (3)' }, '3D');
   const playSrc = document.querySelector('[data-stage-play]');
   const playBtn = h('button', {
     type: 'button', class: 'stage-btn stage-btn--wide stage-play', hidden: !playSrc, title: 'Reproducir / parar (espacio)',
@@ -267,6 +284,7 @@ export function openStage(board, meta = {}) {
     if (originalRole) svg.setAttribute('role', originalRole); else svg.removeAttribute('role');
     if (originalLabel) svg.setAttribute('aria-label', originalLabel);
     board.classList.remove('is-stage-board');
+    svg.classList.remove('is-player');
     if (nextSibling?.parentNode === parent) parent.insertBefore(board, nextSibling);
     else parent.append(board);
     placeholder.remove();
@@ -296,9 +314,11 @@ export function openStage(board, meta = {}) {
 
   function toggleTilt() {
     const on = overlay.classList.toggle('is-3d');
+    svg.classList.toggle('is-player', on);
+    if (on) ensurePlayerTexture(svg);
     tiltBtn.classList.toggle('is-on', on);
     tiltBtn.setAttribute('aria-pressed', String(on));
-    tiltBtn.title = on ? 'Perspectiva fuerte activa (3)' : 'Ver el mástil en perspectiva (3)';
+    tiltBtn.title = on ? 'Vista de guitarrista activa (3)' : 'Ver el mástil como lo ve el guitarrista (3)';
     overlay.style.setProperty('--tilt-x', '0deg');
     overlay.style.setProperty('--tilt-y', '0deg');
     // A mucho zoom, la perspectiva recorta el mástil por arriba y por abajo.
@@ -338,8 +358,8 @@ export function openStage(board, meta = {}) {
       const r = viewport.getBoundingClientRect();
       const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / Math.max(1, r.width) - 0.5));
       const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / Math.max(1, r.height) - 0.5));
-      overlay.style.setProperty('--tilt-y', `${(nx * 9).toFixed(2)}deg`);
-      overlay.style.setProperty('--tilt-x', `${(-ny * 5).toFixed(2)}deg`);
+      overlay.style.setProperty('--tilt-y', `${(nx * 7).toFixed(2)}deg`);
+      overlay.style.setProperty('--tilt-x', `${(-ny * 4).toFixed(2)}deg`);
     }
     if (!drag || e.pointerId !== drag.id) return;
     pan(e.clientX - drag.x, e.clientY - drag.y);

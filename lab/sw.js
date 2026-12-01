@@ -1,5 +1,5 @@
 /* Service worker de Mástil Lab: usa la red cuando hay y guarda todo para funcionar sin conexión. */
-const CACHE = 'mastil-lab-v31';
+const CACHE = 'mastil-lab-v36';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -36,3 +36,7 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+
+
+

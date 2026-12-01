@@ -1086,7 +1086,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .04), transparent 70%);
 }
 .stage.is-panning .stage-viewport { cursor: grabbing; }
-.stage-canvas { width: 100%; height: 100%; perspective: 900px; perspective-origin: 50% 42%; }
+.stage-canvas { width: 100%; height: 100%; perspective: 800px; perspective-origin: 50% 32%; }
 .stage-canvas .fb-wrap {
   width: 100%; height: 100%; margin: 0; padding: 10px 20px;
   border: 0; border-radius: 0; background: transparent;
@@ -1100,20 +1100,53 @@ body.has-session .lab-shell { padding-bottom: 116px; }
 .stage-canvas .fb-title { display: none; }
 .stage.is-3d .stage-viewport {
   background:
-    radial-gradient(ellipse 70% 28% at 50% 92%, rgba(0, 0, 0, .55), transparent 72%),
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .04), transparent 70%);
+    radial-gradient(ellipse 75% 45% at 50% 46%, rgba(90, 58, 38, .18), transparent 70%),
+    radial-gradient(ellipse 80% 28% at 50% 94%, rgba(0, 0, 0, .6), transparent 75%),
+    linear-gradient(180deg, #090a0c, #0d0b09 55%, #070708);
 }
 .stage.is-3d .stage-canvas svg {
   transform:
-    translateY(1%)
-    rotateX(calc(31deg + var(--tilt-x, 0deg)))
-    rotateY(var(--tilt-y, 0deg))
-    rotateZ(-2.4deg)
-    scale(.98);
-  transform-origin: 50% 50%;
+    translateY(2%)
+    rotateX(calc(8deg + var(--tilt-x, 0deg)))
+    rotateY(calc(-16deg + var(--tilt-y, 0deg)))
+    rotateZ(-.8deg)
+    scale(.94);
+  transform-origin: 50% 48%;
   transform-style: preserve-3d;
   transition: transform .22s ease-out;
-  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .55));
+  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .6));
+}
+/* El mástil de verdad: madera, trastes metálicos, cuerdas con relieve. */
+.stage.is-3d .stage-canvas svg.is-player > rect[fill="#fffdf8"] { fill: transparent; }
+.stage.is-3d .stage-canvas svg.is-player rect[fill="#faf7f0"] {
+  fill: url(#stage-wood);
+  stroke: #5a3825;
+  stroke-width: 3;
+}
+.stage.is-3d .stage-canvas svg.is-player circle[fill="#e4d9c3"] {
+  fill: #d9c7a4;
+  opacity: .9;
+}
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#b9ad95"] {
+  stroke: #b9b09e;
+  stroke-width: 2;
+  opacity: .82;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8));
+}
+.stage.is-3d .stage-canvas svg.is-player [data-string] {
+  stroke: #b7afa0;
+  stroke-linecap: round;
+  opacity: .9;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .8));
+}
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#2b2a26"] {
+  stroke: #e7dcc4;
+  stroke-width: 6;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6));
+}
+.stage.is-3d .stage-canvas svg.is-player text[fill="#8a8272"] { fill: #c8b79e; }
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)) drop-shadow(0 0 10px rgba(255, 175, 55, .12));
 }
 @media (prefers-reduced-motion: reduce) { .stage.is-3d .stage-canvas svg { transition: none; } }
 .stage-hint {

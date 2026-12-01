@@ -36,7 +36,9 @@ Rama: `revision/pulido-stage`
 - **Buscador de comandos** (`Ctrl/⌘+K` o `⌕ Buscar`): herramientas, acciones (Foco, Rutina, Test de nivel) y últimos usos, navegable con teclado.
 - **Carga diferida**: las 42 herramientas se cargan por ruta desde `manifest.js`. Inicio pasa de **1,3 MB / 115 peticiones** a **~257 KB / 23 peticiones** en la primera visita.
 - **Tempo compartido**: Exercise Generator, Tríadas en movimiento, Biblioteca y Licks recuerdan el tempo en la sesión del Lab, no solo en su propia clave.
-- **Stage 3D**: botón `3D` en el modo Foco (o tecla 3) para ver el mástil en perspectiva fuerte (31° + parallax con el puntero). Al entrar en 3D se detiene el seguimiento automático y se vuelve a la vista completa si había mucho zoom, para no perder cuerdas; respeta `prefers-reduced-motion`.
+- **Stage 3D / vista de guitarrista**: botón `3D` en el modo Foco (o tecla 3). En vez de inclinar un panel, el mástil se dibuja como una guitarra: madera, trastes metálicos, cuerdas con relieve, pala a la izquierda y cuerpo a la derecha, con una perspectiva suave (`8°` vertical, `-16°` lateral) y paralaje con el puntero. Las notas siguen siendo círculos legibles. Al entrar en 3D se detiene el seguimiento automático y se vuelve a la vista completa si había mucho zoom, para no perder cuerdas; respeta `prefers-reduced-motion`.
+
+![Vista de guitarrista en el modo Foco](revision-3d-player.png)
 
 ## Iteración 3: Practice OS
 
