@@ -44,6 +44,7 @@ Rama: `revision/pulido-stage`
 - **Play/stop unificado**: la barra detecta el botón principal de la herramienta activa y lo pulsa, sin que cada herramienta tenga que registrarse. Funciona en metrónomo, drills, ejercicios, tríadas, mástil animado, jam, backing, licks, strum, vibrato, pregunta-respuesta y estudio de frases.
 - **Última sesión**: Inicio ofrece «Repetir la última» con los mismos bloques; el Practice Log muestra las sesiones guiadas con bloques hechos y tiempo real.
 - **Editor de sesión**: antes de arrancar se pueden ajustar minutos (1–30), quitar, reordenar y añadir bloques desde un catálogo (calentamiento, técnica, teoría, oído, lectura, cambios, jam, repertorio). El total se recalcula y no deja arrancar una sesión vacía.
+- **Repertorio → práctica**: cada canción admite un cifrado. La app deduce la tonalidad probable (C mayor 4/4, A menor 4/4…) y un botón abre **«Las tríadas de tu canción»** en Tríadas en movimiento con ese cifrado, listo para conducir voces.
 
 ## Modo Foco / Stage
 
@@ -73,7 +74,7 @@ npm start
 - Test de nivel: `#/curriculum` → «Hacer el test».
 - Buscador: `Ctrl/⌘+K`.
 - Móvil: 390×844 para la cabecera; apaisado para el modo Foco.
-- Pruebas: `npm test` (314/314).
+- Pruebas: `npm test` (315/315).
 
 ## Lo que queda
 

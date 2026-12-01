@@ -55,7 +55,7 @@ function mount(root, ctx) {
     degree: saved.degree ?? null,
     pedal: saved.pedal ?? null,
     groove: saved.groove ?? null,
-    song: saved.song ?? null,
+    song: ctx.params.song ?? saved.song ?? null,
     beats: saved.beats ?? 2,
     bpm: saved.bpm ?? ctx.session.get().bpm ?? 70,
     style: saved.style ?? 'block',

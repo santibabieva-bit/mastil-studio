@@ -6,6 +6,7 @@
 import {
   SONG_STATUS, dueSongs, markSectionClean, newSong, nextSectionBpm, nextSong, repertoireStats, reviewSong, setStatus, songProgress,
 } from '../core/repertoire.js';
+import { findKeys } from '../core/chords.js';
 import {
   button, clear, h, segmented,
 } from '../ui/dom.js';
@@ -15,7 +16,7 @@ const STATUS_LABEL = Object.fromEntries(SONG_STATUS.map((s) => [s.id, s.label]))
 
 function mount(root, ctx) {
   let songs = ctx.storage.get('repertoire', []);
-  const form = { title: '', artist: '', bpm: 100, sections: 'Intro, Estrofa, Estribillo' };
+  const form = { title: '', artist: '', bpm: 100, sections: 'Intro, Estrofa, Estribillo', chords: '' };
   const list = h('div', { class: 'stack' });
   const top = h('div', { class: 'stack' });
 
@@ -24,9 +25,16 @@ function mount(root, ctx) {
 
   function addSong() {
     if (!form.title.trim()) { ctx.toast('Ponle un título a la canción'); return; }
-    songs = [newSong({ title: form.title, artist: form.artist, targetBpm: Number(form.bpm) || 100, sections: form.sections }), ...songs];
+    songs = [newSong({
+      title: form.title,
+      artist: form.artist,
+      targetBpm: Number(form.bpm) || 100,
+      sections: form.sections,
+      chords: form.chords,
+    }), ...songs];
     form.title = '';
     form.artist = '';
+    form.chords = '';
     save();
   }
 
@@ -39,6 +47,13 @@ function mount(root, ctx) {
   function songCard(song) {
     const progress = Math.round(songProgress(song) * 100);
     const due = dueSongs([song]).length > 0;
+    const chordSymbols = String(song.chords ?? '').split(/[\s|,]+/).filter(Boolean);
+    const keys = chordSymbols.length ? findKeys(chordSymbols).slice(0, 2) : [];
+    const editChords = () => {
+      const value = window.prompt('Cifrado o progresión (p. ej. C G Am F, o C | G | Am | F)', song.chords ?? '');
+      if (value == null) return;
+      update(song.id, (s) => ({ ...s, chords: value.trim() }));
+    };
     return h('section', { class: 'panel stack' },
       h('div', { class: 'row row--between' },
         h('h2', { style: 'margin:0' }, song.title, song.artist ? h('span', { class: 'hint' }, ` · ${song.artist}`) : null),
@@ -46,6 +61,19 @@ function mount(root, ctx) {
       ),
       h('div', { class: 'progress' }, h('i', { style: `width:${progress}%` })),
       h('p', { class: 'hint' }, `Objetivo ${song.targetBpm} bpm · progreso ${progress} %${song.reviews ? ` · ${song.reviews} repasos` : ''}`),
+      song.chords
+        ? h('div', { class: 'song-chords' },
+          h('div', { class: 'row row--between' },
+            h('span', { class: 'legend' }, 'Cifrado'),
+            h('span', { class: 'row' }, ...keys.map((k) => h('span', { class: 'pill', title: `${k.hits}/${k.total} acordes dentro de la tonalidad` }, k.label, ` · ${k.hits}/${k.total}`)))),
+          h('code', {}, song.chords),
+          h('div', { class: 'row' },
+            button('Tríadas de la canción', { variant: 'outline', onClick: () => ctx.go('triadmotion', { ex: 'song', song: song.chords }) }),
+            button('Editar cifrado', { variant: 'ghost', onClick: editChords })),
+        )
+        : h('div', { class: 'row' },
+          button('Añadir cifrado', { variant: 'outline', onClick: editChords }),
+          h('span', { class: 'hint' }, 'Con un cifrado, la canción se abre directamente en las tríadas.')),
       song.status === 'learning'
         ? h('div', { class: 'stack' }, ...song.sections.map((sec, i) => {
           const next = nextSectionBpm(song, sec);
@@ -93,6 +121,7 @@ function mount(root, ctx) {
         input('Artista (opcional)', 'artist'),
         input('Tempo objetivo (bpm)', 'bpm', { type: 'number', min: 30, max: 300 }),
         input('Secciones (separadas por comas)', 'sections'),
+        input('Cifrado / progresión (opcional)', 'chords', { placeholder: 'p. ej. C G Am F' }),
         button('Añadir al repertorio', { variant: 'accent', onClick: addSong }),
         h('p', { class: 'hint' }, 'Cada sección empieza al 60 % del tempo objetivo y sube un poco cada vez que sale limpia. Cuando todas llegan al objetivo, la canción pasa a «a tempo»; después se repasa de memoria con intervalos crecientes.'),
       ),

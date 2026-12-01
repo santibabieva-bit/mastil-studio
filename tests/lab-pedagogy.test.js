@@ -15,6 +15,7 @@ import { buildRoutine } from '../lab/js/core/routine.js';
 import {
   dueSongs, markSectionClean, newSong, nextSectionBpm, repertoireStats, reviewSong, setStatus, songProgress,
 } from '../lab/js/core/repertoire.js';
+import { findKeys } from '../lab/js/core/chords.js';
 import {
   FAIL_REASONS, diagnoseFailures, fragmentPlan, newLadder, qualityGuard, submitRep,
 } from '../lab/js/core/speed.js';
@@ -348,6 +349,15 @@ test('repertorio: repaso espaciado sube a «de memoria» y vuelve atrás al fall
   assert.equal(song.status, 'tempo');
   assert.equal(dueSongs([song], now).length, 1, 'recién fallada: vence ya');
   assert.equal(dueSongs([song], now - 1).length, 0, 'aún no vence antes de ahora (caja 0 vence ahora)');
+});
+
+test('repertorio: el cifrado se guarda y sirve para deducir la tonalidad', () => {
+  const song = newSong({ title: 'Con cifrado', chords: ' C G Am F ' });
+  assert.equal(song.chords, 'C G Am F');
+  const keys = findKeys(song.chords.split(/\s+/));
+  assert.ok(keys.length);
+  assert.equal(keys[0].rootName, 'C');
+  assert.ok(keys[0].hits >= 3);
 });
 
 test('repertorio: estadísticas y secciones por defecto', () => {

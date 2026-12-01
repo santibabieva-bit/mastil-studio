@@ -17,13 +17,14 @@ let counter = 0;
 const newId = () => `song-${Date.now().toString(36)}-${(counter += 1)}`;
 
 /** Crea una canción. `sections` puede ser un texto «Intro, Estrofa, Estribillo». */
-export function newSong({ title, artist = '', targetBpm = 100, sections = 'Intro, Estrofa, Estribillo', now = Date.now() }) {
+export function newSong({ title, artist = '', targetBpm = 100, sections = 'Intro, Estrofa, Estribillo', chords = '', now = Date.now() }) {
   const names = Array.isArray(sections) ? sections : String(sections).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
   return {
     id: newId(),
     title: String(title).trim() || 'Sin título',
     artist: String(artist).trim(),
     targetBpm: Math.max(30, Math.min(300, Math.round(targetBpm))),
+    chords: String(chords).trim(),
     status: 'learning',
     sections: (names.length ? names : ['Canción completa']).map((name) => ({ name, bpm: 0, clean: false })),
     card: null,
