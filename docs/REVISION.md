@@ -5,7 +5,7 @@ Rama: `revision/pulido-stage`
 - `d4bc982` — base con los cambios locales que ya estaban en el árbol (tríadas a la octava y backing).
 - `89bf0f2` — arreglos, tema claro, móvil, Inicio accionable y modo Foco/Stage.
 - `c6cc031` — notas y captura de la revisión.
-- Siguientes commits — bucle de práctica, cambios de acorde, lectura, test de nivel, buscador y carga diferida.
+- `375a072` — bucle de práctica, cambios de acorde, lectura, test de nivel, buscador y carga diferida.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
