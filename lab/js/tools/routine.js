@@ -138,7 +138,23 @@ function mount(root, ctx) {
       ),
     );
     if (!cfg.plan) {
-      body.append(h('p', { class: 'hint' }, 'La rutina reparte el tiempo entre calentamiento, técnica, tríadas, teoría, jam y oído. Si has fallado cosas en el Theory Trainer o llevas poco tiempo en alguna herramienta, le da más peso.'));
+      body.append(
+        h('p', { class: 'hint' }, 'La rutina reparte el tiempo entre calentamiento, técnica, tríadas, teoría, jam y oído. Si has fallado cosas en el Theory Trainer o llevas poco tiempo en alguna herramienta, le da más peso.'),
+        h('div', { class: 'routine-preview' },
+          h('span', { class: 'legend' }, 'Así se reparte una sesión de 30 min'),
+          ...[
+            ['3 min', 'Calentamiento', 'Pulso y dedos'],
+            ['6 min', 'Técnica', 'Un drill en escalera'],
+            ['6 min', 'Tríadas', 'Una posición CAGED'],
+            ['4 min', 'Teoría', 'Repaso espaciado'],
+            ['6 min', 'Jam', 'Aterrizar en el acorde'],
+            ['3 min', 'Oído', 'Intervalos y melodías'],
+            ['2 min', 'Repertorio', 'Dos compases a tempo'],
+          ].map(([time, title, detail]) => h('div', { class: 'routine-preview-row' },
+            h('span', { class: 'routine-preview-time' }, time),
+            h('strong', {}, title),
+            h('span', { class: 'hint' }, detail)))),
+      );
       return;
     }
     const doneMin = cfg.plan.blocks.reduce((s, b, i) => s + (cfg.done.includes(i) ? b.minutes : 0), 0);

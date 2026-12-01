@@ -8,6 +8,7 @@ import { addMinutes, currentStreak, dateKey, emptyPractice } from './core/practi
 import { GROUPS, TOOLS, TOOL_BY_ID } from './tools/index.js';
 import { renderHome } from './tools/home.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
+import { openStage, closeStage } from './ui/stage.js';
 import { applyTheme, themeMenu, watchSystemTheme } from './ui/theme.js';
 
 const storage = createStorage();
@@ -150,9 +151,46 @@ function makeContext(id, params) {
   };
 }
 
+/** Botón «Foco» en la cabecera de cualquier herramienta que tenga un mástil. */
+function addStageButton(main, title, id, attempt = 0) {
+  if (!main.isConnected || current.id !== id) return;
+  // Algunas herramientas envuelven el mástil en otro `.fb-wrap` (tab + mástil):
+  // nos quedamos con el tablero real, no con el contenedor.
+  const boards = [...main.querySelectorAll('.fb-wrap')]
+    .filter((b) => !b.querySelector('.fb-wrap') && !b.closest('.voicing-card'))
+    .map((b) => ({ b, r: b.getBoundingClientRect() }))
+    .filter(({ r }) => r.width >= 260 && r.height >= 100);
+  if (!boards.length) {
+    // Hay herramientas que pintan el mástil después del primer frame.
+    if (attempt < 4) setTimeout(() => addStageButton(main, title, id, attempt + 1), 300);
+    return;
+  }
+  const board = boards.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0].b;
+  const head = main.querySelector('.tool-head');
+  if (!head) return;
+  let row = head.querySelector(':scope > .row');
+  if (!row) {
+    row = h('div', { class: 'row no-print' });
+    head.append(row);
+  }
+  const btn = h('button', {
+    type: 'button',
+    class: 'btn btn-outline btn-sm stage-launch',
+    title: 'Pantalla completa con zoom y paneo (tecla F)',
+    'aria-haspopup': 'dialog',
+    'aria-keyshortcuts': 'F',
+  }, '⤢ Foco');
+  btn.addEventListener('click', () => openStage(board, {
+    title: head.querySelector('h1')?.textContent || title,
+    subtitle: head.querySelector('p')?.textContent || '',
+  }));
+  row.append(btn);
+}
+
 function route() {
   const { tool, params } = parseHash(location.hash);
   const id = tool || 'home';
+  closeStage();
   runCleanups();
   engine.clearQueue();
   clear(main);
@@ -172,6 +210,7 @@ function route() {
       }
       document.title = `${def.title} · Mástil Lab`;
       def.mount(main, ctx);
+      requestAnimationFrame(() => { if (main.isConnected && current.id === id) addStageButton(main, def.title, id); });
     }
   } catch (error) {
     console.error(error);
@@ -194,6 +233,16 @@ document.getElementById('share-btn').addEventListener('click', async () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => { /* no pasa nada si no se puede */ });
 }
+
+// Atajo global: F abre el modo foco del mástil de la herramienta actual.
+document.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 'f' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.querySelector('.stage')) return;
+  const btn = document.querySelector('.stage-launch');
+  if (btn) { event.preventDefault(); btn.click(); }
+});
 
 buildNav();
 updateStreak();

@@ -1,7 +1,10 @@
 /** Pantalla de inicio: acceso rápido, racha de hoy y todas las herramientas. */
 
 import { dateKey, currentStreak, formatMinutes, minutesOn } from '../core/practice.js';
+import { curriculumStatus } from '../core/curriculum.js';
+import { buildHash } from '../core/state.js';
 import { GROUPS, TOOLS } from './index.js';
+import { collectProgress } from './curriculum.js';
 import { h } from '../ui/dom.js';
 
 /** Color de cada grupo: tiñe la miniatura de sus tarjetas y el título. */
@@ -62,6 +65,10 @@ export function renderHome(root, ctx) {
   const today = minutesOn(ctx.practice.state, dateKey());
   const goal = ctx.practice.state.goal ?? 15;
   const streak = currentStreak(ctx.practice.state);
+  const route = curriculumStatus(collectProgress(ctx));
+  const next = route.next;
+  const nextParams = next ? { ...(next.params ?? {}), ...(next.tool === 'quiz' ? { start: 1 } : {}) } : {};
+  const nextHref = next ? buildHash(next.tool, nextParams) : '#/navigator';
 
   root.append(
     h(
@@ -72,13 +79,16 @@ export function renderHome(root, ctx) {
         { class: 'hero-copy' },
         h('div', { class: 'kicker' }, 'Practica · repite · mejora'),
         h('h1', {}, 'Todo para estudiar guitarra, ', h('span', { class: 'accent' }, 'en una sola pestaña.')),
-        h('p', {}, 'Mástil interactivo, jam con acordes en vivo, drills de técnica con medición de pulso, entrenadores de teoría, ritmo y oído, y registro de práctica. Sin cuentas y sin conexión: tu progreso se queda en este navegador.'),
+        h('p', {}, 'Mástil interactivo, drills con medición de pulso, armonía, oído y registro de práctica. Sin cuentas y sin conexión: todo se queda en tu navegador.'),
         h('div', { class: 'hero-feats' }, ['Mástil', 'Metrónomo', 'Drills', 'Rutinas', 'Escalas', 'Acordes'].map((t) => h('span', {}, t))),
+        next
+          ? h('p', { class: 'hint', style: 'margin-top:14px' }, `Tu siguiente paso en la ruta: ${next.label}.`)
+          : null,
         h(
           'div',
           { class: 'row', style: 'margin-top:20px' },
-          h('a', { class: 'btn btn-accent btn-lg', href: '#/navigator' }, 'Explorar el mástil'),
-          h('a', { class: 'btn btn-outline btn-lg', href: '#/metronome' }, 'Metrónomo'),
+          h('a', { class: 'btn btn-accent btn-lg', href: nextHref }, next ? '▶ Empezar ahora' : 'Explorar el mástil'),
+          h('a', { class: 'btn btn-outline btn-lg', href: '#/routine' }, 'Rutina guiada'),
         ),
       ),
       h(
@@ -92,9 +102,15 @@ export function renderHome(root, ctx) {
         ),
         h('div', { class: 'progress', style: 'margin-top:14px' }, h('i', { style: `width:${Math.min(100, (today / goal) * 100)}%` })),
         h('p', { class: 'hint', style: 'margin-top:10px' }, 'El tiempo con metrónomo, backing, ejercicios y entrenadores se anota solo.'),
+        h('div', { class: 'today-next' },
+          h('span', { class: 'kicker' }, route.current.title),
+          h('strong', {}, next ? next.label : 'Ruta completada'),
+          h('p', { class: 'hint' }, next ? next.how : 'Ya has cubierto todas las competencias: elige una canción o explora una herramienta nueva.'),
+          h('a', { class: 'btn btn-accent btn-sm', href: nextHref }, next ? 'Empezar este paso' : 'Explorar el Lab'),
+        ),
         h('div', { class: 'row', style: 'margin-top:12px' },
           h('a', { class: 'btn btn-outline btn-sm', href: '#/log' }, 'Ver registro'),
-          h('a', { class: 'btn btn-ghost btn-sm', href: '#/routine' }, 'Rutina guiada →'),
+          h('a', { class: 'btn btn-ghost btn-sm', href: '#/curriculum' }, 'Ver la ruta →'),
         ),
       ),
     ),

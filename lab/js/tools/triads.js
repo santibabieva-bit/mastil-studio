@@ -40,6 +40,17 @@ function noteSet(voicing, tones, tuning = STD) {
   });
 }
 
+/** «trastes 2–2» ocultaba la cuerda al aire; cuenta el 0 y dilo. */
+function spanLabel(voicing) {
+  const frets = voicing.notes.map((n) => n.f);
+  const open = frets.includes(0);
+  const fretted = frets.filter((f) => f > 0);
+  const lo = fretted.length ? Math.min(...fretted) : 0;
+  const hi = fretted.length ? Math.max(...fretted) : 0;
+  const span = lo === hi ? `traste ${lo}` : `trastes ${lo}–${hi}`;
+  return open ? `${span} · al aire` : span;
+}
+
 function miniBoardOpts(voicing, tones, title) {
   const frets = voicing.notes.map((n) => n.f).filter((f) => f > 0);
   const lo = frets.length ? Math.max(1, Math.min(...frets) - 1) : 1;
@@ -126,7 +137,7 @@ function mount(root, ctx) {
     const size = most > 2 ? '--card-h:112px;--card-min:105px' : '--card-h:160px;--card-min:150px';
     const grid = h('section', { class: 'panel inv-grid', style: `--cols:${Object.keys(by).length};${size}` });
     for (const [inv, list] of Object.entries(by)) {
-      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, `trastes ${v.low || 0}–${v.high}`));
+      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, spanLabel(v)));
       grid.append(h('div', { class: 'inv-row' },
         h('h3', {}, INVERSION_LABELS[inv]),
         cards.length ? h('div', { class: 'inv-cards' }, cards) : h('p', { class: 'hint' }, 'Sin voicing cómodo en este juego de cuerdas.')));

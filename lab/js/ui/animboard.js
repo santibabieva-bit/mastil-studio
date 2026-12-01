@@ -18,7 +18,7 @@ import { h } from './dom.js';
 const NS = 'http://www.w3.org/2000/svg';
 export const COLORS = {
   root: '#d84a3e', third: '#3f8f5a', fifth: '#df812f', seventh: '#3b73c9', tension: '#8a4fb0', avoid: '#c2412f',
-  note: '#2b2a26', accent: '#df812f', ghost: '#cfc6b2', ok: '#2f8a57', bad: '#c2412f', hand: '#3b73c9', finger: '#8a4fb0',
+  note: '#2b2a26', accent: '#df812f', ghost: '#9a907c', ok: '#2f8a57', bad: '#c2412f', hand: '#3b73c9', finger: '#8a4fb0',
 };
 /** Color por función respecto a la tónica: R rojo, 3.ª verde, 5.ª naranja, 7.ª azul; el resto, gris. */
 export function degreeColor(interval) {

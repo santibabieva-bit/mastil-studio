@@ -227,6 +227,12 @@ select:focus-visible {
   scrollbar-color: var(--line) transparent;
 }
 
+/* Sin esto, el flex column reparte la altura disponible y comprime la entrada
+   rápida hasta recortarla (overflow: hidden) en pantallas de 768–1200 px. */
+.sidebar > * {
+  flex: 0 0 auto;
+}
+
 .sidebar::-webkit-scrollbar {
   width: 7px;
 }

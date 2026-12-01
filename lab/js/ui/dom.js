@@ -81,15 +81,24 @@ export function segmented(options, value, onChange, attrs = {}) {
 export function slider({ min, max, step = 1, value, onInput, format = (v) => v, label = '' }) {
   const out = h('output', {}, format(value));
   const input = h('input', { type: 'range', min, max, step, value });
+  // Relleno del tramo recorrido: lo consume el CSS del track.
+  const paint = () => {
+    const span = Number(max) - Number(min);
+    const pct = span > 0 ? ((Number(input.value) - Number(min)) / span) * 100 : 0;
+    input.style.setProperty('--range-fill', `${Math.max(0, Math.min(100, pct))}%`);
+  };
   input.addEventListener('input', () => {
+    paint();
     out.textContent = format(Number(input.value));
     onInput(Number(input.value));
   });
+  paint();
   const wrap = h('div', { class: 'slider' }, label ? h('span', { class: 'slider-label' }, label) : null, input, out);
   wrap.input = input;
   wrap.setValue = (v) => {
     input.value = v;
     out.textContent = format(Number(v));
+    paint();
   };
   return wrap;
 }

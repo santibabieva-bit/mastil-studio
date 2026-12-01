@@ -115,6 +115,7 @@
   "./js/ui/labels.js",
   "./js/ui/liveboard.js",
   "./js/ui/score.js",
+  "./js/ui/stage.js",
   "./js/ui/tabneck.js",
   "./js/ui/theme.js",
   "./lab.css",

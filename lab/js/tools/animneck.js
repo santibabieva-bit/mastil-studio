@@ -80,7 +80,7 @@ function mount(root, ctx) {
   let stopListen = null;
   const pickView = createPickView();
   const boardBox = h('div');
-  const caption = h('div', { class: 'anim-caption' }, '');
+  const caption = h('div', { class: 'anim-caption', dataset: { stageHud: 'caption' } }, '');
   const chordEl = h('div', { class: 'anim-chord' }, '');
   const status = h('div', { class: 'feedback', hidden: true });
   const controls = h('div', { class: 'stack' });

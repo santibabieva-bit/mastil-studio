@@ -104,8 +104,8 @@ function mount(root, ctx) {
       player.show(i, { sound: true });
     });
   });
-  const bigName = h('div', { class: 'big-number anim-chord' }, '');
-  const caption = h('p', { class: 'anim-caption' }, '');
+  const bigName = h('div', { class: 'big-number anim-chord', dataset: { stageHud: 'chord' } }, '');
+  const caption = h('p', { class: 'anim-caption', dataset: { stageHud: 'caption' } }, '');
   const legend = h('div', { class: 'anim-legend' });
   const stage = h('div', { class: 'stack' });
   const sideInfo = h('div', { class: 'stack' });
@@ -409,15 +409,17 @@ function mount(root, ctx) {
 
   const stepBy = (d) => { player.stop(); syncPlay(); player.show((player.index < 0 ? 0 : player.index) + d, { sound: true }); };
 
-  playBtn = button('▶ Reproducir', { variant: 'accent', attrs: { class: 'btn btn-accent btn-lg' }, onClick: togglePlay });
+  playBtn = button('▶ Reproducir', { variant: 'accent', attrs: { class: 'btn btn-accent btn-lg', 'data-stage-play': '' }, onClick: togglePlay });
   const memToggle = toggle('Tocar de memoria (oculta las formas)', false, (v) => { st.memory = v; load(); });
+  const tempoSlider = slider({ min: 40, max: 160, value: st.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { st.bpm = v; player.setTempo(v); save(); } });
+  tempoSlider.querySelector('output')?.setAttribute('data-stage-tempo', '');
   const transport = h('div', { class: 'stack' },
     h('div', { class: 'row', style: 'justify-content:center' },
       button('◀', { variant: 'outline', title: 'Paso anterior', onClick: () => stepBy(-1) }),
       playBtn,
       button('▶|', { variant: 'outline', title: 'Paso siguiente', onClick: () => stepBy(1) }),
     ),
-    slider({ min: 40, max: 160, value: st.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { st.bpm = v; player.setTempo(v); save(); } }),
+    tempoSlider,
   );
 
   /* ───── reto: prueba de reacción ───── */
@@ -661,7 +663,7 @@ function mount(root, ctx) {
       h('span', {}, h('i', { style: `background:${COLORS.root}` }), 'R tónica'),
       h('span', {}, h('i', { style: `background:${COLORS.third}` }), '3 tercera'),
       h('span', {}, h('i', { style: `background:${COLORS.fifth}` }), '5 quinta'),
-      h('span', {}, h('i', { style: `background:${COLORS.seventh}` }), 'nota común (late)'),
+      h('span', {}, h('i', { style: `background:${COLORS.seventh}` }), 'nota común (se mantiene)'),
       h('span', {}, h('i', { style: 'background:var(--surface);border:2px dashed #df812f' }), 'forma siguiente'),
       backdropLegend,
     );

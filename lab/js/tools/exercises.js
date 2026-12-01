@@ -129,7 +129,7 @@ function mount(root, ctx) {
         h('div', { class: 'field' }, h('label', {}, 'Nota de arranque'), select(
           Array.from({ length: count }, (_, i) => {
             const l = positionLabel(tuningMidi, collection, i);
-            return { value: i, label: `${i + 1} · ${l.note.name} (traste ${l.fret})` };
+            return { value: i, label: `Arranque ${i + 1} · ${l.note.name} (traste ${l.fret})` };
           }),
           state.posIndex,
           (v) => { state.posIndex = Number(v); render(); },

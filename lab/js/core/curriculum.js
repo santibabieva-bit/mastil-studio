@@ -92,7 +92,7 @@ export const CURRICULUM = [
     title: 'Nivel 1 · Fundamentos',
     goal: 'Conocer el mástil, tocar con pulso y crear el hábito.',
     competencies: [
-      { id: 'l1-board', label: 'Notas del mástil', tool: 'quiz', params: {}, criterion: { type: 'quiz', prefix: 'fretNote', minAnswers: 30, minRate: 0.8 }, how: 'Theory Trainer · «Notas del mástil» hasta el 80 %.' },
+      { id: 'l1-board', label: 'Notas del mástil', tool: 'quiz', params: { topic: 'fretNote' }, criterion: { type: 'quiz', prefix: 'fretNote', minAnswers: 30, minRate: 0.8 }, how: 'Theory Trainer · «Notas del mástil» hasta el 80 %.' },
       { id: 'l1-blind', label: 'Mástil a ciegas', tool: 'blind', params: {}, criterion: { type: 'blind', minOk: 7 }, how: 'Una ronda de 7 aciertos sobre 10.' },
       { id: 'l1-pulse', label: 'Pulso estable', tool: 'timing', params: {}, criterion: { type: 'timing', min: 60 }, how: 'Timing Lab: puntuación media ≥ 60.' },
       { id: 'l1-habit', label: 'Hábito: 7 días', tool: 'routine', params: {}, criterion: { type: 'days', min: 7 }, how: 'Practica 7 días distintos.' },
@@ -104,8 +104,8 @@ export const CURRICULUM = [
     title: 'Nivel 2 · Vocabulario',
     goal: 'Intervalos y acordes de memoria, aterrizar en el acorde y oír melodías sencillas.',
     competencies: [
-      { id: 'l2-int', label: 'Intervalos', tool: 'quiz', params: {}, criterion: { type: 'quiz', prefix: 'interval', minAnswers: 30, minRate: 0.75 }, how: 'Theory Trainer · intervalos al 75 %.' },
-      { id: 'l2-keys', label: 'Acordes de la tonalidad', tool: 'quiz', params: {}, criterion: { type: 'quiz', prefix: 'chordInKey', minAnswers: 20, minRate: 0.75 }, how: 'Acordes y números romanos al 75 %.' },
+      { id: 'l2-int', label: 'Intervalos', tool: 'quiz', params: { topic: 'interval' }, criterion: { type: 'quiz', prefix: 'interval', minAnswers: 30, minRate: 0.75 }, how: 'Theory Trainer · intervalos al 75 %.' },
+      { id: 'l2-keys', label: 'Acordes de la tonalidad', tool: 'quiz', params: { topic: 'chordInKey' }, criterion: { type: 'quiz', prefix: 'chordInKey', minAnswers: 20, minRate: 0.75 }, how: 'Acordes y números romanos al 75 %.' },
       { id: 'l2-land', label: 'Aterrizar en el acorde', tool: 'jam', params: { prog: 'blues12', focus: 'chord', challenge: 'chord' }, criterion: { type: 'jam', level: 'chord', minTotal: 16, minRate: 0.7 }, how: 'Jam Studio · reto nivel 2 con ≥ 70 % en 16 cambios.' },
       { id: 'l2-ear', label: 'Toca lo que oyes (nivel 1)', tool: 'earplay', params: { level: 1 }, criterion: { type: 'ear', level: 1, minRuns: 5, minRate: 0.7 }, how: '5 melodías cortas con ≥ 70 % a la primera.' },
       { id: 'l2-map', label: 'Mástil dominado: 50 %', tool: 'neckmap', params: {}, criterion: { type: 'neck', minPct: 0.5 }, how: 'Mapa de mi mástil: la mitad de los puntos (trastes 0–12) en verde, es decir, acertados y rápidos.' },
