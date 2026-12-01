@@ -1,15 +1,15 @@
-# Revisión y primera iteración
+# Revisión e iteraciones
 
 Rama: `revision/pulido-stage`
 
-- `d4bc982` — base con los cambios locales que ya estaban en el árbol (tríadas a la octava y backing). Se conservaron para no mezclarlos con la revisión.
+- `d4bc982` — base con los cambios locales que ya estaban en el árbol (tríadas a la octava y backing).
 - `89bf0f2` — arreglos, tema claro, móvil, Inicio accionable y modo Foco/Stage.
+- `c6cc031` — notas y captura de la revisión.
+- Siguientes commits — bucle de práctica, cambios de acorde, lectura, test de nivel, buscador y carga diferida.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
-## Qué se ha cambiado
-
-### Arreglos de producto
+## Iteración 1: pulir lo que ya había
 
 - **Entrada rápida del Studio**: la barra lateral comprimía el panel a 42 px y lo recortaba. Ahora los paneles no se encogen (`flex: 0 0 auto`) y la entrada vuelve a verse en 1366×768, 1600×900 y 1920×1080.
 - **Slider en tema claro**: se dibuja con los tokens del tema (relleno naranja + track claro) en vez del track nativo casi negro.
@@ -19,7 +19,18 @@ Rama: `revision/pulido-stage`
 - **Rutina guiada**: vista previa de cómo se reparte una sesión de 30 min cuando todavía no hay plan.
 - **Móvil**: cabecera compacta de una línea, intro recortada, navegación con degradado y botón Foco visible. El modo Foco en apaisado ocupa toda la pantalla.
 
-### Modo Foco / Stage
+## Iteración 2: aprender más rápido e intenso
+
+- **Bucle de práctica deliberada** en Exercise Generator y en Tríadas en movimiento: tramo A-B, 3 repeticiones limpias → +5 bpm, fallo → −10 bpm, reinicio de tempo y estado persistente. El transporte de audio acepta rango (`from`/`to`) y bucle.
+- **Cambios de acorde**: herramienta nueva con dos acordes diatónicos, metrónomo, contador por botón o barra espaciadora, cambios por minuto, récord por nivel y rondas de 1 o 2 minutos. Si paras antes del 80 % del tiempo, la ronda queda incompleta y no cuenta récord.
+- **Lectura a primera vista**: herramienta nueva con una frase en partitura (alphaTab), sin tablatura, y el mástil para responder nota a nota. Valida altura y octava, mide tiempo y aciertos, revela posiciones y guarda récord por nivel.
+- **Test de nivel**: 8 preguntas de notas, intervalos, acordes y romanos. Con 5 aciertos se abre el nivel 2; con 7, el 3. No sustituye a las competencias: permite entrar antes sin esperar 7 días.
+- **Buscador de comandos** (`Ctrl/⌘+K` o `⌕ Buscar`): herramientas, acciones (Foco, Rutina, Test de nivel) y últimos usos, navegable con teclado.
+- **Carga diferida**: las 42 herramientas se cargan por ruta desde `manifest.js`. Inicio pasa de **1,3 MB / 115 peticiones** a **~257 KB / 23 peticiones** en la primera visita.
+- **Tempo compartido**: Exercise Generator, Tríadas en movimiento, Biblioteca y Licks recuerdan el tempo en la sesión del Lab, no solo en su propia clave.
+- **Stage 3D**: botón `3D` en el modo Foco (o tecla 3) para ver el mástil en perspectiva, con transición y respeto a `prefers-reduced-motion`.
+
+## Modo Foco / Stage
 
 - Botón `⤢ Foco` en cualquier herramienta con mástil y atajo **F**.
 - Mueve el tablero real al escenario: la animación, la mano y las notas siguen funcionando.
@@ -40,17 +51,19 @@ npm start
 
 - Studio: `http://127.0.0.1:4173/index.html` (la entrada rápida debe verse sin hacer scroll).
 - Inicio: `http://127.0.0.1:4173/lab/` (el CTA debe abrir el quiz ya iniciado).
-- Foco: cualquier herramienta con mástil → `⤢ Foco` o tecla **F**.
+- Foco: cualquier herramienta con mástil → `⤢ Foco` o tecla **F**; dentro, `3D` o tecla 3.
+- Bucle: Exercise Generator o Tríadas en movimiento → «Repetir tramo» → «✓ Limpia» tres veces.
+- Cambios: `#/chordchanges` → Empezar → «Cuenta un cambio» o espacio.
+- Lectura: `#/reading` → pulsa la nota en el mástil.
+- Test de nivel: `#/curriculum` → «Hacer el test».
+- Buscador: `Ctrl/⌘+K`.
 - Móvil: 390×844 para la cabecera; apaisado para el modo Foco.
-- Pruebas: `npm test` (296/296).
+- Pruebas: `npm test` (308/308).
 
-## Lo que queda de la revisión
+## Lo que queda
 
-No entra en esta iteración, pero es el orden que yo seguiría:
-
-1. **Bucle de práctica deliberada** en biblioteca/tríadas/licks: seleccionar compás, repetir, subir 5 bpm tras 3 repeticiones limpias, grabar y comparar.
-2. **Transporte global** y cola de sesión: que las 40 herramientas compartan tempo, tonalidad y reproducción.
-3. **Lectura a primera vista** y **cambios de acorde**: los dos huecos pedagógicos más grandes.
-4. **Diagnóstico inicial y test-out** para que la Ruta no bloquee a quien ya sabe.
-5. **Carga diferida por ruta** y buscador de herramientas (hoy Inicio carga las 40 y pesa ~1,3 MB).
-6. **Test E2E/visual** de las 40 rutas en 390/768/1440 y claro/oscuro.
+1. **Transporte global** con cola de sesión y autoavance entre herramientas.
+2. **Test E2E/visual** de las 42 rutas en 390/768/1440 y claro/oscuro.
+3. **Medición por micrófono** con guitarra real y calibración.
+4. **Muestras de guitarra** y un amp/cab sencillo: el sonido es el eslabón más débil.
+5. **Repertorio con canción → ejercicio**: importar una canción, dividir secciones y generar el drill del pasaje que falla.

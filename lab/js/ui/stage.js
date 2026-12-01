@@ -76,6 +76,7 @@ export function openStage(board, meta = {}) {
   const zoomLabel = h('span', { class: 'stage-zoom-label' }, '100 %');
   const recenter = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', title: 'Centrar en lo que se está tocando (0)' }, '◎ Centrar');
   const followBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', 'aria-pressed': 'false', title: 'Seguir las notas mientras se mueven' }, '🎯 Seguir');
+  const tiltBtn = h('button', { type: 'button', class: 'stage-btn', 'aria-pressed': 'false', title: 'Ver el mástil en perspectiva (3)' }, '3D');
   const playSrc = document.querySelector('[data-stage-play]');
   const playBtn = h('button', {
     type: 'button', class: 'stage-btn stage-btn--wide stage-play', hidden: !playSrc, title: 'Reproducir / parar (espacio)',
@@ -100,7 +101,7 @@ export function openStage(board, meta = {}) {
   viewport,
   h('footer', { class: 'stage-foot' },
     hud,
-    h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn)),
+    h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn, tiltBtn)),
   portrait);
 
   canvas.append(board);
@@ -285,6 +286,7 @@ export function openStage(board, meta = {}) {
     if (key === '0') { e.preventDefault(); animateTo({ ...full }); return; }
     if (key === ' ' && playSrc) { e.preventDefault(); playSrc.click(); setTimeout(syncHud, 60); return; }
     if (key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === '3') { e.preventDefault(); toggleTilt(); return; }
     const step = Math.max(12, view.w * 0.06);
     if (key === 'ArrowLeft') { e.preventDefault(); view = inside({ ...view, x: view.x - step }, full); apply(); }
     if (key === 'ArrowRight') { e.preventDefault(); view = inside({ ...view, x: view.x + step }, full); apply(); }
@@ -292,10 +294,17 @@ export function openStage(board, meta = {}) {
     if (key === 'ArrowDown') { e.preventDefault(); view = inside({ ...view, y: view.y + step }, full); apply(); }
   }
 
+  function toggleTilt() {
+    const on = overlay.classList.toggle('is-3d');
+    tiltBtn.classList.toggle('is-on', on);
+    tiltBtn.setAttribute('aria-pressed', String(on));
+  }
+
   zoomOut.addEventListener('click', () => zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1 / 1.3));
   zoomIn.addEventListener('click', () => zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1.3));
   recenter.addEventListener('click', () => { setFollow(false); focusNotes(true); });
   followBtn.addEventListener('click', () => setFollow(!follow));
+  tiltBtn.addEventListener('click', toggleTilt);
   closeBtn.addEventListener('click', close);
   fullBtn.addEventListener('click', toggleFullscreen);
   playBtn.addEventListener('click', () => { playSrc?.click(); setTimeout(syncHud, 80); });

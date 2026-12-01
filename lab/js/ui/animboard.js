@@ -499,6 +499,8 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
   let nextTime = 0;
   let bpm = 80;
   let loop = false;
+  let loopFrom = 0;
+  let loopTo = Infinity;
   let current = -1;
   let bendRaf = 0;
   let previewing = false;
@@ -629,8 +631,8 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       engine.at(t, () => render(i));
       nextTime += (st.d ?? 1) * spb;
       cursor += 1;
-      if (cursor >= steps.length) {
-        if (loop) cursor = 0;
+      if (cursor > loopTo) {
+        if (loop) cursor = loopFrom;
         else {
           const end = nextTime;
           playing = false;
@@ -661,13 +663,15 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
     get steps() { return steps; },
     get index() { return current; },
     get playing() { return playing; },
-    async play({ tempo = 80, from = 0, repeat = false, countIn = 0 } = {}) {
+    async play({ tempo = 80, from = 0, to = null, repeat = false, countIn = 0 } = {}) {
       if (!steps.length) return;
       await engine.ensure();
       this.stop(false);
       bpm = tempo;
       loop = repeat;
-      cursor = from;
+      loopFrom = Math.max(0, Math.min(steps.length - 1, Math.floor(from) || 0));
+      loopTo = to == null ? steps.length - 1 : Math.max(loopFrom, Math.min(steps.length - 1, Math.floor(to)));
+      cursor = loopFrom;
       nextTime = engine.time + 0.1;
       for (let k = 0; k < countIn; k += 1) { engine.click(nextTime, { accent: k === 0, sound: 'wood', vol: 0.8 }); nextTime += 60 / bpm; }
       playing = true;

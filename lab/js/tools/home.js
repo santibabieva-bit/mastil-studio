@@ -4,7 +4,7 @@ import { dateKey, currentStreak, formatMinutes, minutesOn } from '../core/practi
 import { curriculumStatus } from '../core/curriculum.js';
 import { buildHash } from '../core/state.js';
 import { GROUPS, TOOLS } from './index.js';
-import { collectProgress } from './curriculum.js';
+import { collectProgress } from '../core/profile.js';
 import { h } from '../ui/dom.js';
 
 /** Color de cada grupo: tiñe la miniatura de sus tarjetas y el título. */

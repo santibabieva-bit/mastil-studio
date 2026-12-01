@@ -32,7 +32,7 @@ function mount(root, ctx) {
     style: ctx.storage.get('licks-style', 'all'),
     order: 'fifths',
     index: 0,
-    bpm: ctx.storage.get('licks-bpm', 70),
+    bpm: ctx.session.get().bpm ?? ctx.storage.get('licks-bpm', 70),
     mode: 'call',
     mic: false,
   };
@@ -218,7 +218,7 @@ function mount(root, ctx) {
       h('section', { class: 'panel stack' },
         h('h2', {}, 'Llamada y respuesta'),
         h('p', { class: 'hint' }, 'La app toca el lick en una tonalidad, tú lo repites en el silencio que sigue y pasa a la siguiente tonalidad del círculo. Con micrófono, además mide cuántas notas aciertas.'),
-        slider({ min: 40, max: 160, value: cfg.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { cfg.bpm = v; ctx.storage.set('licks-bpm', v); } }),
+        slider({ min: 40, max: 160, value: cfg.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { cfg.bpm = v; ctx.session.set({ bpm: v }); ctx.storage.set('licks-bpm', v); } }),
         h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Evaluar con micrófono'), segmented([{ value: 'off', label: 'No' }, { value: 'on', label: 'Sí' }], cfg.mic ? 'on' : 'off', (v) => { cfg.mic = v === 'on'; })),
         h('div', { class: 'row', style: 'justify-content:center' }, play.el),
         phase,

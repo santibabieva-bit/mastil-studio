@@ -22,6 +22,7 @@ import { chordPcs } from '../core/chords.js';
 import { fingerPosition } from '../core/fingers.js';
 import { COLORS, createAnimBoard, createPlayer, noteName } from '../ui/animboard.js';
 import { createScore, scoreToolbar } from '../ui/score.js';
+import { createLoopPanel } from '../ui/looppanel.js';
 import { BACKING_STYLES, backingEvents, scheduleBacking } from '../audio/triadbacking.js';
 import {
   button, clear, h, segmented, select, slider, toggle,
@@ -56,7 +57,7 @@ function mount(root, ctx) {
     groove: saved.groove ?? null,
     song: saved.song ?? null,
     beats: saved.beats ?? 2,
-    bpm: saved.bpm ?? 70,
+    bpm: saved.bpm ?? ctx.session.get().bpm ?? 70,
     style: saved.style ?? 'block',
     next: saved.next ?? true,
     arrows: saved.arrows ?? true,
@@ -69,7 +70,10 @@ function mount(root, ctx) {
     backdrop: saved.backdrop ?? (saved.position === false ? 'none' : 'scale'),
     memory: false,
   };
-  const save = () => ctx.storage.set('triadmotion', { ...st, memory: undefined });
+  const save = () => {
+    ctx.session.set({ bpm: st.bpm });
+    ctx.storage.set('triadmotion', { ...st, memory: undefined });
+  };
   const keyPc = () => parseRoot(st.key)?.pc ?? 0;
 
   const board = createAnimBoard({ tuning: TUNING, from: 0, to: 19, title: 'Tríadas en movimiento' });
@@ -315,12 +319,14 @@ function mount(root, ctx) {
       steps = [];
       scoreBox.hidden = true;
       transport.hidden = true;
+      loopPanel.el.hidden = true;
       if (ex.interactive === 'drill') startDrill();
       else if (ex.interactive === 'ear') startEar();
       else modes.start(ex.interactive);
       return;
     }
     transport.hidden = false;
+    loopPanel.el.hidden = false;
     const { steps: raw } = buildTriadExercise(st.ex, {
       keyPc: keyPc(), rootPc: keyPc(), quality: st.quality, set: st.set, inversion: st.inversion, shape: st.shape,
       progression: st.progression, degree: st.degree, beats: st.beats, pedal: st.pedal, groove: st.groove, song: st.song,
@@ -368,6 +374,7 @@ function mount(root, ctx) {
       mask: st.memory ? steps.map((_, i) => i === 0) : null,
     });
     player.show(0);
+    loopPanel.sync();
     if (autoplay) player.play({ tempo: st.bpm, countIn: 0 }).then(syncPlay);
   }
 
@@ -421,6 +428,17 @@ function mount(root, ctx) {
     ),
     tempoSlider,
   );
+  const loopPanel = createLoopPanel({
+    storage: ctx.storage,
+    storageKey: 'triad-loop',
+    count: () => steps.length,
+    getBpm: () => st.bpm,
+    setBpm: (v) => { st.bpm = v; tempoSlider.setValue(v); player.setTempo(v); save(); },
+    playRange: ({ from, to, bpm }) => player.play({ tempo: bpm, from, to, repeat: true, countIn: 1 }).then(syncPlay),
+    stop: () => { player.stop(); syncPlay(); },
+    getPlaying: () => player.playing,
+  });
+  ctx.onCleanup(() => loopPanel.destroy());
 
   /* ───── reto: prueba de reacción ───── */
 
@@ -760,6 +778,7 @@ function mount(root, ctx) {
           board.el,
           caption,
           transport,
+          loopPanel.el,
           scoreBox,
           stage,
         ),

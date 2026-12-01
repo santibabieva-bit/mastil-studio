@@ -361,6 +361,7 @@ input.tab-cell.is-now { background: var(--orange-pale); }
   .top-actions { gap: 6px; flex-wrap: nowrap; }
   .top-actions .btn { min-height: 34px; padding: 5px 9px; font-size: .76rem; }
   .top-actions a[href="../index.html"] { display: none; }
+  .top-actions .search-label { display: none; }
   .lab-shell { padding: 12px 12px 44px; gap: 8px; }
   .lab-nav { mask-image: linear-gradient(90deg, #000 92%, transparent); }
   .hero h1 { font-size: clamp(1.8rem, 9vw, 2.2rem); }
@@ -828,6 +829,81 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .caged-layers-title { margin: 0; font-size: 1.15rem; }
 .caged-layers-board svg { min-width: 760px; }
 
+/* Paleta de comandos */
+.palette {
+  position: fixed; inset: 0; z-index: 140; display: flex; align-items: flex-start; justify-content: center;
+  padding: min(12vh, 110px) 16px 16px; background: rgba(8, 9, 11, .62); backdrop-filter: blur(4px);
+}
+.palette-panel {
+  width: min(660px, 100%); max-height: min(70vh, 560px); display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--panel-solid);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4); overflow: hidden;
+}
+.palette-search { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); color: var(--ink-muted); }
+.palette-input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; padding: 4px 0 !important; font-size: 1rem; outline: none; color: var(--ink); }
+.palette-search kbd, .palette-item kbd { font-family: var(--font-mono); font-size: .68rem; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-muted); }
+.palette-list { overflow: auto; padding: 6px; }
+.palette-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink);
+  text-align: left; cursor: pointer; font: inherit;
+}
+.palette-item.is-selected { background: var(--orange-pale); }
+.palette-item kbd { margin-left: auto; opacity: 0; }
+.palette-item.is-selected kbd { opacity: 1; }
+.palette-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--cream); font-size: 1rem; flex: 0 0 auto; }
+.palette-copy { display: grid; gap: 1px; min-width: 0; }
+.palette-copy strong { font-size: .9rem; }
+.palette-copy .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; }
+.palette-empty { padding: 18px; text-align: center; }
+.palette-foot { padding: 8px 14px; border-top: 1px solid var(--line-soft); font-size: .72rem; }
+@media (max-width: 520px) { .palette { padding-top: 8vh; } .palette-panel { max-height: 78vh; } }
+
+/* Test de nivel del currículo */
+.diagnostic-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+.diagnostic-options .btn { justify-content: flex-start; text-align: left; }
+
+/* Lectura a primera vista */
+.reading-prompt { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
+.reading-score {
+  min-height: 150px; padding: 10px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--score-paper); overflow: auto;
+}
+.reading-score .score-scroll { border: 0; background: transparent; }
+.reading-score .at-host { color: #17231e; }
+
+/* Cambios de acorde */
+.change-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.change-card {
+  display: grid; gap: 4px; justify-items: center; padding: 10px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--cream);
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.change-card.is-active { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(245, 154, 11, .16); transform: translateY(-2px); }
+.change-card strong { font-family: var(--font-display); font-size: 1.15rem; }
+.change-diagram { width: 100%; }
+.change-diagram svg { width: 100%; height: auto; max-height: 190px; }
+/* El diagrama de acorde usa colores de papel claro: en tema oscuro, tokens. */
+.change-card .cb-svg text[fill="#17231e"], .change-card .cb-svg circle[fill="#17231e"], .change-card .cb-svg rect[fill="#17231e"] { fill: var(--ink); }
+.change-card .cb-svg line[stroke="#6c6657"] { stroke: var(--ink-soft); }
+.change-card .cb-svg line[stroke="#b9ad95"] { stroke: var(--line); }
+.change-card .cb-svg text[fill="#7f857c"] { fill: var(--ink-muted); }
+
+/* Bucle de práctica deliberada */
+.loop-panel { background: linear-gradient(180deg, var(--cream), var(--panel)); }
+.loop-grid { display: grid; grid-template-columns: 90px 90px minmax(0, 1fr); gap: 10px; align-items: end; }
+.loop-bpm { display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-variant-numeric: tabular-nums; text-align: center; }
+.loop-status { display: flex; align-items: center; gap: 10px; min-height: 22px; }
+.loop-msg { margin: 0; }
+.loop-dots { display: inline-flex; gap: 5px; }
+.loop-dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); }
+.loop-dots i.is-on { background: var(--orange); border-color: var(--orange); }
+.loop-panel .btn.is-running { background: var(--ink); border-color: var(--ink); color: var(--page); }
+@media (max-width: 520px) {
+  .loop-grid { grid-template-columns: 1fr 1fr; }
+  .loop-grid > .field:last-child { grid-column: 1 / -1; }
+}
+
 /* Rutina: vista previa de la sesión cuando todavía no se ha generado. */
 .routine-preview {
   display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px;
@@ -915,6 +991,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .45));
 }
 .stage-canvas .fb-title { display: none; }
+.stage.is-3d .stage-canvas svg {
+  transform: perspective(1400px) rotateX(14deg) rotateZ(-1.2deg) scale(.94);
+  transform-origin: 50% 50%; transition: transform .3s ease;
+}
+@media (prefers-reduced-motion: reduce) { .stage.is-3d .stage-canvas svg { transition: none; } }
 .stage-hint {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
   padding: 7px 13px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px;

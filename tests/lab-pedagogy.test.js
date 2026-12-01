@@ -231,6 +231,14 @@ test('currículo: sin datos parte del nivel 1 con objetivo sugerido', () => {
   assert.equal(st.levels[1].unlocked, false, 'el nivel 2 está bloqueado');
 });
 
+test('currículo: un test de nivel puede abrir niveles sin completar los anteriores', () => {
+  const st = curriculumStatus({ ...EMPTY, unlockedLevel: 3 });
+  assert.equal(st.levels[1].unlocked, true);
+  assert.equal(st.levels[2].unlocked, true);
+  assert.equal(st.levels[0].complete, false);
+  assert.equal(curriculumStatus({ ...EMPTY, unlockedLevel: 0 }).levels[1].unlocked, false);
+});
+
 test('currículo: completar el nivel 1 abre el 2', () => {
   const progress = {
     ...EMPTY,

@@ -14,7 +14,7 @@ import { nextFocus, skillRadar } from '../core/skills.js';
 import { button, clear, h, segmented, select } from '../ui/dom.js';
 import { todayObjectives } from '../core/curriculum.js';
 import { header } from './common.js';
-import { collectProgress } from './curriculum.js';
+import { collectProgress } from '../core/profile.js';
 
 const TOOL_LABEL = { neckmap: 'Mapa del mástil', earplay: 'Toca lo que oyes', repertoire: 'Repertorio', curriculum: 'Ruta', exlib: 'Biblioteca', blind: 'Mástil a ciegas', metronome: 'Metrónomo', exercises: 'Ejercicios', drills: 'Drills', timing: 'Timing Lab', bendlab: 'Bends y vibrato', triads: 'Triad Lab', quiz: 'Theory Trainer', jam: 'Jam Studio', ear: 'Ear Trainer', backing: 'Backing' };
 

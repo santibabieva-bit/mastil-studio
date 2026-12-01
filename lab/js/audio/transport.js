@@ -20,6 +20,7 @@ export class Transport {
     this.tick = null;
     this.stepSeconds = () => 0.25;
     this.onStop = null;
+    this.loop = null;
   }
 
   /**
@@ -28,11 +29,12 @@ export class Transport {
    * @param {(step:number) => number} cfg.stepSeconds duración del paso (puede variar)
    * @param {number} [cfg.delay] retardo inicial en segundos
    */
-  async start({ tick, stepSeconds, delay = 0.08, startStep = 0 }) {
+  async start({ tick, stepSeconds, delay = 0.08, startStep = 0, loop = null }) {
     this.stop();
     await this.engine.ensure();
     this.tick = tick;
     this.stepSeconds = stepSeconds;
+    this.loop = loop;
     this.step = startStep;
     this.next = this.engine.time + delay;
     this.running = true;
@@ -54,6 +56,7 @@ export class Transport {
       }
       this.next += Math.max(0.005, this.stepSeconds(this.step));
       this.step += 1;
+      if (this.loop && this.step > this.loop.to) this.step = this.loop.from;
     }
   }
 

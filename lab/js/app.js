@@ -9,6 +9,7 @@ import { GROUPS, TOOLS, TOOL_BY_ID } from './tools/index.js';
 import { renderHome } from './tools/home.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
 import { openStage, closeStage } from './ui/stage.js';
+import { closePalette, openPalette, rememberTool } from './ui/palette.js';
 import { applyTheme, themeMenu, watchSystemTheme } from './ui/theme.js';
 
 const storage = createStorage();
@@ -187,10 +188,15 @@ function addStageButton(main, title, id, attempt = 0) {
   row.append(btn);
 }
 
-function route() {
+let routeSeq = 0;
+
+async function route() {
+  const seq = ++routeSeq;
   const { tool, params } = parseHash(location.hash);
   const id = tool || 'home';
+  closePalette();
   closeStage();
+  rememberTool(id);
   runCleanups();
   engine.clearQueue();
   clear(main);
@@ -209,11 +215,20 @@ function route() {
         return;
       }
       document.title = `${def.title} · Mástil Lab`;
-      def.mount(main, ctx);
+      // Carga diferida: el módulo de la herramienta solo se descarga al entrar.
+      main.append(h('div', { class: 'panel' }, h('p', { class: 'hint' }, 'Cargando…')));
+      const mod = await def.load();
+      if (seq !== routeSeq) return;
+      const toolDef = mod.default;
+      if (!toolDef?.mount) throw new Error(`La herramienta ${id} no exporta mount`);
+      clear(main);
+      toolDef.mount(main, ctx);
       requestAnimationFrame(() => { if (main.isConnected && current.id === id) addStageButton(main, def.title, id); });
     }
   } catch (error) {
     console.error(error);
+    if (seq !== routeSeq) return;
+    clear(main);
     main.append(h('div', { class: 'panel' }, h('h2', {}, 'Algo falló al abrir esta herramienta'), h('pre', { class: 'mono' }, String(error?.stack ?? error))));
   }
   window.scrollTo({ top: 0 });
@@ -222,6 +237,14 @@ function route() {
 
 applyTheme();
 watchSystemTheme();
+const searchBtn = h('button', {
+  type: 'button',
+  class: 'btn btn-outline btn-sm',
+  title: 'Buscar herramientas y acciones (Ctrl/⌘+K)',
+  'aria-keyshortcuts': 'Control+K Meta+K',
+}, '⌕ ', h('span', { class: 'search-label' }, 'Buscar'));
+searchBtn.addEventListener('click', () => openPalette());
+document.getElementById('share-btn').before(searchBtn);
 document.getElementById('share-btn').before(themeMenu());
 
 document.getElementById('share-btn').addEventListener('click', async () => {
@@ -233,6 +256,14 @@ document.getElementById('share-btn').addEventListener('click', async () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => { /* no pasa nada si no se puede */ });
 }
+
+// Buscador global: Ctrl/⌘+K.
+document.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    openPalette();
+  }
+});
 
 // Atajo global: F abre el modo foco del mástil de la herramienta actual.
 document.addEventListener('keydown', (event) => {

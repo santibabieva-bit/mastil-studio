@@ -56,7 +56,7 @@ function mount(root, ctx) {
     chord: p.chord ?? 'm7',
     arpPos: coerce(p.ap, 0),
     value: p.nv ?? '8',
-    tempo: coerce(p.bpm, 70),
+    tempo: coerce(p.bpm, ctx.session.get().bpm ?? 70),
     fingers: coerce(p.fing, true),
     instrument: p.inst ?? 'clean',
     family: null,
@@ -304,7 +304,7 @@ function mount(root, ctx) {
     return h('section', { class: 'panel stack' },
       h('h2', {}, 'Cómo se toca'),
       h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Figura'), segmented(NOTE_VALUES, st.value, (v) => { st.value = v; refresh(); })),
-      slider({ min: 40, max: 200, value: st.tempo, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { st.tempo = v; scheduleRefresh(); } }),
+      slider({ min: 40, max: 200, value: st.tempo, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { st.tempo = v; ctx.session.set({ bpm: v }); scheduleRefresh(); } }),
       toggle('Mostrar los dedos (1-4)', st.fingers, (v) => { st.fingers = v; score.setFingers(v); refresh(); }),
       h('div', { class: 'field' }, h('label', {}, 'Sonido'), select(Object.entries(INSTRUMENTS).filter(([k]) => k !== 'bass').map(([value, i]) => ({ value, label: i.label })), st.instrument, (v) => { st.instrument = v; refresh(); })),
     );

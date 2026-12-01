@@ -8,7 +8,8 @@
  * `progress` = {
  *   speed: { [drillId]: { best } }, quiz: { total, byKey }, timing: [{score}], pitch: [{score}],
  *   jam: [{hits,total,level?}], earplay: [{ok,firstTry,total,level}], blind: {ok,avgMs}|null,
- *   neckmap: { "s:f": {ok,miss,ms,...} }, practiceDays: number, songs: [...], manual: { [competencyId]: true }
+ *   neckmap: { "s:f": {ok,miss,ms,...} }, practiceDays: number, songs: [...], manual: { [competencyId]: true },
+ *   unlockedLevel: number
  * }
  */
 
@@ -168,10 +169,12 @@ export function curriculumStatus(progress) {
     const done = comps.filter((c) => c.done).length;
     return { ...lv, competencies: comps, done, complete: done === comps.length, value: done / comps.length };
   });
-  // Una puerta se abre al tener al menos 4/5 (o todas, si hay menos de 5) de la anterior.
+  // Una puerta se abre al tener al menos 4/5 (o todas, si hay menos de 5) de la
+  // anterior, o si un test de nivel ha desbloqueado ese nivel expresamente.
+  const unlockedLevel = Math.max(0, Number(progress.unlockedLevel) || 0);
   levels.forEach((lv, i) => {
     const prev = levels[i - 1];
-    lv.unlocked = !prev || prev.done >= Math.max(1, prev.competencies.length - 1);
+    lv.unlocked = lv.id <= unlockedLevel || !prev || prev.done >= Math.max(1, prev.competencies.length - 1);
   });
   const current = levels.find((lv) => !lv.complete) ?? levels[levels.length - 1];
   const open = levels.filter((lv) => lv.unlocked && !lv.complete);

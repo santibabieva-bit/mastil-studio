@@ -25,7 +25,7 @@ ZIPs: [v1.0](versions/mastil-studio-v1.0.zip) · [v1.1](versions/mastil-studio-v
 
 ## Mástil Lab (nuevo)
 
-Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio de guitarra interactivo en `http://127.0.0.1:4173/lab/`: 40 herramientas que suenan, preguntan y recuerdan lo que practicas. Todo funciona en el navegador, sin cuentas ni dependencias; el progreso se guarda en `localStorage` y, tras la primera visita, **funciona sin conexión** (instalable como app).
+Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio de guitarra interactivo en `http://127.0.0.1:4173/lab/`: 42 herramientas que suenan, preguntan y recuerdan lo que practicas. Los módulos se cargan por ruta y el buscador **Ctrl/⌘+K** encuentra cualquier herramienta o acción. Todo funciona en el navegador, sin cuentas ni dependencias; el progreso se guarda en `localStorage` y, tras la primera visita, **funciona sin conexión** (instalable como app).
 
 | Grupo | Herramienta | Qué hace |
 |---|---|---|
@@ -43,11 +43,13 @@ Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio
 | | **Rutina guiada** | Sesión a medida (15–90 min) con bloques cronometrados; incluye el objetivo de tu ruta partido en dos tandas (práctica intercalada), evita repetir lo usado en sesiones recientes y da más peso a tus puntos débiles y a las tarjetas vencidas |
 | | **Repertorio** | Canciones con estado (aprendiendo → a tempo → de memoria), práctica por secciones con tempo creciente (arranca al 60 %) y repaso espaciado |
 | | **Timing Lab** | Mide tu pulso con el micrófono: desviación de cada nota en ms, histograma, tendencia a adelantarte o arrastrar, modo «sólo la cuenta» (pulso interno), calibración de latencia e historial |
-| | **Drills técnicos** | 11 ejercicios (púa alterna, cruce de cuerdas, economy, sweep, legato, trino, saltos de cuerda, independencia con las 24 permutaciones, hybrid, tapping, palm muting) con **escalera de velocidad** (sube el tempo sólo con N repeticiones limpias), práctica en ráfagas, detección de estancamiento y récords por ejercicio; al fallar eliges el motivo (digitación, cruce de cuerdas, púa, tempo, tensión) y la app diagnostica el patrón y propone bajar el tempo o un drill específico |
+| | **Cambios de acorde** | Dos acordes, metrónomo y contador: mide tus cambios limpios por minuto, con récord y niveles de dos acordes, progresión y séptimas. La meta es el tempo; el botón o la barra espaciadora cuenta cada cambio. |
+| | **Lectura a primera vista** | Una frase en partitura, sin tablatura, y el mástil para responder nota a nota. Valida altura y octava, mide tiempo y aciertos y revela las posiciones al terminar. |
+| | **Drills técnicos** | 16 ejercicios (púa alterna, cruce de cuerdas, economy, sweep, legato, trino, saltos de cuerda, independencia con las 24 permutaciones, hybrid, tapping, palm muting) con **escalera de velocidad** (sube el tempo sólo con N repeticiones limpias), práctica en ráfagas, detección de estancamiento y récords por ejercicio; al fallar eliges el motivo (digitación, cruce de cuerdas, púa, tempo, tensión) y la app diagnostica el patrón y propone bajar el tempo o un drill específico |
 | | **Autograbación** | Grábate (audio o vídeo) y revisa la toma a 50/75 % con forma de onda; no sale de tu navegador |
 | | **Audio Lab** | Tus propias canciones: velocidad 25–150 % sin cambiar el tono, bucle A-B con forma de onda, subida de velocidad por vuelta, cuenta previa, marcadores y **transcripción asistida** (acorde probable del tramo y progresión aproximada) |
 | | **Biblioteca de ejercicios** | 52 ejercicios de digitación que se generan en cualquier tonalidad, posición y afinación: **permutaciones de dedos** (las 24 de 1-2-3-4 sobre la escala y cromáticas, y de 3 notas), **secuencias de escala** (18 patrones: terceras, grupos, tríadas y séptimas diatónicas…), **pentatónica y blues** (cajas, patrones y las cinco cajas encadenadas), **intervalos melódicos** (3.ª a 8.ª), **dobles cuerdas** (terceras, sextas, octavas… a la vez o arpegiadas), arpegios por posiciones, **legato** y **aproximaciones y enclosures** (cromática desde abajo/arriba y cuatro tipos de envolvente sobre las notas 1-3-5-7). Con dedos sugeridos (1-4), partitura + tab de alphaTab que suenan con cursor, y el mástil marca con un aro las notas que suenan (en CAGED por terceras y sextas, el par activo cambia con la música) |
-| | **Exercise Generator** | Secuencias (terceras, grupos, zigzag, sweep…) sobre escalas/arpegios con tab, bucle, cuenta previa y metrónomo |
+| | **Exercise Generator** | Secuencias (terceras, grupos, zigzag, sweep…) sobre escalas/arpegios con tab, bucle A-B, cuenta previa y metrónomo. Incluye **bucle de práctica deliberada**: tramo, 3 repeticiones limpias → +5 bpm, fallo → −10 bpm. |
 | | **Metrónomo y caja de ritmos** | Acentos por pulso, subdivisiones, swing, entrenador de velocidad, compases en silencio, temporizador, tap tempo y caja de ritmos de 16 pasos |
 | | **Strum Trainer** | Patrones de rasgueo con acentos, apagados y silencios sobre tus acordes |
 | | **Rhythm Trainer** | Ritmos aleatorios, modo «de memoria» y medición de tus toques con la barra espaciadora |
@@ -69,7 +71,7 @@ Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio
 | | **Guitar Tuner** | Afinador por micrófono (autocorrelación) con detección de cuerda |
 | Referencia | **Referencias rápidas** | Escalas en las 12 tonalidades, acordes por tonalidad, afinaciones y círculo de quintas |
 
-**Modo Foco (`⤢ Foco` o tecla F)**: en cualquier herramienta con mástil, lo lleva a pantalla completa con una cámara que encuadra las notas, zoom con rueda o pellizco, paneo arrastrando, botón de centrar y seguimiento de las notas mientras se mueven. En Tríadas en movimiento añade el acorde y el paso actual en el HUD y el control de reproducción; en móvil apaisado el mástil ocupa toda la pantalla.
+**Modo Foco (`⤢ Foco` o tecla F)**: en cualquier herramienta con mástil, lo lleva a pantalla completa con una cámara que encuadra las notas, zoom con rueda o pellizco, paneo arrastrando, botón de centrar y seguimiento de las notas mientras se mueven y una vista **3D** opcional. En Tríadas en movimiento añade el acorde y el paso actual en el HUD y el control de reproducción; en móvil apaisado el mástil ocupa toda la pantalla.
 
 **Todas las tablaturas se pintan con alphaTab** (Drills, Exercise Generator, Biblioteca de ejercicios, Licks, Randomiser, Tab Creator y Partitura): flechas de púa, dedos, ligados, tap, palm mute y un cursor que sigue el ejercicio mientras suena. El modo «Texto» del Tab Creator se conserva sólo para copiar/exportar.
 
@@ -99,7 +101,7 @@ No hay dependencias de runtime ni proceso de build: el servidor sólo sirve arch
 
 ```bash
 node scripts/fingering-report.mjs A   # todas las digitaciones del Lab, para revisarlas
-npm test       # 296 pruebas: teoría, parser, CAGED, voicings, digitaciones, SVG y el núcleo del Lab (jam, tríadas, MIDI, repaso espaciado, rutinas, biblioteca de ejercicios, alphaTex, mapa del mástil y movimiento: digitaciones, rutas, intervalos, modos, tensiones y variaciones, y los ejercicios de tríadas)
+npm test       # 308 pruebas: teoría, parser, CAGED, voicings, digitaciones, SVG y el núcleo del Lab (jam, tríadas, MIDI, repaso espaciado, rutinas, biblioteca de ejercicios, alphaTex, mapa del mástil y movimiento: digitaciones, rutas, intervalos, modos, tensiones y variaciones, y los ejercicios de tríadas)
 npm run precache  # regenera lab/precache.json (lista del modo sin conexión) tras añadir archivos al Lab
 npm run export # regenera los SVG de ejemplo en output/
 ```
