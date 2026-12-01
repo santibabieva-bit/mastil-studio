@@ -46,7 +46,8 @@ Rama: `revision/pulido-stage`
 - **Play/stop unificado**: la barra detecta el botón principal de la herramienta activa y lo pulsa, sin que cada herramienta tenga que registrarse. Funciona en metrónomo, drills, ejercicios, tríadas, mástil animado, jam, backing, licks, strum, vibrato, pregunta-respuesta y estudio de frases.
 - **Última sesión**: Inicio ofrece «Repetir la última» con los mismos bloques; el Practice Log muestra las sesiones guiadas con bloques hechos y tiempo real.
 - **Editor de sesión**: antes de arrancar se pueden ajustar minutos (1–30), quitar, reordenar y añadir bloques desde un catálogo (calentamiento, técnica, teoría, oído, lectura, cambios, jam, repertorio). El total se recalcula y no deja arrancar una sesión vacía.
-- **Repertorio → práctica**: cada canción admite un cifrado. La app deduce la tonalidad probable (C mayor 4/4, A menor 4/4…) y un botón abre **«Las tríadas de tu canción»** en Tríadas en movimiento con ese cifrado, listo para conducir voces.
+- **Repertorio → práctica**: cada canción y cada sección admiten un cifrado. La app deduce la tonalidad probable (C mayor 4/4, A menor 4/4…) y un botón abre **«Las tríadas de tu canción»** en Tríadas en movimiento con ese cifrado, listo para conducir voces. **Preparar sección** crea una mini-sesión de 15 min con metrónomo al tempo siguiente, tríadas de la sección, cambios de acorde de la sección y la sección completa a tempo.
+- **Cambios de acorde con cifrado propio**: además de las parejas diatónicas, acepta `C G Am F` y usa esos acordes, lo que conecta la herramienta con el repertorio.
 
 ## Iteración 4: E2E/visual
 
@@ -83,7 +84,7 @@ npm start
 - Test de nivel: `#/curriculum` → «Hacer el test».
 - Buscador: `Ctrl/⌘+K`.
 - Móvil: 390×844 para la cabecera; apaisado para el modo Foco.
-- Pruebas: `npm test` (315/315).
+- Pruebas: `npm test` (317/317).
 
 ## Lo que queda
 

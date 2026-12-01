@@ -20,6 +20,7 @@ function mount(root, ctx) {
     level: changeLevel(saved.level).id,
     seconds: [60, 120].includes(saved.seconds) ? saved.seconds : 60,
     bpm: Number(saved.bpm) || 60,
+    chart: ctx.params.chords ?? saved.chart ?? '',
     sound: saved.sound !== false,
     running: false,
     count: 0,
@@ -31,7 +32,7 @@ function mount(root, ctx) {
   const transport = new Transport(engine, 'chordchanges');
   let endTimer = 0;
   const save = () => ctx.storage.set('chordchanges', {
-    root: st.root, mode: st.mode, level: st.level, seconds: st.seconds, bpm: st.bpm, sound: st.sound,
+    root: st.root, mode: st.mode, level: st.level, seconds: st.seconds, bpm: st.bpm, chart: st.chart, sound: st.sound,
   });
 
   const cards = h('div', { class: 'change-cards' });
@@ -49,7 +50,7 @@ function mount(root, ctx) {
   const levelHint = h('p', { class: 'hint' }, changeLevel(st.level).hint);
 
   function pairNow() {
-    st.pair = changePair({ root: st.root, mode: st.mode, level: st.level });
+    st.pair = changePair({ root: st.root, mode: st.mode, level: st.level, chart: st.chart });
     st.active = 0;
     drawCards();
   }
@@ -175,8 +176,21 @@ function mount(root, ctx) {
       h('div', { class: 'field' }, h('label', {}, 'Tónica'), select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), st.root, (v) => { st.root = v; save(); if (!st.running) pairNow(); })),
       h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Modo'), segmented([{ value: 'major', label: 'Mayor' }, { value: 'minor', label: 'Menor' }], st.mode, (v) => { st.mode = v; save(); if (!st.running) pairNow(); })),
     ),
-    h('div', { class: 'field' }, h('label', {}, 'Nivel'), select(CHANGE_LEVELS.map((l) => ({ value: l.id, label: l.label })), st.level, (v) => { st.level = v; st.result = null; levelHint.textContent = changeLevel(v).hint; save(); if (!st.running) pairNow(); })),
+    h('div', { class: 'field' }, h('label', {}, 'Nivel'), select(CHANGE_LEVELS.map((l) => ({ value: l.id, label: l.label })), st.level, (v) => { st.level = v; st.result = null; levelHint.textContent = st.chart ? 'Cifrado propio activo.' : changeLevel(v).hint; save(); if (!st.running) pairNow(); })),
     levelHint,
+    h('div', { class: 'field' },
+      h('label', {}, 'Cifrado propio (opcional)'),
+      h('textarea', { rows: 2, placeholder: 'C G Am F · una sección de tu canción', 'aria-label': 'Cifrado propio', oninput: (e) => { st.chart = e.target.value; } }, st.chart),
+      button('Usar cifrado', {
+        variant: 'outline',
+        onClick: () => {
+          st.chart = st.chart.trim();
+          levelHint.textContent = st.chart ? 'Cifrado propio activo.' : changeLevel(st.level).hint;
+          save();
+          if (!st.running) pairNow();
+        },
+      })),
+    h('p', { class: 'hint' }, 'Con un cifrado propio se usan esos acordes; sin él, el nivel elige parejas diatónicas.'),
     h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Duración'), segmented([{ value: 60, label: '1 min' }, { value: 120, label: '2 min' }], st.seconds, (v) => { st.seconds = Number(v); save(); })),
     slider({ min: 40, max: 160, value: st.bpm, label: 'Meta', format: (v) => `${v} cambios/min`, onInput: (v) => { st.bpm = Number(v); save(); drawStatus(); } }),
     toggle('Oír el acorde al cambiar', st.sound, (v) => { st.sound = v; save(); }),

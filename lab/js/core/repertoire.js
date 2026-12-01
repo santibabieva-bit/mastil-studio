@@ -16,9 +16,21 @@ const VALID = new Set(SONG_STATUS.map((s) => s.id));
 let counter = 0;
 const newId = () => `song-${Date.now().toString(36)}-${(counter += 1)}`;
 
-/** Crea una canción. `sections` puede ser un texto «Intro, Estrofa, Estribillo». */
+/**
+ * Crea una canción. `sections` acepta «Intro, Estrofa, Estribillo» o, con
+ * cifrado por sección, «Intro: C G | Estrofa: Am F G».
+ */
 export function newSong({ title, artist = '', targetBpm = 100, sections = 'Intro, Estrofa, Estribillo', chords = '', now = Date.now() }) {
-  const names = Array.isArray(sections) ? sections : String(sections).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  const raw = Array.isArray(sections) ? sections : String(sections).split(/[,;|\n]/);
+  const parsed = raw
+    .map((item) => {
+      if (item && typeof item === 'object') return { name: String(item.name ?? '').trim(), chords: String(item.chords ?? '').trim() };
+      const text = String(item ?? '').trim();
+      if (!text) return null;
+      const m = text.match(/^([^:=]+)[:=](.+)$/);
+      return m ? { name: m[1].trim(), chords: m[2].trim() } : { name: text, chords: '' };
+    })
+    .filter((x) => x?.name);
   return {
     id: newId(),
     title: String(title).trim() || 'Sin título',
@@ -26,12 +38,21 @@ export function newSong({ title, artist = '', targetBpm = 100, sections = 'Intro
     targetBpm: Math.max(30, Math.min(300, Math.round(targetBpm))),
     chords: String(chords).trim(),
     status: 'learning',
-    sections: (names.length ? names : ['Canción completa']).map((name) => ({ name, bpm: 0, clean: false })),
+    sections: (parsed.length ? parsed : [{ name: 'Canción completa', chords: '' }])
+      .map(({ name, chords: sectionChords }) => ({
+        name,
+        chords: sectionChords,
+        bpm: 0,
+        clean: false,
+      })),
     card: null,
     addedAt: now,
     reviews: 0,
   };
 }
+
+/** Cifrado efectivo de una sección: el suyo o el de la canción. */
+export const sectionChords = (song, section) => String(section?.chords || song?.chords || '').trim();
 
 /** Siguiente tempo de práctica de una sección: empieza al 60 % y sube un ~8 %. */
 export function nextSectionBpm(song, section) {

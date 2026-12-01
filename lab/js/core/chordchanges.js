@@ -3,7 +3,7 @@
  * cuántos cambios haces por minuto. Puro para probarlo en Node.
  */
 
-import { diatonicChords } from './chords.js';
+import { chordNoteNames, diatonicChords, parseChordSymbol } from './chords.js';
 
 export const CHANGE_LEVELS = [
   {
@@ -29,10 +29,35 @@ export const CHANGE_LEVELS = [
 
 export const changeLevel = (id) => CHANGE_LEVELS.find((l) => l.id === id) ?? CHANGE_LEVELS[0];
 
+/** Cifrado escrito («C G Am F», «C | G | Am») a acordes con notas y símbolo. */
+export function parseChart(text = '') {
+  return String(text)
+    .split(/[\s|,]+/)
+    .filter(Boolean)
+    .map((token) => parseChordSymbol(token))
+    .filter(Boolean)
+    .map((chord) => ({
+      ...chord,
+      notes: chordNoteNames(chord.rootName, chord.typeId),
+      degree: null,
+      roman: chord.symbol,
+      interval: 0,
+    }));
+}
+
 /**
  * @returns {{chords:Array, label:string, level:string}}
  */
-export function changePair({ root = 'C', mode = 'major', level = 'pairs', rng = Math.random } = {}) {
+export function changePair({ root = 'C', mode = 'major', level = 'pairs', chart = '', rng = Math.random } = {}) {
+  // Un cifrado propio manda: es el de una sección o una canción concreta.
+  const custom = parseChart(chart);
+  if (custom.length >= 2) {
+    return {
+      chords: custom.slice(0, 4),
+      label: custom.map((c) => c.symbol).join(' → '),
+      level: 'custom',
+    };
+  }
   const cfg = changeLevel(level);
   const quality = mode === 'minor' ? 'naturalMinor' : 'major';
   const chords = diatonicChords(root, quality, Boolean(cfg.seventh));

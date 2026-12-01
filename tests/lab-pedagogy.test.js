@@ -13,8 +13,9 @@ import { MelodyMatcher, melodyQuestion, earplayRate, EARPLAY_LEVELS } from '../l
 import { CURRICULUM, curriculumStatus, todayObjectives } from '../lab/js/core/curriculum.js';
 import { buildRoutine } from '../lab/js/core/routine.js';
 import {
-  dueSongs, markSectionClean, newSong, nextSectionBpm, repertoireStats, reviewSong, setStatus, songProgress,
+  dueSongs, markSectionClean, newSong, nextSectionBpm, repertoireStats, reviewSong, sectionChords, setStatus, songProgress,
 } from '../lab/js/core/repertoire.js';
+import { changePair, parseChart } from '../lab/js/core/chordchanges.js';
 import { findKeys } from '../lab/js/core/chords.js';
 import {
   FAIL_REASONS, diagnoseFailures, fragmentPlan, newLadder, qualityGuard, submitRep,
@@ -349,6 +350,24 @@ test('repertorio: repaso espaciado sube a «de memoria» y vuelve atrás al fall
   assert.equal(song.status, 'tempo');
   assert.equal(dueSongs([song], now).length, 1, 'recién fallada: vence ya');
   assert.equal(dueSongs([song], now - 1).length, 0, 'aún no vence antes de ahora (caja 0 vence ahora)');
+});
+
+test('repertorio: cada sección puede llevar su propio cifrado', () => {
+  const song = newSong({ title: 'Secciones', sections: 'Intro: C G | Estrofa: Am F G' });
+  assert.deepEqual(song.sections.map((s) => [s.name, s.chords]), [['Intro', 'C G'], ['Estrofa', 'Am F G']]);
+  assert.equal(sectionChords(song, song.sections[0]), 'C G');
+  const fallback = newSong({ title: 'Fallback', chords: 'D A Bm G' });
+  assert.equal(sectionChords(fallback, fallback.sections[0]), 'D A Bm G');
+});
+
+test('cambios: un cifrado propio manda y conserva los acordes', () => {
+  const chart = parseChart('C G | Am F');
+  assert.deepEqual(chart.map((c) => c.symbol), ['C', 'G', 'Am', 'F']);
+  const pair = changePair({ chart: 'C G Am F', rng: () => 0 });
+  assert.equal(pair.level, 'custom');
+  assert.equal(pair.chords.length, 4);
+  assert.ok(pair.chords.every((c) => Array.isArray(c.notes) && c.notes.length >= 3));
+  assert.equal(changePair({ chart: 'C' }).level, 'pairs', 'con un solo acorde vuelve al nivel');
 });
 
 test('repertorio: el cifrado se guarda y sirve para deducir la tonalidad', () => {

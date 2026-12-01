@@ -966,6 +966,9 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   border-radius: 12px; background: var(--cream);
 }
 .song-chords code { font-family: var(--font-mono); font-size: .88rem; white-space: nowrap; overflow-x: auto; }
+.song-section { display: grid; gap: 3px; padding: 8px 0; border-top: 1px dashed var(--line-soft); }
+.song-section:first-child { border-top: 0; }
+.song-section-chords { font-family: var(--font-mono); font-size: .8rem; color: var(--ink-soft); white-space: nowrap; overflow-x: auto; }
 
 /* Lectura a primera vista */
 .reading-prompt { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
