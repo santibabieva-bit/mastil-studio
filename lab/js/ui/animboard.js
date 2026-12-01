@@ -89,7 +89,7 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     const rad = r * (item.scale ?? 1);
     if (!g) {
       g = el('g', { class: item.instant ? 'ab-dot' : 'ab-dot is-entering' });
-      g.append(el('circle', { r: rad, class: 'ab-halo', fill: 'none' }), el('g', { class: 'ab-pie' }), el('circle', { r: rad, class: 'note-dot' }), el('text', { 'text-anchor': 'middle', 'font-weight': '700' }));
+      g.append(el('circle', { r: rad, class: 'ab-halo', fill: 'none' }), el('g', { class: 'ab-pie' }), el('circle', { r: rad, class: 'note-dot' }), el('text', { 'text-anchor': 'middle', 'font-weight': '700' }), el('circle', { r: rad, class: 'ab-gloss', fill: 'url(#ab-gloss)' }));
       place(g, x, y);
       layer[layerName].append(g);
       map.set(key, g);
@@ -100,6 +100,7 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     }
     const [halo, pieG, circle, text] = g.children;
     circle.setAttribute('r', rad);
+    g.children[4]?.setAttribute('r', rad);
     // Varios colores (zonas CAGED solapadas): una franja vertical por color bajo
     // el aro, la primera a la izquierda (zona más grave); en zurdo, al revés.
     const pieColors = Array.isArray(item.colors) && item.colors.length > 1 ? (rest.lefty ? [...item.colors].reverse() : item.colors) : null;

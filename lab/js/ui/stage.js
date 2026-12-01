@@ -11,18 +11,19 @@ const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 
 let stage = null;
 
+// Brillo de las notas en 3D: las convierte en esferas de cristal.
 const PLAYER_TEXTURE = `
 <defs>
-  <pattern id="stage-wood" width="54" height="12" patternUnits="userSpaceOnUse">
-    <rect width="54" height="12" fill="#1e120c"/>
-    <path d="M0 2.5H54M0 8H54" stroke="#2f1d14" stroke-width="1" opacity=".7"/>
-    <path d="M0 5.5H54" stroke="#120a06" stroke-width=".8" opacity=".6"/>
-    <path d="M7 0V12M35 0V12" stroke="#3a2418" stroke-width=".6" opacity=".4"/>
-  </pattern>
+  <radialGradient id="ab-gloss" cx=".36" cy=".3" r=".78">
+    <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+    <stop offset=".3" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset=".62" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".42"/>
+  </radialGradient>
 </defs>`;
 
 function ensurePlayerTexture(svg) {
-  if (svg.querySelector('#stage-wood')) return;
+  if (svg.querySelector('#ab-gloss')) return;
   const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   wrap.innerHTML = PLAYER_TEXTURE;
   svg.prepend(wrap);
@@ -319,8 +320,6 @@ export function openStage(board, meta = {}) {
     tiltBtn.classList.toggle('is-on', on);
     tiltBtn.setAttribute('aria-pressed', String(on));
     tiltBtn.title = on ? 'Vista de guitarrista activa (3)' : 'Ver el mástil como lo ve el guitarrista (3)';
-    overlay.style.setProperty('--tilt-x', '0deg');
-    overlay.style.setProperty('--tilt-y', '0deg');
     // A mucho zoom, la perspectiva recorta el mástil por arriba y por abajo.
     // En 3D paramos el seguimiento automático y volvemos a la vista completa
     // para conservar el contexto; al salir, el usuario puede reactivar Seguir.
@@ -352,24 +351,10 @@ export function openStage(board, meta = {}) {
     overlay.classList.add('is-panning');
   });
   viewport.addEventListener('pointermove', (e) => {
-    // En 3D, un parallax suave con el puntero: el mástil se inclina hacia el
-    // lado al que miras, como si lo tuvieras delante.
-    if (overlay.classList.contains('is-3d') && !drag && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const r = viewport.getBoundingClientRect();
-      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / Math.max(1, r.width) - 0.5));
-      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / Math.max(1, r.height) - 0.5));
-      overlay.style.setProperty('--tilt-y', `${(nx * 7).toFixed(2)}deg`);
-      overlay.style.setProperty('--tilt-x', `${(-ny * 4).toFixed(2)}deg`);
-    }
     if (!drag || e.pointerId !== drag.id) return;
     pan(e.clientX - drag.x, e.clientY - drag.y);
     drag.x = e.clientX;
     drag.y = e.clientY;
-  });
-  viewport.addEventListener('pointerleave', () => {
-    if (!overlay.classList.contains('is-3d')) return;
-    overlay.style.setProperty('--tilt-y', '0deg');
-    overlay.style.setProperty('--tilt-x', '0deg');
   });
   const endDrag = (e) => {
     if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return;

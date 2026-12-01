@@ -60,7 +60,6 @@ function mount(root, ctx) {
     bpm: saved.bpm ?? ctx.session.get().bpm ?? 70,
     style: saved.style ?? 'block',
     next: saved.next ?? true,
-    arrows: saved.arrows ?? true,
     bass: saved.bass ?? false,
     click: saved.click ?? true,
     loop: saved.loop ?? false,
@@ -168,16 +167,9 @@ function mount(root, ctx) {
     board.clearArrows();
     board.dots([], 'trail');
     if (s.kind === 'improv') { caption.textContent = describeStep(s); drawImprovMap(s.chord); return; }
-    if (st.arrows && s.kind === 'chord' && !st.memory) {
-      const prev = lastChordBefore(i);
-      const { moves, common } = voiceMoves(prev, s);
-      // Fantasma de dónde estaba cada voz que se mueve: la flecha sale de ahí.
-      board.dots(moves.map((m) => ({
-        key: `g-${m.from.voice}`, s: m.from.s, f: m.from.f, label: '', fill: '#fffdf8', stroke: ROLE_COLOR[m.from.role] ?? COLORS.accent, dashed: true, alpha: 0.7, scale: 0.8, instant: true,
-      })), 'trail');
-      for (const m of moves) {
-        if (Math.abs(m.semis) > 0) board.arrow(m.from, m.to, { color: ROLE_COLOR[m.to.role] ?? COLORS.accent, bend: 0.3, width: 2.2, label: `${m.semis > 0 ? '+' : ''}${m.semis}` });
-      }
+    if (s.kind === 'chord' && !st.memory) {
+      // Sin flechas ni fantasmas de la forma anterior: sólo late la nota común.
+      const { common } = voiceMoves(lastChordBefore(i), s);
       for (const c of common) board.pulse(c.s, c.f, COLORS.seventh);
     }
   }
@@ -700,7 +692,6 @@ function mount(root, ctx) {
       slider({ min: 0, max: 150, step: 5, value: st.chordLevel, label: 'Volumen de las tríadas', format: (v) => `${v} %`, onInput: (v) => { st.chordLevel = v; save(); player.setOptions({ volume: v / 100 }); } }),
       labelPick.el,
       toggle('Ver la forma siguiente', st.next, (v) => { st.next = v; save(); player.setOptions({ next: v }); }),
-      toggle('Flechas de las voces que se mueven', st.arrows, (v) => { st.arrows = v; save(); }),
       toggle('Bajo con la tónica', st.bass, (v) => { st.bass = v; save(); load(); }),
       toggle('Metrónomo', st.click, (v) => { st.click = v; save(); player.setOptions({ click: v }); }),
       toggle('Repetir en bucle', st.loop, (v) => { st.loop = v; save(); }),

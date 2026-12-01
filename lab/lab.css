@@ -1098,56 +1098,61 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .45));
 }
 .stage-canvas .fb-title { display: none; }
+/* Vista de guitarrista: un mástil oscuro y translúcido tumbado hacia atrás con
+   perspectiva real (el punto de fuga está en el eje de simetría: los trastes
+   convergen hacia él y las cuerdas lejanas se juntan). Las notas son esferas de
+   cristal que flotan sobre las cuerdas y miran siempre de frente: se les quita
+   el aplastamiento de la inclinación, y la perspectiva las hace mayores cuanto
+   más cerca (cuerdas graves). --pitch es la inclinación, --depth la distancia de la cámara, --stretch alarga
+   el mástil a lo ancho de las cuerdas y --squash = 1 / (cos(pitch) · stretch). */
+.stage.is-3d { --pitch: 50deg; --depth: 1300px; --stretch: 1.5; --squash: 1.1; }
+.stage.is-3d .stage-canvas { perspective: none; }
 .stage.is-3d .stage-viewport {
   background:
-    radial-gradient(ellipse 75% 45% at 50% 46%, rgba(90, 58, 38, .18), transparent 70%),
-    radial-gradient(ellipse 80% 28% at 50% 94%, rgba(0, 0, 0, .6), transparent 75%),
-    linear-gradient(180deg, #090a0c, #0d0b09 55%, #070708);
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, .65), transparent 60%),
+    radial-gradient(1px 1px at 27% 8%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 22%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 63% 11%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(1.3px 1.3px at 78% 25%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 91% 9%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 8% 62%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 95% 58%, rgba(255, 255, 255, .45), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 70% 25%, rgba(70, 60, 140, .28), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 25% 40%, rgba(20, 90, 110, .22), transparent 70%),
+    linear-gradient(180deg, #05070f, #0a1022 60%, #060811);
 }
 .stage.is-3d .stage-canvas svg {
-  transform:
-    translateY(2%)
-    rotateX(calc(8deg + var(--tilt-x, 0deg)))
-    rotateY(calc(-16deg + var(--tilt-y, 0deg)))
-    rotateZ(-.8deg)
-    scale(.94);
-  transform-origin: 50% 48%;
-  transform-style: preserve-3d;
+  transform: perspective(var(--depth)) translateY(-4%) rotateX(var(--pitch)) scale(1.04, calc(1.04 * var(--stretch)));
+  transform-origin: 50% 55%;
   transition: transform .22s ease-out;
-  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .6));
+  filter: drop-shadow(0 0 28px rgba(40, 200, 200, .1));
 }
-/* El mástil de verdad: madera, trastes metálicos, cuerdas con relieve. */
 .stage.is-3d .stage-canvas svg.is-player > rect[fill="#fffdf8"] { fill: transparent; }
 .stage.is-3d .stage-canvas svg.is-player rect[fill="#faf7f0"] {
-  fill: url(#stage-wood);
-  stroke: #5a3825;
-  stroke-width: 3;
+  fill: rgba(12, 20, 34, .72);
+  stroke: rgba(160, 200, 215, .28);
+  stroke-width: 1.5;
 }
-.stage.is-3d .stage-canvas svg.is-player circle[fill="#e4d9c3"] {
-  fill: #d9c7a4;
-  opacity: .9;
+.stage.is-3d .stage-canvas svg.is-player circle[fill="#e4d9c3"] { fill: rgba(255, 255, 255, .14); opacity: 1; }
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#b9ad95"] { stroke: #dfe5ec; stroke-width: 1.6; opacity: .6; }
+.stage.is-3d .stage-canvas svg.is-player [data-string] { stroke: #bfc6cf; stroke-linecap: round; opacity: .9; }
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#2b2a26"] { stroke: #eceff3; stroke-width: 4; opacity: .9; }
+.stage.is-3d .stage-canvas svg.is-player text[fill="#8a8272"] { fill: #8fb4c8; }
+/* Las esferas miran de frente y flotan un poco sobre la cuerda. */
+.stage.is-3d .stage-canvas svg.is-player .ab-dot > *,
+.stage.is-3d .stage-canvas svg.is-player .ab-dot .note-dot { transform: translateY(-5px) scaleY(var(--squash)); }
+/* Las notas a tocar son sólo algo mayores que las de fondo (en plano son el doble). */
+.stage.is-3d .stage-canvas svg.is-player [data-layer="notes"] .ab-dot > *,
+.stage.is-3d .stage-canvas svg.is-player [data-layer="notes"] .ab-dot .note-dot { transform: translateY(-7px) scale(.78, calc(.78 * var(--squash))); }
+.stage.is-3d .stage-canvas svg.is-player > text {
+  transform-box: fill-box; transform-origin: center;
+  transform: scaleY(var(--squash));
 }
-.stage.is-3d .stage-canvas svg.is-player line[stroke="#b9ad95"] {
-  stroke: #b9b09e;
-  stroke-width: 2;
-  opacity: .82;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8));
-}
-.stage.is-3d .stage-canvas svg.is-player [data-string] {
-  stroke: #b7afa0;
-  stroke-linecap: round;
-  opacity: .9;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .8));
-}
-.stage.is-3d .stage-canvas svg.is-player line[stroke="#2b2a26"] {
-  stroke: #e7dcc4;
-  stroke-width: 6;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6));
-}
-.stage.is-3d .stage-canvas svg.is-player text[fill="#8a8272"] { fill: #c8b79e; }
-.stage.is-3d .stage-canvas svg.is-player circle.note-dot {
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)) drop-shadow(0 0 10px rgba(255, 175, 55, .12));
-}
+.stage.is-3d .stage-canvas svg.is-player .ab-gloss { display: inline; pointer-events: none; }
+/* Cristal: las de fondo con aro turquesa; las activas conservan su color de rol, algo traslúcido. */
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot { fill-opacity: .82; filter: drop-shadow(0 0 7px rgba(47, 210, 200, .5)); }
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot[fill="#9a907c"],
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot[fill="#cfc6b2"] { fill: rgba(16, 70, 82, .6); fill-opacity: 1; stroke: #2fd2c8; stroke-width: 1.6; }
 @media (prefers-reduced-motion: reduce) { .stage.is-3d .stage-canvas svg { transition: none; } }
 .stage-hint {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
@@ -1187,3 +1192,5 @@ body.stage-open { overflow: hidden; }
   .stage-hint { display: none; }
 }
 @media (orientation: portrait) and (max-width: 760px) { .stage-portrait { display: block; } }
+
+.anim-board .ab-gloss { display: none; }
