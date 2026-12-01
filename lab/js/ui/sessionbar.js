@@ -67,7 +67,10 @@ function save() {
 function goToBlock() {
   const block = currentBlock(session);
   if (!block) return;
-  const target = buildHash(block.tool, block.params ?? {});
+  const params = { ...(block.params ?? {}) };
+  // Un bloque de teoría debe empezar a preguntar, no quedarse en el setup.
+  if (block.tool === 'quiz' && params.start == null) params.start = 1;
+  const target = buildHash(block.tool, params);
   if (location.hash !== target) location.hash = target;
 }
 
