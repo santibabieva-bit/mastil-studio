@@ -47,6 +47,13 @@ Rama: `revision/pulido-stage`
 - **Editor de sesión**: antes de arrancar se pueden ajustar minutos (1–30), quitar, reordenar y añadir bloques desde un catálogo (calentamiento, técnica, teoría, oído, lectura, cambios, jam, repertorio). El total se recalcula y no deja arrancar una sesión vacía.
 - **Repertorio → práctica**: cada canción admite un cifrado. La app deduce la tonalidad probable (C mayor 4/4, A menor 4/4…) y un botón abre **«Las tríadas de tu canción»** en Tríadas en movimiento con ese cifrado, listo para conducir voces.
 
+## Iteración 4: E2E/visual
+
+- **`npm run smoke`** ([scripts/smoke.mjs](../scripts/smoke.mjs)): arranca o reutiliza el servidor y Chrome/Edge por CDP, recorre **Inicio + 42 herramientas** y una muestra de **7 rutas en 390 px**. Comprueba título/contenido, tarjetas de Inicio, desborde horizontal y errores de consola/excepciones.
+- Guarda **capturas** de las rutas clave y un `report.json` en `.qa/smoke/`; devuelve código 1 si algo falla.
+- Sin dependencias nuevas: usa `WebSocket` nativo (Node 22+) y Chrome headless. En GitHub Actions se ejecuta como job **smoke** y bloquea el despliegue si falla.
+- Resultado actual: **50/50 comprobaciones**.
+
 ## Modo Foco / Stage
 
 - Botón `⤢ Foco` en cualquier herramienta con mástil y atajo **F**.

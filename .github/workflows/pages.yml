@@ -15,6 +15,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # E2E/visual: recorre las 42 herramientas con Chrome headless, sin dependencias.
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Smoke E2E
+        run: npm run smoke
+        env:
+          SMOKE_SHOTS: '0'
+
   # Construir y publicar en dos trabajos (como la plantilla oficial de GitHub):
   # así el artefacto ya está registrado cuando deploy-pages lo busca.
   build:
@@ -37,7 +50,7 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [build, smoke]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -106,7 +106,10 @@ node scripts/fingering-report.mjs A   # todas las digitaciones del Lab, para rev
 npm test       # 315 pruebas: teoría, parser, CAGED, voicings, digitaciones, SVG y el núcleo del Lab (jam, tríadas, MIDI, repaso espaciado, rutinas, biblioteca de ejercicios, alphaTex, mapa del mástil y movimiento: digitaciones, rutas, intervalos, modos, tensiones y variaciones, y los ejercicios de tríadas)
 npm run precache  # regenera lab/precache.json (lista del modo sin conexión) tras añadir archivos al Lab
 npm run export # regenera los SVG de ejemplo en output/
+npm run smoke   # E2E/visual: 43 rutas + 7 móvil con Chrome, sin dependencias (Node 22+)
 ```
+
+`npm run smoke` arranca el servidor si hace falta, abre Chrome/Edge en modo headless, recorre Inicio y las 42 herramientas, detecta errores de consola, rutas vacías y desbordes horizontales, y guarda capturas e informe en `.qa/smoke/`. El resto de la app funciona con Node 20+; el smoke necesita Node 22+ por `WebSocket` nativo y Chrome o Edge instalado. En GitHub Actions se ejecuta antes de publicar.
 
 ## Qué incluye esta versión
 
@@ -196,6 +199,7 @@ src/svg.js                 Render SVG autocontenido
 src/diagram.js             Composición entre teoría, CAGED, voicings y SVG
 src/app.js                 Estado de la interfaz, eventos y exportaciones
 scripts/export-samples.mjs Generador de los SVG de ejemplo
+scripts/smoke.mjs          E2E/visual por CDP: rutas, consola, desbordes y capturas
 tests/                     Pruebas con node:test
 ```
 
