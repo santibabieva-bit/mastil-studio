@@ -10,6 +10,7 @@ import { renderHome } from './tools/home.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
 import { openStage, closeStage } from './ui/stage.js';
 import { closePalette, openPalette, rememberTool } from './ui/palette.js';
+import { initSessionBar, refreshSessionBar, startSession } from './ui/sessionbar.js';
 import { applyTheme, themeMenu, watchSystemTheme } from './ui/theme.js';
 
 const storage = createStorage();
@@ -148,6 +149,7 @@ function makeContext(id, params) {
     logSeconds(seconds) {
       practice.add(id, seconds / 60);
     },
+    startSession: (blocks, title) => startSession(blocks, title),
     ensureAudio: () => engine.ensure(),
   };
 }
@@ -231,6 +233,7 @@ async function route() {
     clear(main);
     main.append(h('div', { class: 'panel' }, h('h2', {}, 'Algo falló al abrir esta herramienta'), h('pre', { class: 'mono' }, String(error?.stack ?? error))));
   }
+  refreshSessionBar();
   window.scrollTo({ top: 0 });
   main.focus({ preventScroll: true });
 }
@@ -277,6 +280,7 @@ document.addEventListener('keydown', (event) => {
 
 buildNav();
 updateStreak();
+initSessionBar({ storage, toast });
 window.addEventListener('hashchange', route);
 route();
 

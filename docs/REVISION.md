@@ -30,6 +30,14 @@ Rama: `revision/pulido-stage`
 - **Tempo compartido**: Exercise Generator, Tríadas en movimiento, Biblioteca y Licks recuerdan el tempo en la sesión del Lab, no solo en su propia clave.
 - **Stage 3D**: botón `3D` en el modo Foco (o tecla 3) para ver el mástil en perspectiva, con transición y respeto a `prefers-reduced-motion`.
 
+## Iteración 3: Practice OS
+
+- **Sesión global** arrancable desde Inicio («▶ Empezar sesión») o desde el plan de la Rutina («▶ Empezar sesión»): 5 bloques de calentamiento, técnica, dos objetivos de la Ruta y oído.
+- **Barra fija** con bloque, tiempo restante, progreso, pausa/reanudar, «✓ Hecho», «Ir al bloque» y terminar. Sobrevive a los cambios de herramienta y a recargar la página.
+- **Autoavance**: al agotarse el tiempo del bloque avisa y pasa al siguiente a los 3 s, con opción «Quedarme». El bloque actual se puede terminar antes.
+- **Resumen final** con bloques hechos, tiempo planificado y tiempo real por bloque, y opción de repetir la sesión. Se guarda en `session-history`.
+- **Estado puro** en `core/sessionState.js` con pausa que congela el reloj, saltos que no cuentan y restauración defensiva; pruebas propias.
+
 ## Modo Foco / Stage
 
 - Botón `⤢ Foco` en cualquier herramienta con mástil y atajo **F**.
@@ -58,12 +66,12 @@ npm start
 - Test de nivel: `#/curriculum` → «Hacer el test».
 - Buscador: `Ctrl/⌘+K`.
 - Móvil: 390×844 para la cabecera; apaisado para el modo Foco.
-- Pruebas: `npm test` (308/308).
+- Pruebas: `npm test` (314/314).
 
 ## Lo que queda
 
-1. **Transporte global** con cola de sesión y autoavance entre herramientas.
-2. **Test E2E/visual** de las 42 rutas en 390/768/1440 y claro/oscuro.
-3. **Medición por micrófono** con guitarra real y calibración.
-4. **Muestras de guitarra** y un amp/cab sencillo: el sonido es el eslabón más débil.
-5. **Repertorio con canción → ejercicio**: importar una canción, dividir secciones y generar el drill del pasaje que falla.
+1. **Test E2E/visual** de las 42 rutas en 390/768/1440 y claro/oscuro.
+2. **Medición por micrófono** con guitarra real y calibración.
+3. **Muestras de guitarra** y un amp/cab sencillo: el sonido es el eslabón más débil.
+4. **Repertorio con canción → ejercicio**: importar una canción, dividir secciones y generar el drill del pasaje que falla.
+5. **Ajuste fino de la sesión**: recordar la última sesión en Inicio y permitir reordenar o quitar bloques antes de empezar.

@@ -134,7 +134,14 @@ function mount(root, ctx) {
             segmented([15, 30, 45, 60, 90].map((m) => ({ value: m, label: `${m} min` })), cfg.minutes, (v) => { cfg.minutes = Number(v); ctx.storage.set('routine-minutes', cfg.minutes); })),
           h('div', { class: 'field' }, h('label', {}, 'Tonalidad de trabajo'), select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), cfg.root, (v) => { cfg.root = v; })),
         ),
-        h('div', { class: 'row' }, button(cfg.plan ? '↻ Generar otra rutina' : 'Generar rutina', { variant: 'accent', onClick: generate })),
+        h('div', { class: 'row' },
+          button(cfg.plan ? '↻ Generar otra rutina' : 'Generar rutina', { variant: cfg.plan ? 'outline' : 'accent', onClick: generate }),
+          cfg.plan ? button('▶ Empezar sesión', {
+            variant: 'accent',
+            onClick: () => ctx.startSession(cfg.plan.blocks.map((b) => ({
+              id: b.id, title: b.title, tool: b.tool, params: b.params, minutes: b.minutes, why: b.why,
+            })), 'Rutina de hoy'),
+          }) : null),
       ),
     );
     if (!cfg.plan) {

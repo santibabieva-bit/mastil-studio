@@ -40,7 +40,7 @@ Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio
 | | **Theory Trainer** | Quizzes de notas del mástil, encontrar la nota, intervalos, acordes de la tonalidad, números romanos, modos, armaduras y **armonía funcional** (dominantes secundarios, intercambio modal, sustituto tritonal); 3 niveles, modo 2 minutos, puntos débiles y **repaso espaciado** (cajas de 1–32 días) |
 | | **Chord & Key Finder** | Nombra un acorde a partir de sus notas, muestra sus formas, lista los acordes de cualquier tonalidad/modo y deduce la tonalidad de una canción |
 | Practicar | **Ruta de aprendizaje** | Cinco niveles con puertas medibles (mástil, pulso, aterrizajes, oído, repertorio, velocidad…): lee lo que has practicado, te dice qué toca ahora y alimenta la rutina diaria. Las competencias que el micrófono no puede medir con fiabilidad se confirman a mano |
-| | **Rutina guiada** | Sesión a medida (15–90 min) con bloques cronometrados; incluye el objetivo de tu ruta partido en dos tandas (práctica intercalada), evita repetir lo usado en sesiones recientes y da más peso a tus puntos débiles y a las tarjetas vencidas |
+| | **Rutina guiada** | Sesión a medida (15–90 min) con bloques cronometrados; incluye el objetivo de tu ruta partido en dos tandas (práctica intercalada), evita repetir lo usado en sesiones recientes y da más peso a tus puntos débiles y a las tarjetas vencidas. Con «▶ Empezar sesión» los bloques pasan a la **cola global** y se encadenan solos. |
 | | **Repertorio** | Canciones con estado (aprendiendo → a tempo → de memoria), práctica por secciones con tempo creciente (arranca al 60 %) y repaso espaciado |
 | | **Timing Lab** | Mide tu pulso con el micrófono: desviación de cada nota en ms, histograma, tendencia a adelantarte o arrastrar, modo «sólo la cuenta» (pulso interno), calibración de latencia e historial |
 | | **Cambios de acorde** | Dos acordes, metrónomo y contador: mide tus cambios limpios por minuto, con récord y niveles de dos acordes, progresión y séptimas. La meta es el tempo; el botón o la barra espaciadora cuenta cada cambio. |
@@ -70,6 +70,8 @@ Además del generador de plantillas, el repo incluye **Mástil Lab**, un estudio
 | | **Bends y vibrato** | Mide con el micrófono cuántos cents te quedas corto o te pasas en un bend y la regularidad de tu vibrato; el mástil **dibuja la cuerda doblándose** hasta la nota objetivo (en fantasma) y, mientras grabas, tu bend real en directo |
 | | **Guitar Tuner** | Afinador por micrófono (autocorrelación) con detección de cuerda |
 | Referencia | **Referencias rápidas** | Escalas en las 12 tonalidades, acordes por tonalidad, afinaciones y círculo de quintas |
+
+**Sesión global (Practice OS)**: «▶ Empezar sesión» en Inicio arma una sesión de unos 23 minutos con calentamiento, técnica, dos objetivos de la Ruta y oído; «▶ Empezar sesión» en la Rutina encola sus bloques. Una barra fija muestra bloque, tiempo y progreso, permite pausar, marcar hecho, saltar de herramienta y **autoavanza** al siguiente bloque (con 3 s de aviso y opción de quedarse). La sesión sobrevive a la navegación y a recargar la página; al terminar guarda un resumen con tiempo planificado y real por bloque.
 
 **Modo Foco (`⤢ Foco` o tecla F)**: en cualquier herramienta con mástil, lo lleva a pantalla completa con una cámara que encuadra las notas, zoom con rueda o pellizco, paneo arrastrando, botón de centrar y seguimiento de las notas mientras se mueven y una vista **3D** opcional. En Tríadas en movimiento añade el acorde y el paso actual en el HUD y el control de reproducción; en móvil apaisado el mástil ocupa toda la pantalla.
 
@@ -101,7 +103,7 @@ No hay dependencias de runtime ni proceso de build: el servidor sólo sirve arch
 
 ```bash
 node scripts/fingering-report.mjs A   # todas las digitaciones del Lab, para revisarlas
-npm test       # 308 pruebas: teoría, parser, CAGED, voicings, digitaciones, SVG y el núcleo del Lab (jam, tríadas, MIDI, repaso espaciado, rutinas, biblioteca de ejercicios, alphaTex, mapa del mástil y movimiento: digitaciones, rutas, intervalos, modos, tensiones y variaciones, y los ejercicios de tríadas)
+npm test       # 314 pruebas: teoría, parser, CAGED, voicings, digitaciones, SVG y el núcleo del Lab (jam, tríadas, MIDI, repaso espaciado, rutinas, biblioteca de ejercicios, alphaTex, mapa del mástil y movimiento: digitaciones, rutas, intervalos, modos, tensiones y variaciones, y los ejercicios de tríadas)
 npm run precache  # regenera lab/precache.json (lista del modo sin conexión) tras añadir archivos al Lab
 npm run export # regenera los SVG de ejemplo en output/
 ```

@@ -1,7 +1,7 @@
 /** Pantalla de inicio: acceso rápido, racha de hoy y todas las herramientas. */
 
 import { dateKey, currentStreak, formatMinutes, minutesOn } from '../core/practice.js';
-import { curriculumStatus } from '../core/curriculum.js';
+import { curriculumStatus, todayObjectives } from '../core/curriculum.js';
 import { buildHash } from '../core/state.js';
 import { GROUPS, TOOLS } from './index.js';
 import { collectProgress } from '../core/profile.js';
@@ -69,6 +69,20 @@ export function renderHome(root, ctx) {
   const next = route.next;
   const nextParams = next ? { ...(next.params ?? {}), ...(next.tool === 'quiz' ? { start: 1 } : {}) } : {};
   const nextHref = next ? buildHash(next.tool, nextParams) : '#/navigator';
+  const objectives = todayObjectives(collectProgress(ctx), 2);
+  const sessionBlocks = [
+    { id: 'warmup', title: 'Calentamiento', tool: 'metronome', params: {}, minutes: 3, why: 'Pulso y manos calientes antes de exigir velocidad.' },
+    { id: 'technique', title: 'Técnica', tool: 'drills', params: {}, minutes: 5, why: 'Un drill en escalera, sin tensión.' },
+    ...objectives.map((o) => ({
+      id: o.id,
+      title: o.label,
+      tool: o.tool,
+      params: { ...(o.params ?? {}), ...(o.tool === 'quiz' ? { start: 1 } : {}) },
+      minutes: 6,
+      why: o.how,
+    })),
+    { id: 'ear', title: 'Oído', tool: 'earplay', params: { level: next?.tool === 'earplay' ? 2 : 1 }, minutes: 3, why: 'Tres minutos de oído al final, con la guitarra todavía en la mano.' },
+  ];
 
   root.append(
     h(
@@ -87,8 +101,12 @@ export function renderHome(root, ctx) {
         h(
           'div',
           { class: 'row', style: 'margin-top:20px' },
-          h('a', { class: 'btn btn-accent btn-lg', href: nextHref }, next ? '▶ Empezar ahora' : 'Explorar el mástil'),
-          h('a', { class: 'btn btn-outline btn-lg', href: '#/routine' }, 'Rutina guiada'),
+          h('button', {
+            type: 'button',
+            class: 'btn btn-accent btn-lg',
+            onClick: () => ctx.startSession(sessionBlocks, 'Sesión de hoy'),
+          }, '▶ Empezar sesión'),
+          h('a', { class: 'btn btn-outline btn-lg', href: nextHref }, next ? `Ir al paso: ${next.label}` : 'Explorar el mástil'),
         ),
       ),
       h(
