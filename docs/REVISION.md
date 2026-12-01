@@ -10,6 +10,7 @@ Rama: `revision/pulido-stage`
 - `5584523` — la sesión arranca el quiz directamente y sube la caché a v23.
 - `c0a2897` — play/stop unificado, repetir última sesión e historial en el Practice Log.
 - `333e511` — editor de sesión: minutos, orden, quitar y añadir bloques.
+- `efacba4` — Repertorio con cifrado y salto directo a las tríadas de la canción.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
