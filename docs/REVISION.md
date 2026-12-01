@@ -6,6 +6,7 @@ Rama: `revision/pulido-stage`
 - `89bf0f2` — arreglos, tema claro, móvil, Inicio accionable y modo Foco/Stage.
 - `c6cc031` — notas y captura de la revisión.
 - `375a072` — bucle de práctica, cambios de acorde, lectura, test de nivel, buscador y carga diferida.
+- `dc3ec91` — Practice OS: sesión global con cola, pausa, autoavance y resumen.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
