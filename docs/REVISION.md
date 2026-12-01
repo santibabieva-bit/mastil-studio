@@ -14,6 +14,7 @@ Rama: `revision/pulido-stage`
 - `ed6e1f7` — smoke E2E/visual sin dependencias y job de CI antes de publicar.
 - `19b5bad` — cifrado por sección, «Preparar sección» y cambios de acorde con cifrado propio.
 - `3c78711` — 3D más pronunciado: perspectiva fuerte, paralaje y vista completa al entrar.
+- `590d22e` — vista de guitarrista: madera, cuerdas con relieve y perspectiva natural.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
