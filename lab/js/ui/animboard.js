@@ -486,7 +486,7 @@ export function createPickView() {
 
 /**
  * Reproduce pasos en el diapasón con audio.
- * opts: { next, trail, hand, fingers, arrows, pickView, preview, mask, labels: 'name'|'finger'|'degree'|fn, colorOf }
+ * opts: { volume (0–1.5, tríadas), backing(step, time, spb, beat, i), next, trail, hand, fingers, arrows, pickView, preview, mask, labels: 'name'|'finger'|'degree'|fn, colorOf }
  */
 export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}) {
   let steps = [];
@@ -612,7 +612,8 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       const i = cursor;
       const st = steps[i];
       const t = nextTime;
-      if (st.strum && !opts.mute) engine.strum(st.strum, t, { dur: (st.d ?? 1) * spb * 0.95, vel: 0.55 });
+      const vol = opts.volume ?? 1;
+      if (st.strum && !opts.mute) engine.strum(st.strum, t, { dur: (st.d ?? 1) * spb * 0.95, vel: 0.55 * vol });
       if (st.pad && !opts.mute) engine.pad(st.pad, t, (st.padBeats ?? st.d ?? 1) * spb, 0.3);
       if (st.bass != null && !opts.mute) engine.bass(st.bass, t, (st.d ?? 1) * spb * 0.9, 0.7);
       const sounding = st.silent || opts.mute ? [] : st.notes.filter((n) => !n.held);
@@ -620,9 +621,11 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       const gap = st.arp && sounding.length > 1 ? ((st.d ?? 1) * spb) / sounding.length : 0;
       sounding.forEach((n, k) => {
         const midi = n.midi ?? board.tuning[n.s] + n.f;
-        engine.pluck(midi, t + k * gap, { dur: Math.max(0.25, (st.d ?? 1) * spb * 1.3 - k * gap), vel: n.art === 'H' || n.art === 'P' ? 0.6 : (n.vel ?? 0.82), legato: n.art === 'H' || n.art === 'P' || n.art === 'S', bend: bendPoints(n.bend) ?? 0, bendSpan: (st.d ?? 1) * spb, vibrato: !!n.vib });
+        engine.pluck(midi, t + k * gap, { dur: Math.max(0.25, (st.d ?? 1) * spb * 1.3 - k * gap), vel: (n.art === 'H' || n.art === 'P' ? 0.6 : (n.vel ?? 0.82)) * vol, legato: n.art === 'H' || n.art === 'P' || n.art === 'S', bend: bendPoints(n.bend) ?? 0, bendSpan: (st.d ?? 1) * spb, vibrato: !!n.vib });
       });
-      if (opts.click) engine.click(t, { accent: Math.abs(times[i] % 4) < 1e-6, sound: 'click', vol: 0.45 });
+      // Acompañamiento opcional (backing track) que sigue el acorde del paso.
+      if (opts.backing && !opts.mute) opts.backing(st, t, spb, times[i], i);
+      if (opts.click) engine.click(t,{ accent: Math.abs(times[i] % 4) < 1e-6, sound: 'click', vol: 0.45 });
       engine.at(t, () => render(i));
       nextTime += (st.d ?? 1) * spb;
       cursor += 1;
@@ -685,8 +688,9 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       const k = Math.max(0, Math.min(steps.length - 1, i));
       if (sound) {
         await engine.ensure();
-        if (steps[k].strum) engine.strum(steps[k].strum, engine.time + 0.02, { dur: 1.2, vel: 0.55 });
-        for (const n of (steps[k].silent ? [] : steps[k].notes.filter((x) => !x.held))) engine.pluck(n.midi ?? board.tuning[n.s] + n.f, engine.time + 0.02, { dur: 0.9, bend: bendPoints(n.bend) ?? 0, bendSpan: (steps[k].d ?? 1) * (60 / bpm) });
+        const vol = opts.volume ?? 1;
+        if (steps[k].strum) engine.strum(steps[k].strum, engine.time + 0.02, { dur: 1.2, vel: 0.55 * vol });
+        for (const n of (steps[k].silent ? [] : steps[k].notes.filter((x) => !x.held))) engine.pluck(n.midi ?? board.tuning[n.s] + n.f, engine.time + 0.02, { dur: 0.9, vel: 0.8 * vol, bend: bendPoints(n.bend) ?? 0, bendSpan: (steps[k].d ?? 1) * (60 / bpm) });
       }
       previewing = sound;
       render(k);

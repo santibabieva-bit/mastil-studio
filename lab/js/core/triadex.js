@@ -114,6 +114,8 @@ export function chordStep(v, chord, d = 2, extra = {}) {
 const note = (s, f, extra = {}) => ({ s, f, midi: STD[s] + f, ...extra });
 
 export function candidates(chord, setIdx, { win = null, inversion = null, open = false, maxFret = MAX_FRET } = {}) {
+  // La posición repetida a la octava pasa del traste 15: se amplía el límite.
+  if (win) maxFret = Math.max(maxFret, win.to + 1);
   // Acordes «libres» (chord.pcs): cualquier grupo de tres notas, con la inversión según el bajo.
   let list = chord.pcs
     ? stringSetVoicings({ tuning: STD, pcs: chord.pcs, rootPc: chord.rootPc, maxFret, maxSpan: 4 })
@@ -198,6 +200,18 @@ export function cagedWindows(rootPc, maxFret = MAX_FRET) {
   return out.sort((a, b) => a.from - b.from);
 }
 
+/**
+ * El recorrido completo por las cinco posiciones: de grave a aguda y, para
+ * cerrar, la primera otra vez una octava más arriba (acaba donde empezó).
+ */
+export function cagedTour(rootPc) {
+  const wins = cagedWindows(rootPc);
+  const first = wins[0];
+  return [...wins, { ...first, from: first.from + 12, to: first.to + 12, center: first.center + 12, octave: true, label: `Forma ${first.id} (8.ª)` }];
+}
+
+const windowsFor = (rootPc, shape) => (shape === 'all' ? cagedTour(rootPc) : cagedWindows(rootPc).filter((w) => w.id === shape));
+
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
 
 const POSITION_SETS = {
@@ -252,7 +266,7 @@ function invVertical(p) {
   const steps = [];
   for (const typeId of qualitiesOf(p.quality)) {
     const chord = { rootPc: p.rootPc, typeId, name: chordName(p.rootPc, typeId) };
-    const wins = cagedWindows(p.rootPc).filter((w) => p.shape === 'all' || w.id === p.shape);
+    const wins = windowsFor(p.rootPc, p.shape);
     for (const win of wins) {
       const col = [];
       for (const si of [3, 2, 1, 0]) {
@@ -304,7 +318,7 @@ function scaleHorizontal(p) {
 export function scaleVertical(p) {
   const chords = diatonic(p.keyPc);
   const steps = [];
-  const wins = cagedWindows(p.keyPc).filter((w) => p.shape === 'all' || w.id === p.shape);
+  const wins = windowsFor(p.keyPc, p.shape);
   for (const win of wins) {
     chords.forEach((c, k) => {
       // En serpiente: un acorde sube de cuerdas y el siguiente baja.
@@ -329,28 +343,32 @@ function progCaged(p) {
   const chords = progressionChords(p);
   const loop = [...chords, ...chords];
   const steps = [];
-  const wins = cagedWindows(p.keyPc).filter((w) => p.shape === 'all' || w.id === p.shape);
-  for (const win of wins) {
+  const wins = windowsFor(p.keyPc, p.shape);
+  let firstPlayed = false;
+  wins.forEach((win, w) => {
     const sets = setsOf(p.set);
     const path = leadPath(loop, (c) => sets.flatMap((si) => candidates(c, si, { win })), {
       startCost: (v) => Math.abs(avgFret(v) - win.center) * 0.3,
     });
+    if (w === 0) firstPlayed = !!path;
+    // La octava sólo repite la primera posición si de verdad se ha tocado.
+    if (win.octave && !firstPlayed) return;
     if (path) path.forEach((v, i) => steps.push(chordStep(v, loop[i], p.beats, { shape: win })));
-  }
+  });
   return steps;
 }
 
 /**
  * Recorre las cinco posiciones CAGED de la tonalidad, de grave a aguda, y en
  * cada una toca la progresión elegida en un grupo de cuerdas con el menor
- * movimiento de voces (si no acaba en el I, se cierra con él). Con «todos»
- * repite el recorrido en 123, 234, 345 y 456.
+ * movimiento de voces (si no acaba en el I, se cierra con él). Al final vuelve
+ * a la primera posición, una octava más arriba. Con «todos» repite el recorrido en 123, 234, 345 y 456.
  */
 function cagedWalk(p) {
   const chords = progressionChords(p);
   const tonic = diatonic(p.keyPc)[0];
   const cadence = chords[chords.length - 1].rootPc === tonic.rootPc ? chords : [...chords, tonic];
-  const wins = cagedWindows(p.keyPc);
+  const wins = cagedTour(p.keyPc);
   const steps = [];
   const sets = p.set === 'all' || p.set == null ? [0, 1, 2, 3] : [Number(p.set)];
   for (const si of sets) {
@@ -359,7 +377,7 @@ function cagedWalk(p) {
     // que cada posición tenga sus propias formas aunque las zonas se solapen.
     const inWin = (c, win) => {
       const open = win.from === 0;
-      const all = candidates(c, si, { open });
+      const all = candidates(c, si, { open, maxFret: Math.max(MAX_FRET, win.to + 2) });
       // Dentro de la posición; si no cabe, con uno y luego dos trastes de margen (los grupos graves se estiran más).
       const within = (m) => all.filter((v) => v.notes.every((n) => n.f >= win.from - m && n.f <= win.to + m) && v.notes.some((n) => n.f >= win.from && n.f <= win.to));
       const list = [0, 1, 2].map(within).find((l) => l.length) ?? [];
@@ -368,10 +386,10 @@ function cagedWalk(p) {
       const best = Math.min(...list.map(dist));
       return list.filter((v) => dist(v) <= best + 1.5);
     };
+    const ok = wins.map((win) => cadence.every((c) => inWin(c, win).length));
     const seq = wins
-      .map((win) => cadence.map((c) => ({ c, win })))
-      .filter((group) => group.every(({ c, win }) => inWin(c, win).length))
-      .flat();
+      .filter((win, w) => ok[w] && !(win.octave && !ok[0]))
+      .flatMap((win) => cadence.map((c) => ({ c, win })));
     if (!seq.length) continue;
     const path = leadPath(seq, ({ c, win }) => inWin(c, win), {
       startCost: (v) => Math.abs(avgFret(v) - seq[0].win.center) * 0.3,

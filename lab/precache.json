@@ -21,6 +21,7 @@
   "./js/audio/pluck.js",
   "./js/audio/tabplayer.js",
   "./js/audio/transport.js",
+  "./js/audio/triadbacking.js",
   "./js/core/alphatex.js",
   "./js/core/backdrop.js",
   "./js/core/bend.js",

@@ -22,6 +22,7 @@ import { chordPcs } from '../core/chords.js';
 import { fingerPosition } from '../core/fingers.js';
 import { COLORS, createAnimBoard, createPlayer, noteName } from '../ui/animboard.js';
 import { createScore, scoreToolbar } from '../ui/score.js';
+import { BACKING_STYLES, backingEvents, scheduleBacking } from '../audio/triadbacking.js';
 import {
   button, clear, h, segmented, select, slider, toggle,
 } from '../ui/dom.js';
@@ -62,6 +63,9 @@ function mount(root, ctx) {
     bass: saved.bass ?? false,
     click: saved.click ?? true,
     loop: saved.loop ?? false,
+    backing: saved.backing ?? 'off',
+    backingLevel: saved.backingLevel ?? 100,
+    chordLevel: saved.chordLevel ?? 100,
     backdrop: saved.backdrop ?? (saved.position === false ? 'none' : 'scale'),
     memory: false,
   };
@@ -115,6 +119,21 @@ function mount(root, ctx) {
     onEnd: () => { syncPlay(); if (st.memory) reveal(); },
   });
   ctx.onCleanup(() => player.stop());
+
+  // Backing track: batería, bajo y pad con el acorde de cada paso (si un paso
+  // no trae acorde, sigue el último que sonó).
+  const chordOfStep = (i) => {
+    for (let k = i; k >= 0; k -= 1) if (steps[k]?.chord && typeof steps[k].chord === 'object') return steps[k].chord;
+    return null;
+  };
+  const backingFn = (s, t, spb, beat, i) => {
+    const events = backingEvents({
+      style: st.backing, chord: chordOfStep(i), notes: s.notes, startBeat: beat, beats: s.d ?? 1,
+      own: { bass: s.bass != null, pad: !!s.pad },
+    });
+    scheduleBacking(engine, events, t, spb, st.backingLevel / 100);
+  };
+  const backingOpt = () => (st.backing !== 'off' ? backingFn : null);
   const modes = createTriadModes({
     ctx, engine, board, stage, bigName, caption, st, keyPc, TUNING,
     showSteps: (raw, title, o) => useSteps(raw, title, o),
@@ -344,6 +363,8 @@ function mount(root, ctx) {
       labels: labelOf,
       colorOf: (n) => (n.held ? '#b9ad95' : ROLE_COLOR[n.role] ?? COLORS.accent),
       click: st.click,
+      volume: st.chordLevel / 100,
+      backing: backingOpt(),
       mask: st.memory ? steps.map((_, i) => i === 0) : null,
     });
     player.show(0);
@@ -650,6 +671,13 @@ function mount(root, ctx) {
     h('summary', {}, 'Sonido y animación'),
     h('div', { class: 'stack' },
       h('div', { class: 'field' }, h('label', {}, 'Cómo suena el acorde'), segmented([{ value: 'block', label: 'Plaqué' }, { value: 'strum', label: 'Rasgueo' }, { value: 'arp', label: 'Arpegio' }], st.style, (v) => { st.style = v; save(); load(); })),
+      h('div', { class: 'field' }, h('label', {}, 'Backing track (sigue los acordes)'), select(
+        [{ value: 'off', label: 'Sin backing track' }, ...Object.entries(BACKING_STYLES).map(([id, b]) => ({ value: id, label: b.label }))],
+        st.backing,
+        (v) => { st.backing = v; save(); player.setOptions({ backing: backingOpt() }); },
+      )),
+      slider({ min: 0, max: 150, step: 5, value: st.backingLevel, label: 'Volumen del backing', format: (v) => `${v} %`, onInput: (v) => { st.backingLevel = v; save(); } }),
+      slider({ min: 0, max: 150, step: 5, value: st.chordLevel, label: 'Volumen de las tríadas', format: (v) => `${v} %`, onInput: (v) => { st.chordLevel = v; save(); player.setOptions({ volume: v / 100 }); } }),
       labelPick.el,
       toggle('Ver la forma siguiente', st.next, (v) => { st.next = v; save(); player.setOptions({ next: v }); }),
       toggle('Flechas de las voces que se mueven', st.arrows, (v) => { st.arrows = v; save(); }),
