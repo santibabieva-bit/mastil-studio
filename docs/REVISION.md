@@ -12,6 +12,7 @@ Rama: `revision/pulido-stage`
 - `333e511` — editor de sesión: minutos, orden, quitar y añadir bloques.
 - `efacba4` — Repertorio con cifrado y salto directo a las tríadas de la canción.
 - `ed6e1f7` — smoke E2E/visual sin dependencias y job de CI antes de publicar.
+- `19b5bad` — cifrado por sección, «Preparar sección» y cambios de acorde con cifrado propio.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
