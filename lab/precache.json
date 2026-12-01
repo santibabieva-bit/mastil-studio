@@ -127,6 +127,7 @@
   "./js/ui/playback.js",
   "./js/ui/score.js",
   "./js/ui/sessionbar.js",
+  "./js/ui/sessionbuilder.js",
   "./js/ui/stage.js",
   "./js/ui/tabneck.js",
   "./js/ui/theme.js",

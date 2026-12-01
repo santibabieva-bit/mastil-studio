@@ -138,7 +138,7 @@ function mount(root, ctx) {
           button(cfg.plan ? '↻ Generar otra rutina' : 'Generar rutina', { variant: cfg.plan ? 'outline' : 'accent', onClick: generate }),
           cfg.plan ? button('▶ Empezar sesión', {
             variant: 'accent',
-            onClick: () => ctx.startSession(cfg.plan.blocks.map((b) => ({
+            onClick: () => ctx.editSession(cfg.plan.blocks.map((b) => ({
               id: b.id, title: b.title, tool: b.tool, params: b.params, minutes: b.minutes, why: b.why,
             })), 'Rutina de hoy'),
           }) : null),

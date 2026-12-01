@@ -11,6 +11,7 @@ import { clear, copyText, h, toast } from './ui/dom.js';
 import { openStage, closeStage } from './ui/stage.js';
 import { closePalette, openPalette, rememberTool } from './ui/palette.js';
 import { initSessionBar, refreshSessionBar, startSession } from './ui/sessionbar.js';
+import { openSessionBuilder } from './ui/sessionbuilder.js';
 import { applyTheme, themeMenu, watchSystemTheme } from './ui/theme.js';
 
 const storage = createStorage();
@@ -150,6 +151,7 @@ function makeContext(id, params) {
       practice.add(id, seconds / 60);
     },
     startSession: (blocks, title) => startSession(blocks, title),
+    editSession: (blocks, title) => openSessionBuilder({ blocks, title }),
     ensureAudio: () => engine.ensure(),
   };
 }

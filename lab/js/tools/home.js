@@ -105,7 +105,7 @@ export function renderHome(root, ctx) {
           h('button', {
             type: 'button',
             class: 'btn btn-accent btn-lg',
-            onClick: () => ctx.startSession(sessionBlocks, 'Sesión de hoy'),
+            onClick: () => ctx.editSession(sessionBlocks, 'Sesión de hoy'),
           }, '▶ Empezar sesión'),
           h('a', { class: 'btn btn-outline btn-lg', href: nextHref }, next ? `Ir al paso: ${next.label}` : 'Explorar el mástil'),
         ),
