@@ -298,6 +298,16 @@ export function openStage(board, meta = {}) {
     const on = overlay.classList.toggle('is-3d');
     tiltBtn.classList.toggle('is-on', on);
     tiltBtn.setAttribute('aria-pressed', String(on));
+    tiltBtn.title = on ? 'Perspectiva fuerte activa (3)' : 'Ver el mástil en perspectiva (3)';
+    overlay.style.setProperty('--tilt-x', '0deg');
+    overlay.style.setProperty('--tilt-y', '0deg');
+    // A mucho zoom, la perspectiva recorta el mástil por arriba y por abajo.
+    // En 3D paramos el seguimiento automático y volvemos a la vista completa
+    // para conservar el contexto; al salir, el usuario puede reactivar Seguir.
+    if (on) {
+      if (follow) setFollow(false);
+      if (view.w < full.w * 0.72) animateTo({ ...full });
+    }
   }
 
   zoomOut.addEventListener('click', () => zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1 / 1.3));
@@ -322,10 +332,24 @@ export function openStage(board, meta = {}) {
     overlay.classList.add('is-panning');
   });
   viewport.addEventListener('pointermove', (e) => {
+    // En 3D, un parallax suave con el puntero: el mástil se inclina hacia el
+    // lado al que miras, como si lo tuvieras delante.
+    if (overlay.classList.contains('is-3d') && !drag && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const r = viewport.getBoundingClientRect();
+      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / Math.max(1, r.width) - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / Math.max(1, r.height) - 0.5));
+      overlay.style.setProperty('--tilt-y', `${(nx * 9).toFixed(2)}deg`);
+      overlay.style.setProperty('--tilt-x', `${(-ny * 5).toFixed(2)}deg`);
+    }
     if (!drag || e.pointerId !== drag.id) return;
     pan(e.clientX - drag.x, e.clientY - drag.y);
     drag.x = e.clientX;
     drag.y = e.clientY;
+  });
+  viewport.addEventListener('pointerleave', () => {
+    if (!overlay.classList.contains('is-3d')) return;
+    overlay.style.setProperty('--tilt-y', '0deg');
+    overlay.style.setProperty('--tilt-x', '0deg');
   });
   const endDrag = (e) => {
     if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return;
