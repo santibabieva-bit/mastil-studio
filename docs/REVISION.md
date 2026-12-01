@@ -13,6 +13,7 @@ Rama: `revision/pulido-stage`
 - `efacba4` — Repertorio con cifrado y salto directo a las tríadas de la canción.
 - `ed6e1f7` — smoke E2E/visual sin dependencias y job de CI antes de publicar.
 - `19b5bad` — cifrado por sección, «Preparar sección» y cambios de acorde con cifrado propio.
+- `3c78711` — 3D más pronunciado: perspectiva fuerte, paralaje y vista completa al entrar.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
