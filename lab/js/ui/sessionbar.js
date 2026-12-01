@@ -9,6 +9,7 @@ import {
   isPaused, pauseSession, restoreSession, resumeSession, sessionRemaining, sessionSummary,
 } from '../core/sessionState.js';
 import { TOOL_BY_ID } from '../tools/index.js';
+import { isPlayable, isToolPlaying, toggleToolPlayback } from './playback.js';
 import { h } from './dom.js';
 
 const RUN_KEY = 'session-run';
@@ -112,6 +113,10 @@ function updateClock() {
     const pct = block.seconds ? Math.min(100, ((block.seconds - left) / block.seconds) * 100) : 0;
     fill.style.width = `${pct}%`;
   }
+  const playBtn = bar.querySelector('[data-session-play]');
+  if (playBtn && isPlayable(parseHash(location.hash).tool)) {
+    playBtn.textContent = isToolPlaying() ? '■ Parar' : '▶ Reproducir';
+  }
 }
 
 function advance(complete = true) {
@@ -169,6 +174,16 @@ function finish(s) {
       ...(storage.get(HISTORY_KEY, []) ?? []),
     ].slice(0, 30));
   }
+  if (sum) {
+    storage.set('last-session', {
+      title: sum.title,
+      date: new Date().toISOString().slice(0, 10),
+      done: sum.done,
+      total: sum.total,
+      spentSeconds: sum.spentSeconds,
+      blocks: sum.blocks.map((b) => ({ id: b.id, title: b.title, tool: b.tool, params: b.params, minutes: b.minutes, why: b.why })),
+    });
+  }
   storage.remove(RUN_KEY);
   session = null;
   expired = false;
@@ -194,7 +209,9 @@ function render() {
   const block = currentBlock(session);
   if (!block) return;
   const paused = isPaused(session);
-  const here = parseHash(location.hash).tool === block.tool;
+  const routeTool = parseHash(location.hash).tool;
+  const here = routeTool === block.tool;
+  const canPlay = here && isPlayable(routeTool);
   const left = blockRemaining(session, Date.now());
   const pct = block.seconds ? Math.min(100, ((block.seconds - left) / block.seconds) * 100) : 0;
   const title = h('strong', {}, `${session.index + 1}/${session.blocks.length} · ${block.title}`);
@@ -205,6 +222,17 @@ function render() {
 
   const buttons = h('div', { class: 'session-actions' });
   if (!here) buttons.append(h('button', { type: 'button', class: 'btn btn-accent btn-sm', onClick: () => goToBlock() }, 'Ir al bloque'));
+  if (canPlay) {
+    buttons.append(h('button', {
+      type: 'button',
+      class: 'btn btn-outline btn-sm',
+      'data-session-play': '',
+      onClick: () => {
+        if (!toggleToolPlayback()) toastFn?.('Esta herramienta no tiene reproducción directa: usa su botón de play.');
+        setTimeout(updateClock, 120);
+      },
+    }, isToolPlaying() ? '■ Parar' : '▶ Reproducir'));
+  }
   if (expired) {
     buttons.append(
       h('button', { type: 'button', class: 'btn btn-outline btn-sm', onClick: hold }, 'Quedarme'),

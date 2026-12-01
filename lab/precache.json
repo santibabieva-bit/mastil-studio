@@ -124,6 +124,7 @@
   "./js/ui/liveboard.js",
   "./js/ui/looppanel.js",
   "./js/ui/palette.js",
+  "./js/ui/playback.js",
   "./js/ui/score.js",
   "./js/ui/sessionbar.js",
   "./js/ui/stage.js",

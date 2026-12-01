@@ -69,6 +69,7 @@ export function renderHome(root, ctx) {
   const next = route.next;
   const nextParams = next ? { ...(next.params ?? {}), ...(next.tool === 'quiz' ? { start: 1 } : {}) } : {};
   const nextHref = next ? buildHash(next.tool, nextParams) : '#/navigator';
+  const lastSession = ctx.storage.get('last-session', null);
   const objectives = todayObjectives(collectProgress(ctx), 2);
   const sessionBlocks = [
     { id: 'warmup', title: 'Calentamiento', tool: 'metronome', params: {}, minutes: 3, why: 'Pulso y manos calientes antes de exigir velocidad.' },
@@ -125,6 +126,13 @@ export function renderHome(root, ctx) {
           h('strong', {}, next ? next.label : 'Ruta completada'),
           h('p', { class: 'hint' }, next ? next.how : 'Ya has cubierto todas las competencias: elige una canción o explora una herramienta nueva.'),
           h('a', { class: 'btn btn-accent btn-sm', href: nextHref }, next ? 'Empezar este paso' : 'Explorar el Lab'),
+          lastSession?.blocks?.length
+            ? h('button', {
+              type: 'button',
+              class: 'btn btn-ghost btn-sm',
+              onClick: () => ctx.startSession(lastSession.blocks, `Repetición: ${lastSession.title}`),
+            }, `↻ Repetir la última (${lastSession.done}/${lastSession.total})`)
+            : null,
         ),
         h('div', { class: 'row', style: 'margin-top:12px' },
           h('a', { class: 'btn btn-outline btn-sm', href: '#/log' }, 'Ver registro'),

@@ -39,6 +39,8 @@ Rama: `revision/pulido-stage`
 - **Autoavance**: al agotarse el tiempo del bloque avisa y pasa al siguiente a los 3 s, con opción «Quedarme». El bloque actual se puede terminar antes.
 - **Resumen final** con bloques hechos, tiempo planificado y tiempo real por bloque, y opción de repetir la sesión. Se guarda en `session-history`.
 - **Estado puro** en `core/sessionState.js` con pausa que congela el reloj, saltos que no cuentan y restauración defensiva; pruebas propias.
+- **Play/stop unificado**: la barra detecta el botón principal de la herramienta activa y lo pulsa, sin que cada herramienta tenga que registrarse. Funciona en metrónomo, drills, ejercicios, tríadas, mástil animado, jam, backing, licks, strum, vibrato, pregunta-respuesta y estudio de frases.
+- **Última sesión**: Inicio ofrece «Repetir la última» con los mismos bloques; el Practice Log muestra las sesiones guiadas con bloques hechos y tiempo real.
 
 ## Modo Foco / Stage
 
