@@ -15,6 +15,7 @@ Rama: `revision/pulido-stage`
 - `19b5bad` — cifrado por sección, «Preparar sección» y cambios de acorde con cifrado propio.
 - `3c78711` — 3D más pronunciado: perspectiva fuerte, paralaje y vista completa al entrar.
 - `590d22e` — vista de guitarrista: madera, cuerdas con relieve y perspectiva natural.
+- `1f37592` — 3D WebGL: cámara de guitarrista, notas legibles, estilos Madera/Estudio/Neón y fallback CSS.
 
 `main` no se ha tocado: sigue en `e4e2391`.
 
