@@ -1098,46 +1098,83 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .45));
 }
 .stage-canvas .fb-title { display: none; }
-/* Vista de guitarrista: un mástil oscuro y translúcido tumbado hacia atrás con
-   perspectiva real (el punto de fuga está en el eje de simetría: los trastes
-   convergen hacia él y las cuerdas lejanas se juntan). Las notas son esferas de
-   cristal que flotan sobre las cuerdas y miran siempre de frente: se les quita
-   el aplastamiento de la inclinación, y la perspectiva las hace mayores cuanto
-   más cerca (cuerdas graves). --pitch es la inclinación, --depth la distancia de la cámara, --stretch alarga
-   el mástil a lo ancho de las cuerdas y --squash = 1 / (cos(pitch) · stretch). */
-.stage.is-3d { --pitch: 50deg; --depth: 1300px; --stretch: 1.5; --squash: 1.1; }
+/* Vista de guitarrista: un mástil tumbado hacia atrás con perspectiva real (el
+   punto de fuga está en el eje de simetría: los trastes convergen hacia él y las
+   cuerdas lejanas se juntan). Las notas son esferas que flotan sobre las cuerdas y
+   miran siempre de frente: se les quita el aplastamiento de la inclinación, y la
+   perspectiva las hace mayores cuanto más cerca (cuerdas graves).
+   --pitch inclina, --depth es la distancia de la cámara, --stretch alarga el
+   mástil a lo ancho de las cuerdas y --squash = 1 / (cos(pitch) · stretch).
+   Los aspectos (data-look en .stage) sólo cambian las variables de color. */
+.stage.is-3d { --pitch: 55deg; --depth: 1000px; --stretch: 1.55; --squash: 1.125; }
 .stage.is-3d .stage-canvas { perspective: none; }
-.stage.is-3d .stage-viewport {
-  background:
-    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, .65), transparent 60%),
-    radial-gradient(1px 1px at 27% 8%, rgba(255, 255, 255, .5), transparent 60%),
-    radial-gradient(1.4px 1.4px at 44% 22%, rgba(255, 255, 255, .55), transparent 60%),
-    radial-gradient(1px 1px at 63% 11%, rgba(255, 255, 255, .6), transparent 60%),
-    radial-gradient(1.3px 1.3px at 78% 25%, rgba(255, 255, 255, .5), transparent 60%),
-    radial-gradient(1px 1px at 91% 9%, rgba(255, 255, 255, .55), transparent 60%),
-    radial-gradient(1px 1px at 8% 62%, rgba(255, 255, 255, .4), transparent 60%),
-    radial-gradient(1.2px 1.2px at 95% 58%, rgba(255, 255, 255, .45), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 70% 25%, rgba(70, 60, 140, .28), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 25% 40%, rgba(20, 90, 110, .22), transparent 70%),
-    linear-gradient(180deg, #05070f, #0a1022 60%, #060811);
+/* Neón (por defecto): cielo azul noche con estrellas, aros turquesa. */
+.stage.is-3d {
+  --stage-bg:
+    radial-gradient(ellipse at 50% 0%, rgba(117, 65, 210, .32), transparent 55%),
+    radial-gradient(ellipse at 15% 45%, rgba(0, 180, 255, .18), transparent 42%),
+    radial-gradient(ellipse at 85% 65%, rgba(165, 40, 255, .17), transparent 40%),
+    radial-gradient(1.3px 1.3px at 12% 18%, rgba(255, 255, 255, .8), transparent 60%),
+    radial-gradient(1px 1px at 27% 8%, rgba(255, 255, 255, .65), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 22%, rgba(255, 255, 255, .75), transparent 60%),
+    radial-gradient(1px 1px at 63% 11%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1.3px 1.3px at 78% 25%, rgba(255, 255, 255, .65), transparent 60%),
+    radial-gradient(1px 1px at 91% 9%, rgba(255, 255, 255, .75), transparent 60%),
+    linear-gradient(180deg, #050612, #0a1022 60%, #060811);
+  --board-fill: rgba(12, 20, 34, .72); --board-edge: rgba(160, 200, 215, .28);
+  --fret: #dfe5ec; --fret-op: .6; --fret-w: 1.6; --string: #bfc6cf; --nut: #eceff3; --marker: rgba(255, 255, 255, .14);
+  --label: #8fb4c8; --ghost-fill: rgba(16, 70, 82, .6); --ghost-stroke: #2fd2c8; --glow: rgba(74, 194, 255, .7);
+  --aura: rgba(40, 200, 200, .1); --gloss: inline;
 }
+.stage.is-3d[data-look="wood"] {
+  --stage-bg:
+    radial-gradient(ellipse 75% 50% at 50% 55%, rgba(150, 80, 30, .38), transparent 72%),
+    radial-gradient(ellipse 90% 30% at 50% 100%, rgba(0, 0, 0, .6), transparent 75%),
+    linear-gradient(180deg, #1c0f08, #0e0704 70%, #070403);
+  --board-fill: url(#stage-wood); --board-edge: rgba(230, 190, 130, .35);
+  --fret: #e2cf9c; --fret-op: .9; --fret-w: 2.2; --string: #d9bf86; --nut: #f1e2b8; --marker: rgba(240, 220, 170, .55);
+  --label: #d9bb8a; --ghost-fill: rgba(30, 14, 8, .55); --ghost-stroke: #d79a52; --glow: rgba(255, 170, 70, .4);
+  --aura: rgba(255, 150, 60, .12);
+}
+.stage.is-3d[data-look="studio"] {
+  --stage-bg: radial-gradient(ellipse 70% 50% at 50% 50%, #1d2024, transparent 80%), linear-gradient(180deg, #0c0d0f, #14161a 60%, #0a0b0c);
+  --board-fill: rgba(30, 33, 38, .92); --board-edge: rgba(255, 255, 255, .14);
+  --fret: #c7cbd2; --fret-op: .75; --fret-w: 1.5; --string: #d4d7dc; --nut: #e6e8ec; --marker: rgba(255, 255, 255, .13);
+  --label: #9aa0a8; --ghost-fill: rgba(78, 83, 90, .75); --ghost-stroke: #9aa0a8; --glow: rgba(0, 0, 0, 0); --halo: .35;
+  --aura: rgba(0, 0, 0, 0);
+}
+.stage.is-3d[data-look="flat"] {
+  --stage-bg: linear-gradient(180deg, #e9eef5, #d3dbe7);
+  --board-fill: rgba(255, 255, 255, .8); --board-edge: rgba(30, 42, 70, .55);
+  --fret: #26324f; --fret-op: .8; --fret-w: 1.8; --string: #26324f; --nut: #26324f; --marker: rgba(38, 50, 79, .22);
+  --label: #26324f; --ghost-fill: #c9d1de; --ghost-stroke: #7f8aa3; --glow: rgba(0, 0, 0, 0); --halo: 0;
+  --aura: rgba(0, 0, 0, 0); --gloss: none;
+}
+.stage.is-3d[data-look="cinema"] {
+  --pitch: 58deg; --depth: 820px; --squash: 1.1;
+  --stage-bg:
+    radial-gradient(ellipse 80% 55% at 50% 38%, rgba(30, 100, 140, .4), transparent 72%),
+    radial-gradient(ellipse 120% 40% at 50% 100%, rgba(0, 0, 0, .75), transparent 70%),
+    linear-gradient(180deg, #08202e, #061018 60%, #04080c);
+  --board-fill: rgba(12, 20, 26, .88); --board-edge: rgba(130, 180, 200, .28);
+  --fret: #cdd6dc; --fret-op: .7; --fret-w: 1.7; --string: #ddd6c4; --nut: #eef0f2; --marker: rgba(200, 220, 230, .16);
+  --label: #7fb0c4; --ghost-fill: rgba(20, 40, 52, .68); --ghost-stroke: #6fb4c8; --glow: rgba(80, 170, 200, .38);
+  --aura: rgba(60, 150, 190, .14);
+}
+.stage.is-3d .stage-viewport { background: var(--stage-bg); }
 .stage.is-3d .stage-canvas svg {
   transform: perspective(var(--depth)) translateY(-4%) rotateX(var(--pitch)) scale(1.04, calc(1.04 * var(--stretch)));
   transform-origin: 50% 55%;
   transition: transform .22s ease-out;
-  filter: drop-shadow(0 0 28px rgba(40, 200, 200, .1));
+  filter: drop-shadow(0 0 28px var(--aura));
 }
 .stage.is-3d .stage-canvas svg.is-player > rect[fill="#fffdf8"] { fill: transparent; }
-.stage.is-3d .stage-canvas svg.is-player rect[fill="#faf7f0"] {
-  fill: rgba(12, 20, 34, .72);
-  stroke: rgba(160, 200, 215, .28);
-  stroke-width: 1.5;
-}
-.stage.is-3d .stage-canvas svg.is-player circle[fill="#e4d9c3"] { fill: rgba(255, 255, 255, .14); opacity: 1; }
-.stage.is-3d .stage-canvas svg.is-player line[stroke="#b9ad95"] { stroke: #dfe5ec; stroke-width: 1.6; opacity: .6; }
-.stage.is-3d .stage-canvas svg.is-player [data-string] { stroke: #bfc6cf; stroke-linecap: round; opacity: .9; }
-.stage.is-3d .stage-canvas svg.is-player line[stroke="#2b2a26"] { stroke: #eceff3; stroke-width: 4; opacity: .9; }
-.stage.is-3d .stage-canvas svg.is-player text[fill="#8a8272"] { fill: #8fb4c8; }
+.stage.is-3d .stage-canvas svg.is-player rect[fill="#faf7f0"] { fill: var(--board-fill); stroke: var(--board-edge); stroke-width: 1.5; }
+.stage.is-3d .stage-canvas svg.is-player circle[fill="#e4d9c3"] { fill: var(--marker); opacity: 1; }
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#b9ad95"] { stroke: var(--fret); stroke-width: var(--fret-w); opacity: var(--fret-op); }
+.stage.is-3d .stage-canvas svg.is-player [data-string] { stroke: var(--string); stroke-linecap: round; opacity: .92; }
+.stage.is-3d .stage-canvas svg.is-player line[stroke="#2b2a26"] { stroke: var(--nut); stroke-width: 4; opacity: .9; }
+.stage.is-3d .stage-canvas svg.is-player text[fill="#8a8272"] { fill: var(--label); }
 /* Las esferas miran de frente y flotan un poco sobre la cuerda. */
 .stage.is-3d .stage-canvas svg.is-player .ab-dot > *,
 .stage.is-3d .stage-canvas svg.is-player .ab-dot .note-dot { transform: translateY(-5px) scaleY(var(--squash)); }
@@ -1148,11 +1185,19 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   transform-box: fill-box; transform-origin: center;
   transform: scaleY(var(--squash));
 }
-.stage.is-3d .stage-canvas svg.is-player .ab-gloss { display: inline; pointer-events: none; }
-/* Cristal: las de fondo con aro turquesa; las activas conservan su color de rol, algo traslúcido. */
-.stage.is-3d .stage-canvas svg.is-player circle.note-dot { fill-opacity: .82; filter: drop-shadow(0 0 7px rgba(47, 210, 200, .5)); }
+.stage.is-3d .stage-canvas svg.is-player .ab-gloss { display: var(--gloss, inline); pointer-events: none; }
+/* Esferas: las de fondo con su aro; las activas conservan su color de rol, algo traslúcido. */
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot {
+  fill-opacity: 1;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 255, 255, var(--halo, .8)))
+    drop-shadow(0 0 9px var(--glow))
+    drop-shadow(0 5px 3px rgba(0, 0, 0, .55));
+}
 .stage.is-3d .stage-canvas svg.is-player circle.note-dot[fill="#9a907c"],
-.stage.is-3d .stage-canvas svg.is-player circle.note-dot[fill="#cfc6b2"] { fill: rgba(16, 70, 82, .6); fill-opacity: 1; stroke: #2fd2c8; stroke-width: 1.6; }
+.stage.is-3d .stage-canvas svg.is-player circle.note-dot[fill="#cfc6b2"] { fill: var(--ghost-fill); fill-opacity: 1; stroke: var(--ghost-stroke); stroke-width: 1.6; }
+.stage-look { display: none; }
+.stage.is-3d .stage-look { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) { .stage.is-3d .stage-canvas svg { transition: none; } }
 .stage-hint {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
@@ -1194,3 +1239,38 @@ body.stage-open { overflow: hidden; }
 @media (orientation: portrait) and (max-width: 760px) { .stage-portrait { display: block; } }
 
 .anim-board .ab-gloss { display: none; }
+
+/* Nombre centrado y nítido dentro de cada esfera */
+.stage.is-3d .stage-canvas svg.is-player .ab-dot > text {
+  fill: #fff !important;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: rgba(5, 8, 20, .45);
+  stroke-width: .7px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7));
+}
+
+/* 3D real (WebGL): el SVG sigue vivo pero invisible; el canvas lo dibuja en 3D */
+.stage-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.stage.is-webgl .stage-canvas svg { visibility: hidden; transform: none !important; }
+.stage.is-webgl .stage-viewport { background: radial-gradient(ellipse at 50% 40%, #2a2420, #0d0a08 75%); }
+.stage.is-webgl .stage-viewport::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 40%, rgba(0, 0, 0, .48) 100%);
+  box-shadow: inset 0 0 120px 18px rgba(0, 0, 0, .55);
+}
+.stage.is-webgl[data-look3d="ebony"] .stage-viewport { background: radial-gradient(ellipse at 50% 35%, #26323f, #070a0e 78%); }
+.stage.is-webgl[data-look3d="galaxy"] .stage-viewport {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(117, 65, 210, .38), transparent 55%),
+    radial-gradient(ellipse at 15% 45%, rgba(0, 180, 255, .22), transparent 42%),
+    radial-gradient(ellipse at 85% 65%, rgba(190, 40, 255, .22), transparent 40%),
+    radial-gradient(1.3px 1.3px at 12% 18%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 27% 8%, #fff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 22%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 63% 11%, #fff, transparent 60%),
+    radial-gradient(1.3px 1.3px at 78% 25%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 91% 9%, #fff, transparent 60%),
+    linear-gradient(180deg, #050612, #0a1022 60%, #060811);
+}

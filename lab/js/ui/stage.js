@@ -11,7 +11,7 @@ const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 
 let stage = null;
 
-// Brillo de las notas en 3D: las convierte en esferas de cristal.
+// Texturas de la vista 3D: brillo de las esferas y veta del palorrosa.
 const PLAYER_TEXTURE = `
 <defs>
   <radialGradient id="ab-gloss" cx=".36" cy=".3" r=".78">
@@ -20,7 +20,24 @@ const PLAYER_TEXTURE = `
     <stop offset=".62" stop-color="#fff" stop-opacity="0"/>
     <stop offset="1" stop-color="#000" stop-opacity=".42"/>
   </radialGradient>
+  <pattern id="stage-wood" width="54" height="12" patternUnits="userSpaceOnUse">
+    <rect width="54" height="12" fill="#3b1d10"/>
+    <path d="M0 2.5H54M0 8H54" stroke="#52301b" stroke-width="1" opacity=".75"/>
+    <path d="M0 5.5H54" stroke="#241008" stroke-width=".9" opacity=".7"/>
+    <path d="M7 0V12M35 0V12" stroke="#5a3520" stroke-width=".6" opacity=".4"/>
+  </pattern>
 </defs>`;
+
+// Aspectos de la vista 3D (sólo cambian colores; ver .stage[data-look] en lab.css).
+const LOOKS = [['neon', 'Neón'], ['wood', 'Madera'], ['studio', 'Estudio'], ['flat', 'Plano'], ['cinema', 'Cine']];
+const LOOK_KEY = 'lab:stage-look';
+const LOOK3D_KEY = 'lab:stage-look3d';
+const savedLook = () => {
+  try {
+    const v = localStorage.getItem(LOOK_KEY);
+    return LOOKS.some(([id]) => id === v) ? v : 'neon';
+  } catch { return 'neon'; }
+};
 
 function ensurePlayerTexture(svg) {
   if (svg.querySelector('#ab-gloss')) return;
@@ -95,6 +112,8 @@ export function openStage(board, meta = {}) {
   const recenter = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', title: 'Centrar en lo que se está tocando (0)' }, '◎ Centrar');
   const followBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide', 'aria-pressed': 'false', title: 'Seguir las notas mientras se mueven' }, '🎯 Seguir');
   const tiltBtn = h('button', { type: 'button', class: 'stage-btn', 'aria-pressed': 'false', title: 'Ver el mástil como lo ve el guitarrista (3)' }, '3D');
+  let look = savedLook();
+  const lookBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide stage-look', title: 'Cambiar el aspecto del 3D' }, '');
   const playSrc = document.querySelector('[data-stage-play]');
   const playBtn = h('button', {
     type: 'button', class: 'stage-btn stage-btn--wide stage-play', hidden: !playSrc, title: 'Reproducir / parar (espacio)',
@@ -119,7 +138,7 @@ export function openStage(board, meta = {}) {
   viewport,
   h('footer', { class: 'stage-foot' },
     hud,
-    h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn, tiltBtn)),
+    h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn, lookBtn, tiltBtn)),
   portrait);
 
   canvas.append(board);
@@ -276,6 +295,7 @@ export function openStage(board, meta = {}) {
   function close() {
     if (!stage || stage.overlay !== overlay) return;
     if (frame) cancelAnimationFrame(frame);
+    disableGL();
     if (followTimer) clearInterval(followTimer);
     if (hudTimer) clearInterval(hudTimer);
     if (toastTimer) clearTimeout(toastTimer);
@@ -313,10 +333,63 @@ export function openStage(board, meta = {}) {
     if (key === 'ArrowDown') { e.preventDefault(); view = inside({ ...view, y: view.y + step }, full); apply(); }
   }
 
+  // 3D real (WebGL). Si no se puede, se queda el 3D de CSS de antes.
+  let gl = null;
+  let glBusy = false;
+  let look3d = (() => { try { return localStorage.getItem(LOOK3D_KEY) || 'galaxy'; } catch { return 'galaxy'; } })();
+
+  function applyLook() {
+    if (gl) {
+      const list = gl.looks;
+      if (!list.some(([id]) => id === look3d)) look3d = 'galaxy';
+      gl.scene.setLook(look3d);
+      overlay.dataset.look3d = look3d;
+      lookBtn.textContent = `🎨 ${list.find(([id]) => id === look3d)?.[1] ?? ''}`;
+      return;
+    }
+    overlay.dataset.look = look;
+    lookBtn.textContent = `🎨 ${LOOKS.find(([id]) => id === look)?.[1] ?? ''}`;
+  }
+  lookBtn.addEventListener('click', () => {
+    if (gl) {
+      const list = gl.looks;
+      look3d = list[(list.findIndex(([id]) => id === look3d) + 1) % list.length][0];
+      try { localStorage.setItem(LOOK3D_KEY, look3d); } catch { /* sin almacenamiento */ }
+    } else {
+      look = LOOKS[(LOOKS.findIndex(([id]) => id === look) + 1) % LOOKS.length][0];
+      try { localStorage.setItem(LOOK_KEY, look); } catch { /* sin almacenamiento */ }
+    }
+    applyLook();
+  });
+  applyLook();
+
+  async function enableGL() {
+    if (gl || glBusy) return;
+    glBusy = true;
+    try {
+      const mod = await import('./stage3d.js');
+      if (!overlay.classList.contains('is-3d') || stage?.overlay !== overlay) return;
+      const scene = await mod.createStage3D({ svg, host: viewport, look: look3d });
+      if (!overlay.classList.contains('is-3d') || stage?.overlay !== overlay) { scene.dispose(); return; }
+      gl = { scene, looks: mod.LOOKS_3D };
+      overlay.classList.add('is-webgl');
+      applyLook();
+    } catch (err) {
+      console.warn('3D real no disponible; uso el 3D de CSS.', err);
+    } finally { glBusy = false; }
+  }
+  function disableGL() {
+    if (!gl) return;
+    gl.scene.dispose();
+    gl = null;
+    overlay.classList.remove('is-webgl');
+    applyLook();
+  }
+
   function toggleTilt() {
     const on = overlay.classList.toggle('is-3d');
     svg.classList.toggle('is-player', on);
-    if (on) ensurePlayerTexture(svg);
+    if (on) { ensurePlayerTexture(svg); enableGL(); } else disableGL();
     tiltBtn.classList.toggle('is-on', on);
     tiltBtn.setAttribute('aria-pressed', String(on));
     tiltBtn.title = on ? 'Vista de guitarrista activa (3)' : 'Ver el mástil como lo ve el guitarrista (3)';
@@ -325,7 +398,7 @@ export function openStage(board, meta = {}) {
     // para conservar el contexto; al salir, el usuario puede reactivar Seguir.
     if (on) {
       if (follow) setFollow(false);
-      if (view.w < full.w * 0.72) animateTo({ ...full });
+      focusNotes(true);
     }
   }
 

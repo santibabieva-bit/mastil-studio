@@ -18,7 +18,7 @@ export function precacheList() {
     ...['index.html', 'lab.css', 'manifest.webmanifest', 'icon.svg'].map((f) => join(lab, f)),
     ...walk(join(lab, 'js'), ['.js']),
     // alphaTab (copia local): módulos, fuente musical y soundfont para tocar sin conexión.
-    ...walk(join(lab, 'vendor'), ['.mjs', '.woff2', '.woff', '.sf2']),
+    ...walk(join(lab, 'vendor'), ['.mjs', '.woff2', '.woff', '.sf2', '.js']),
     // Tipografías incluidas (Inter, Fraunces y JetBrains Mono, licencia OFL).
     ...walk(join(lab, 'assets', 'fonts'), ['.woff2']),
     ...walk(join(ROOT, 'src'), ['.js']),

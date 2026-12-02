@@ -37,7 +37,7 @@ Rama: `revision/pulido-stage`
 - **Buscador de comandos** (`Ctrl/⌘+K` o `⌕ Buscar`): herramientas, acciones (Foco, Rutina, Test de nivel) y últimos usos, navegable con teclado.
 - **Carga diferida**: las 42 herramientas se cargan por ruta desde `manifest.js`. Inicio pasa de **1,3 MB / 115 peticiones** a **~257 KB / 23 peticiones** en la primera visita.
 - **Tempo compartido**: Exercise Generator, Tríadas en movimiento, Biblioteca y Licks recuerdan el tempo en la sesión del Lab, no solo en su propia clave.
-- **Stage 3D / vista de guitarrista**: botón `3D` en el modo Foco (o tecla 3). El mástil es un cristal oscuro translúcido tumbado hacia atrás con perspectiva real (`perspective()` + `rotateX(50°)`; ajustable con `--pitch`, `--depth` y `--stretch`): los trastes convergen hacia un punto de fuga en el eje de simetría, las cuerdas son horizontales y se juntan al alejarse. Las notas son esferas de cristal translúcidas con brillo que flotan sobre las cuerdas y miran de frente (se contra-deforman con `--squash`); la perspectiva las hace mayores en las cuerdas graves, más cercanas. Fondo espacial con estrellas, sin paralaje. Al entrar en 3D se detiene el seguimiento automático y se vuelve a la vista completa si había mucho zoom; respeta `prefers-reduced-motion`.
+- **Stage 3D / vista de guitarrista**: botón `3D` en el modo Foco (o tecla 3). Se dibuja con **three.js local** (`lab/vendor/three`, MIT) en WebGL: cámara en tres cuartos, diapasón curvo con veta, trastes metálicos, cuerdas lisas y entorchadas, inlays de nácar, luces y sombras, y notas como discos luminosos que miran siempre a cámara (no se aplastan con la perspectiva). El botón `🎨` alterna **Madera premium**, **Estudio** y **Neón** (por defecto: estrellas, rejilla de escenario y cantos cian/magenta). El zoom del Foco ajusta el encuadre; al entrar se desactiva el seguimiento automático. Si WebGL falla, se usa el 3D de CSS con cinco aspectos (Neón, Madera, Estudio, Plano y Cine). Respeta `prefers-reduced-motion`.
 
 ![Vista de guitarrista en el modo Foco](revision-3d-player.png)
 
@@ -98,3 +98,11 @@ npm start
 3. **Muestras de guitarra** y un amp/cab sencillo: el sonido es el eslabón más débil.
 4. **Repertorio con canción → ejercicio**: importar una canción, dividir secciones y generar el drill del pasaje que falla.
 5. **Ajuste fino de la sesión**: recordar la última sesión en Inicio y permitir reordenar o quitar bloques antes de empezar.
+
+## 3D real en el modo Foco (WebGL)
+
+- `lab/js/ui/stage3d.js` dibuja el mástil con three.js (copia local en `lab/vendor/three`, MIT): diapasón curvo con veta, trastes metálicos, cuerdas lisas y entorchadas, marcas de nácar, luces y sombras. Las notas son discos luminosos (sprites) siempre de frente, con texto nítido y halo; los fantasmas y las notas siguientes se ocultan en 3D para no amontonarse.
+- Cámara en tres cuartos con un punto de vista bajo, encuadre que responde al zoom del Foco, respiración suave y niebla al fondo; en Neón añade polvo estelar, rejilla de escenario y cantos cian/magenta.
+- Lee la geometría y las notas del propio SVG del mástil, así que sirve a cualquier herramienta que use `animboard`. El SVG sigue vivo pero oculto.
+- Tres aspectos con el botón 🎨: **Madera premium**, **Estudio** y **Neón** (se recuerda en `lab:stage-look3d`).
+- Si no hay WebGL o falla la carga, se usa el 3D de CSS anterior (cinco aspectos). El vendor de three.js se precarga (145 archivos) pero sólo se importa al entrar en 3D.
