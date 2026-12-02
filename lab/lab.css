@@ -1261,6 +1261,14 @@ body.stage-open { overflow: hidden; }
   box-shadow: inset 0 0 120px 18px rgba(0, 0, 0, .55);
 }
 .stage.is-webgl[data-look3d="ebony"] .stage-viewport { background: radial-gradient(ellipse at 50% 35%, #26323f, #070a0e 78%); }
+.stage.is-webgl[data-look3d="flat"] .stage-viewport { background: linear-gradient(180deg, #f4f7fb, #dfe6f1); }
+.stage.is-webgl[data-look3d="flat"] .stage-viewport::after { background: none; box-shadow: none; }
+.stage.is-webgl[data-look3d="cinema"] .stage-viewport {
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(70, 120, 190, .35), transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(255, 150, 80, .12), transparent 50%),
+    linear-gradient(180deg, #0a1018, #04070b);
+}
 .stage.is-webgl[data-look3d="galaxy"] .stage-viewport {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(117, 65, 210, .38), transparent 55%),
@@ -1274,3 +1282,229 @@ body.stage-open { overflow: hidden; }
     radial-gradient(1px 1px at 91% 9%, #fff, transparent 60%),
     linear-gradient(180deg, #050612, #0a1022 60%, #060811);
 }
+
+/* Seis acabados Dark Neon Premium para WebGL. */
+.stage.is-webgl[data-look3d="cyberpunk"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #087eab88, transparent 56%), radial-gradient(ellipse at 82% 18%, #9221b388, transparent 55%), #080a13;
+}
+.stage.is-webgl[data-look3d="cyberpunk"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+.stage.is-webgl[data-look3d="tron"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #006eb888, transparent 56%), radial-gradient(ellipse at 82% 18%, #285c8988, transparent 55%), #050b14;
+}
+.stage.is-webgl[data-look3d="tron"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+.stage.is-webgl[data-look3d="obsidian"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #096a7088, transparent 56%), radial-gradient(ellipse at 82% 18%, #22414a88, transparent 55%), #070c10;
+}
+.stage.is-webgl[data-look3d="obsidian"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+.stage.is-webgl[data-look3d="aurora"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #502e9f88, transparent 56%), radial-gradient(ellipse at 82% 18%, #08745c88, transparent 55%), #090b18;
+}
+.stage.is-webgl[data-look3d="aurora"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+.stage.is-webgl[data-look3d="amber"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #9b601488, transparent 56%), radial-gradient(ellipse at 82% 18%, #573b1888, transparent 55%), #100b07;
+}
+.stage.is-webgl[data-look3d="amber"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+.stage.is-webgl[data-look3d="holographic"] .stage-viewport {
+  background: radial-gradient(ellipse at 18% 72%, #365fa888, transparent 56%), radial-gradient(ellipse at 82% 18%, #6546b288, transparent 55%), #0b0d1b;
+}
+.stage.is-webgl[data-look3d="holographic"] .stage-viewport::after { background: radial-gradient(ellipse at 50% 50%, transparent 65%, #0005 100%); box-shadow: none; }
+
+
+/* ═══════════════ Temas 2D nuevos (v7) ═══════════════
+ * Synthwave, Cristal, Fósforo, Plano técnico, Neobrutal, Mocha, Aurora boreal,
+ * Risografía, Escenario y Minimal. Además de los colores del mástil, cada uno
+ * puede recolorear las funciones (--fb-r tónica, --fb-3 tercera, --fb-7
+ * séptima/nota común; la quinta usa --fb-active), el aro de las notas
+ * (--fb-ring) y su texto (--fb-dot-text). Sin definirlas, todo queda igual.
+ */
+svg.fb-svg .note-dot[fill="#d84a3e"], svg.fb-svg .ab-pie path[fill="#d84a3e"] { fill: var(--fb-r, #d84a3e); }
+svg.fb-svg .note-dot[fill="#3f8f5a"], svg.fb-svg .ab-pie path[fill="#3f8f5a"] { fill: var(--fb-3, #3f8f5a); }
+svg.fb-svg .note-dot[fill="#3b73c9"], svg.fb-svg .ab-pie path[fill="#3b73c9"] { fill: var(--fb-7, #3b73c9); }
+svg.fb-svg .ab-pie path[fill="#df812f"] { fill: var(--fb-active, #df812f); }
+svg.fb-svg circle[stroke="#d84a3e"] { stroke: var(--fb-r, #d84a3e); }
+svg.fb-svg .note-dot[stroke="#3f8f5a"] { stroke: var(--fb-3, #3f8f5a); }
+svg.fb-svg .note-dot[stroke="#3b73c9"] { stroke: var(--fb-7, #3b73c9); }
+svg.fb-svg .ab-dot .note-dot[stroke="#fffdf8"] { stroke: var(--fb-ring, #fffdf8); }
+svg.fb-svg .ab-dot text[fill="#fff"] { fill: var(--fb-dot-text, #fff); }
+i[style^="background:#d84a3e"] { background: var(--fb-r, #d84a3e) !important; }
+i[style^="background:#3f8f5a"] { background: var(--fb-3, #3f8f5a) !important; }
+i[style^="background:#df812f"] { background: var(--fb-active, #df812f) !important; }
+i[style^="background:#3b73c9"] { background: var(--fb-7, #3b73c9) !important; }
+.theme-pop { max-height: min(78vh, 640px); overflow-y: auto; }
+
+/* 1 · Synthwave: atardecer magenta-cian con marco degradado */
+:root[data-diagram="synth"] {
+  --fb-paper: #0d0518; --fb-board: #0d0518; --fb-edge: #2a1240; --fb-fret: #ff7ae0; --fb-nut: #ffffff;
+  --fb-string: #d9c9ff; --fb-inlay: #3c1a63; --fb-label: #b58cff; --fb-note: #f7eaff; --fb-note-stroke: #f7eaff;
+  --fb-note-text: #12061f; --fb-hollow: #1a0b2e; --fb-ghost: #ff9e5e; --fb-ghost-text: #ff9e5e; --fb-trail: #7a5a9e;
+  --fb-root-fill: #ff3d7f; --fb-root-text: #ffffff; --fb-title: #f7eaff;
+  --fb-active: #ffb547; --fb-active-text: #12061f; --fb-active-glow: drop-shadow(0 0 8px rgba(255, 181, 71, .9));
+  --fb-frame: #ff2bd6; --fb-frame-glow: 0 0 30px rgba(255, 43, 214, .3), 0 0 60px rgba(0, 229, 255, .18);
+  --fb-r: #ff3d7f; --fb-3: #2bffc6; --fb-7: #4d9dff; --fb-ring: #ffffff; --fb-dot-text: #12061f;
+}
+:root[data-diagram="synth"] .fb-wrap { border-color: transparent; background: linear-gradient(180deg, #1a0633, #0d0518 70%) padding-box, linear-gradient(90deg, #ff2bd6, #00e5ff) border-box; }
+:root[data-diagram="synth"] svg.fb-svg line[stroke="#b9ad95"] { stroke-opacity: .8; }
+:root[data-diagram="synth"] .fb-title { background: linear-gradient(90deg, #ff7ae0, #00e5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* 2 · Cristal líquido: tarjeta esmerilada sobre manchas pastel */
+:root[data-diagram="glass"] {
+  --fb-paper: #f3f5fb; --fb-board: rgba(255, 255, 255, .55); --fb-edge: rgba(42, 53, 96, .14); --fb-fret: #b4bcd3; --fb-nut: #1e2846;
+  --fb-string: #56607f; --fb-inlay: #d5dbeb; --fb-label: #4a5578; --fb-note: #2a3560; --fb-note-stroke: #ffffff;
+  --fb-note-text: #ffffff; --fb-hollow: rgba(255, 255, 255, .75); --fb-ghost: #8a6cff; --fb-ghost-text: #8a6cff; --fb-trail: #9aa3c0;
+  --fb-root-fill: #ff4f6d; --fb-root-text: #ffffff; --fb-title: #1b2340;
+  --fb-active: #ff9f1c; --fb-active-text: #ffffff; --fb-active-glow: drop-shadow(0 3px 9px rgba(255, 159, 28, .6));
+  --fb-frame: rgba(255, 255, 255, .95); --fb-frame-glow: 0 12px 40px rgba(60, 80, 140, .18), inset 0 1px 0 #fff;
+  --fb-r: #ff4f6d; --fb-3: #16b07a; --fb-7: #3d7bff; --fb-ring: #ffffff;
+}
+:root[data-diagram="glass"] .fb-wrap { background: radial-gradient(circle at 10% 15%, #b3c7ff 0, transparent 40%), radial-gradient(circle at 88% 10%, #ffcce3 0, transparent 38%), radial-gradient(circle at 70% 100%, #c2f5e4 0, transparent 45%), #eef1f8; }
+:root[data-diagram="glass"] svg.fb-svg .note-dot:not([fill="#df812f"]) { filter: drop-shadow(0 3px 5px rgba(40, 55, 110, .25)); }
+
+/* 3 · Fósforo: monitor CRT verde */
+:root[data-diagram="crt"] {
+  --fb-paper: #031008; --fb-board: #031008; --fb-edge: #0b4d25; --fb-fret: #1f9c55; --fb-nut: #8dffb9;
+  --fb-string: #2fd672; --fb-inlay: #0d3a1f; --fb-label: #2fd672; --fb-note: #39ff88; --fb-note-stroke: #8dffb9;
+  --fb-note-text: #031008; --fb-hollow: #031008; --fb-ghost: #1f9c55; --fb-ghost-text: #2fd672; --fb-trail: #1f7a45;
+  --fb-root-fill: #ff5a4e; --fb-root-text: #031008; --fb-title: #8dffb9;
+  --fb-active: #ffc23d; --fb-active-text: #031008; --fb-active-glow: drop-shadow(0 0 8px rgba(255, 194, 61, .9));
+  --fb-frame: #39ff88; --fb-frame-glow: 0 0 0 4px rgba(57, 255, 136, .08), 0 0 34px rgba(57, 255, 136, .25);
+  --fb-r: #ff5a4e; --fb-3: #39ff88; --fb-7: #4fc3ff; --fb-ring: #031008; --fb-dot-text: #031008;
+}
+:root[data-diagram="crt"] .fb-wrap { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, #06200f, #020603 80%); }
+:root[data-diagram="crt"] svg.fb-svg text, :root[data-diagram="crt"] .fb-title { font-family: var(--font-mono); }
+:root[data-diagram="crt"] .fb-title { text-shadow: 0 0 12px rgba(57, 255, 136, .8); }
+
+/* 4 · Plano técnico: blueprint con cuadrícula */
+:root[data-diagram="blueprint"] {
+  --fb-paper: #0b3a86; --fb-board: rgba(255, 255, 255, .04); --fb-edge: rgba(255, 255, 255, .55); --fb-fret: #c8d8f5; --fb-nut: #ffffff;
+  --fb-string: #dbe9ff; --fb-inlay: #2a5aa8; --fb-label: #cfe0ff; --fb-note: #ffffff; --fb-note-stroke: #ffffff;
+  --fb-note-text: #0b3a86; --fb-hollow: #0b3a86; --fb-ghost: #ffd166; --fb-ghost-text: #ffd166; --fb-trail: #8fb0e6;
+  --fb-root-fill: #ff6b5b; --fb-root-text: #ffffff; --fb-title: #ffffff;
+  --fb-active: #ffd166; --fb-active-text: #0b3a86; --fb-active-glow: drop-shadow(0 0 6px rgba(255, 209, 102, .7));
+  --fb-frame: rgba(255, 255, 255, .7); --fb-frame-glow: none;
+  --fb-r: #ff6b5b; --fb-3: #7dffb0; --fb-7: #9ad0ff; --fb-ring: #ffffff; --fb-dot-text: #0b3a86;
+}
+:root[data-diagram="blueprint"] .fb-wrap { border-style: dashed; background: linear-gradient(rgba(255, 255, 255, .08) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255, 255, 255, .08) 1px, transparent 1px) 0 0 / 24px 24px, #0b3a86; }
+:root[data-diagram="blueprint"] svg.fb-svg text, :root[data-diagram="blueprint"] .fb-title { font-family: var(--font-mono); }
+
+/* 5 · Neobrutal: crema, contornos gruesos y sombras duras */
+:root[data-diagram="brutal"] {
+  --fb-paper: #fffaf0; --fb-board: #ffffff; --fb-edge: #111111; --fb-fret: #111111; --fb-nut: #111111;
+  --fb-string: #111111; --fb-inlay: #111111; --fb-label: #111111; --fb-note: #111111; --fb-note-stroke: #111111;
+  --fb-note-text: #ffffff; --fb-hollow: #ffffff; --fb-ghost: #111111; --fb-ghost-text: #111111; --fb-trail: #555555;
+  --fb-root-fill: #ff5c5c; --fb-root-text: #111111; --fb-title: #111111;
+  --fb-active: #ffb020; --fb-active-text: #111111; --fb-active-glow: drop-shadow(3px 3px 0 #111);
+  --fb-frame: #111111; --fb-frame-glow: 7px 7px 0 #111;
+  --fb-r: #ff5c5c; --fb-3: #3ddc84; --fb-7: #5b8cff; --fb-ring: #111111; --fb-dot-text: #111111;
+}
+:root[data-diagram="brutal"] .fb-wrap { border-width: 3px; border-radius: 14px; background: #ffe9b8; }
+:root[data-diagram="brutal"] svg.fb-svg .note-dot:not([fill="#df812f"]) { filter: drop-shadow(2.5px 2.5px 0 #111); }
+:root[data-diagram="brutal"] .fb-title { font-weight: 900; }
+
+/* 6 · Mocha pastel: oscuro suave de editor */
+:root[data-diagram="mocha"] {
+  --fb-paper: #181825; --fb-board: #1e1e2e; --fb-edge: #313244; --fb-fret: #585b70; --fb-nut: #cdd6f4;
+  --fb-string: #a6adc8; --fb-inlay: #313244; --fb-label: #7f849c; --fb-note: #cdd6f4; --fb-note-stroke: #cdd6f4;
+  --fb-note-text: #11111b; --fb-hollow: #1e1e2e; --fb-ghost: #6c7086; --fb-ghost-text: #9399b2; --fb-trail: #585b70;
+  --fb-root-fill: #f38ba8; --fb-root-text: #11111b; --fb-title: #cdd6f4;
+  --fb-active: #fab387; --fb-active-text: #11111b; --fb-active-glow: drop-shadow(0 0 7px rgba(250, 179, 135, .7));
+  --fb-frame: #cba6f7; --fb-frame-glow: 0 0 0 5px rgba(203, 166, 247, .1), 0 18px 40px rgba(0, 0, 0, .35);
+  --fb-r: #f38ba8; --fb-3: #a6e3a1; --fb-7: #89b4fa; --fb-ring: #11111b; --fb-dot-text: #11111b;
+}
+
+/* 7 · Aurora boreal: cortinas verde-violeta */
+:root[data-diagram="boreal"] {
+  --fb-paper: #070b16; --fb-board: rgba(10, 16, 32, .85); --fb-edge: #18223a; --fb-fret: #6f86a8; --fb-nut: #e0ecff;
+  --fb-string: #e0ecff; --fb-inlay: #18223a; --fb-label: #7f9cc0; --fb-note: #eaf3ff; --fb-note-stroke: #eaf3ff;
+  --fb-note-text: #070b16; --fb-hollow: #101830; --fb-ghost: #9d8cff; --fb-ghost-text: #9d8cff; --fb-trail: #5a6f90;
+  --fb-root-fill: #ff5e7e; --fb-root-text: #ffffff; --fb-title: #eaf3ff;
+  --fb-active: #ffb86b; --fb-active-text: #070b16; --fb-active-glow: drop-shadow(0 0 8px rgba(255, 184, 107, .85));
+  --fb-frame: #4dffb8; --fb-frame-glow: 0 0 34px rgba(77, 255, 184, .2), 0 0 60px rgba(122, 92, 255, .2);
+  --fb-r: #ff5e7e; --fb-3: #4dffb8; --fb-7: #6ba8ff; --fb-ring: #ffffff; --fb-dot-text: #070b16;
+}
+:root[data-diagram="boreal"] .fb-wrap { border-color: transparent; background: radial-gradient(ellipse at 20% 0%, rgba(77, 255, 184, .22), transparent 50%) padding-box, radial-gradient(ellipse at 85% 0%, rgba(122, 92, 255, .3), transparent 50%) padding-box, linear-gradient(#070b16, #070b16) padding-box, linear-gradient(90deg, #4dffb8, #7a5cff, #ff6bd6) border-box; }
+:root[data-diagram="boreal"] .fb-title { background: linear-gradient(90deg, #4dffb8, #9d8cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* 8 · Risografía: papel con grano y tintas flúor */
+:root[data-diagram="riso"] {
+  --fb-paper: #f7f2e8; --fb-board: #f7f2e8; --fb-edge: #2b3990; --fb-fret: #2b3990; --fb-nut: #2b3990;
+  --fb-string: #2b3990; --fb-inlay: #ffa3d6; --fb-label: #2b3990; --fb-note: #2b3990; --fb-note-stroke: #2b3990;
+  --fb-note-text: #ffffff; --fb-hollow: #f7f2e8; --fb-ghost: #ff48b0; --fb-ghost-text: #ff48b0; --fb-trail: #8a92c8;
+  --fb-root-fill: #ff48b0; --fb-root-text: #ffffff; --fb-title: #ff48b0;
+  --fb-active: #ffb511; --fb-active-text: #2b3990; --fb-active-glow: drop-shadow(2px 2px 0 rgba(43, 57, 144, .8));
+  --fb-frame: #2b3990; --fb-frame-glow: 4px 4px 0 rgba(255, 72, 176, .55);
+  --fb-r: #ff48b0; --fb-3: #00a95c; --fb-7: #0078bf; --fb-ring: #2b3990;
+}
+:root[data-diagram="riso"] .fb-wrap { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #f3ede2; }
+:root[data-diagram="riso"] svg.fb-svg .note-dot:not([fill="#df812f"]) { filter: drop-shadow(2px 1.5px 0 rgba(43, 57, 144, .7)); }
+:root[data-diagram="riso"] .fb-title { text-shadow: 2px 2px 0 rgba(43, 57, 144, .6); }
+
+/* 9 · Escenario: mástil de juego de ritmo, cuerdas de colores y notas brillantes */
+:root[data-diagram="arcade"] {
+  --fb-paper: #120a26; --fb-board: rgba(28, 16, 58, .82); --fb-edge: #3a2a80; --fb-fret: #c9c4e8; --fb-nut: #e8e4ff;
+  --fb-string: #e8e4ff; --fb-inlay: #2a1d55; --fb-label: #a99be0; --fb-note: #eef0ff; --fb-note-stroke: #ffffff;
+  --fb-note-text: #120a26; --fb-hollow: #1a1030; --fb-ghost: #6d8bff; --fb-ghost-text: #8fa6ff; --fb-trail: #5a4a9a;
+  --fb-root-fill: #ff5a3c; --fb-root-text: #ffffff; --fb-title: #ffffff;
+  --fb-active: #ffd23f; --fb-active-text: #120a26; --fb-active-glow: drop-shadow(0 0 10px rgba(255, 210, 63, .95));
+  --fb-frame: #5c8dff; --fb-frame-glow: 0 0 0 5px rgba(92, 141, 255, .12), 0 0 40px rgba(92, 141, 255, .35);
+  --fb-r: #ff5a3c; --fb-3: #3dffa0; --fb-7: #2fc8ff; --fb-ring: #ffffff; --fb-dot-text: #120a26;
+}
+:root[data-diagram="arcade"] .fb-wrap { background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 50% 0%, rgba(80, 120, 255, .4), transparent 60%), linear-gradient(180deg, #1b1240, #0c0820); }
+:root[data-diagram="arcade"] svg.fb-svg .note-dot:not([fill="#df812f"]) { filter: drop-shadow(0 0 6px rgba(120, 170, 255, .75)); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="0"][stroke] { stroke: #ff6b8a; filter: drop-shadow(0 0 3px #ff6b8a); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="1"][stroke] { stroke: #ffb347; filter: drop-shadow(0 0 3px #ffb347); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="2"][stroke] { stroke: #ffe14d; filter: drop-shadow(0 0 3px #ffe14d); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="3"][stroke] { stroke: #5ce1ff; filter: drop-shadow(0 0 3px #5ce1ff); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="4"][stroke] { stroke: #9d7bff; filter: drop-shadow(0 0 3px #9d7bff); }
+:root[data-diagram="arcade"] svg.fb-svg [data-string="5"][stroke] { stroke: #f0f0ff; filter: drop-shadow(0 0 3px #b9c6ff); }
+
+/* 10 · Minimal: pizarra oscura, notas azules y tónicas ámbar (en 3D: cristal sobre madera oscura) */
+:root[data-diagram="minimal"] {
+  --fb-paper: #1a1d24; --fb-board: #1a1d24; --fb-edge: #1a1d24; --fb-fret: #4a4e57; --fb-nut: #e6e8ec;
+  --fb-string: #4a4e57; --fb-inlay: #23262e; --fb-label: #8b909a; --fb-note: #4a90e2; --fb-note-stroke: #4a90e2;
+  --fb-note-text: #11151c; --fb-hollow: #1a1d24; --fb-ghost: #4a4e57; --fb-ghost-text: #8b909a; --fb-trail: #3a3e47;
+  --fb-root-fill: #e0a84a; --fb-root-text: #11151c; --fb-title: #e6e8ec;
+  --fb-active: #ef6f6c; --fb-active-text: #11151c; --fb-active-glow: none;
+  --fb-frame: #2a2e37; --fb-frame-glow: none;
+  --fb-r: #e0a84a; --fb-3: #5cc48d; --fb-7: #4a90e2; --fb-ring: #1a1d24; --fb-dot-text: #11151c;
+}
+:root[data-diagram="minimal"] .fb-wrap { border-width: 1px; border-radius: 14px; }
+
+/* Fondos de la vista 3D (WebGL) para los aspectos nuevos */
+.stage.is-webgl[data-look3d="synth"] .stage-viewport { background: radial-gradient(ellipse at 50% 18%, rgba(255, 120, 80, .35), transparent 30%), linear-gradient(180deg, #1a0633 0%, #3d0b52 45%, #14072a 70%, #0a0414 100%); }
+.stage.is-webgl[data-look3d="glass"] .stage-viewport { background: radial-gradient(circle at 15% 15%, #b3c7ff 0, transparent 42%), radial-gradient(circle at 85% 20%, #ffcce3 0, transparent 40%), radial-gradient(circle at 60% 100%, #c2f5e4 0, transparent 45%), #eef1f8; }
+.stage.is-webgl[data-look3d="crt"] .stage-viewport { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, #06200f, #010402 75%); }
+.stage.is-webgl[data-look3d="blueprint"] .stage-viewport { background: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 28px 28px, #0a3479; }
+.stage.is-webgl[data-look3d="brutal"] .stage-viewport { background: #9fd8ff; }
+.stage.is-webgl[data-look3d="mocha"] .stage-viewport { background: radial-gradient(ellipse at 50% 30%, #313244, #11111b 75%); }
+.stage.is-webgl[data-look3d="boreal"] .stage-viewport { background: radial-gradient(ellipse at 25% 0%, rgba(77, 255, 184, .35), transparent 55%), radial-gradient(ellipse at 80% 0%, rgba(122, 92, 255, .45), transparent 55%), #050812; }
+.stage.is-webgl[data-look3d="riso"] .stage-viewport { background: #e9e1d2; }
+.stage.is-webgl[data-look3d="arcade"] .stage-viewport { background: radial-gradient(ellipse at 50% 0%, rgba(90, 120, 255, .55), transparent 60%), radial-gradient(ellipse at 0% 100%, rgba(40, 160, 255, .35), transparent 50%), linear-gradient(180deg, #1b1250, #0a0820); }
+.stage.is-webgl[data-look3d="minimal"] .stage-viewport {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(255, 170, 80, .35) 0, transparent 4%),
+    radial-gradient(circle at 22% 6%, rgba(255, 190, 110, .22) 0, transparent 5%),
+    radial-gradient(circle at 78% 10%, rgba(120, 170, 255, .28) 0, transparent 4%),
+    radial-gradient(circle at 92% 22%, rgba(255, 160, 70, .3) 0, transparent 5%),
+    radial-gradient(circle at 96% 70%, rgba(90, 150, 255, .22) 0, transparent 4%),
+    radial-gradient(circle at 4% 80%, rgba(255, 180, 90, .2) 0, transparent 5%),
+    radial-gradient(ellipse at 50% 40%, #1c1a1d, #07080b 80%);
+}
+.stage.is-webgl:is([data-look3d="glass"], [data-look3d="brutal"], [data-look3d="riso"]) .stage-viewport::after { background: none; box-shadow: none; }
+/* En el modo Foco el mástil va sobre el escenario: los fondos y marcos de los temas no se aplican. */
+.stage-canvas .fb-wrap { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+/* Botón de calidad: sólo con el 3D real (WebGL). */
+.stage-quality { display: none; }
+.stage.is-webgl .stage-quality { display: inline-flex; }
+
+/* Mientras se prepara el 3D real no se enseña el SVG inclinado (CSS): el
+   canvas aparece de golpe, ya completo, con un fundido corto. */
+.stage.is-gl-loading .stage-canvas svg { visibility: hidden; transition: none; }
+.stage.is-gl-loading .stage-viewport::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; z-index: 3;
+  border-radius: 50%; border: 2.5px solid rgba(255,255,255,.18); border-top-color: rgba(255,255,255,.75);
+  animation: stage-gl-spin .8s linear infinite; pointer-events: none;
+}
+@keyframes stage-gl-spin { to { transform: rotate(360deg); } }
+.stage-gl { opacity: 0; transition: opacity .3s ease-out; }
+.stage.is-webgl .stage-gl { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stage-gl { transition: none; } .stage.is-gl-loading .stage-viewport::before { animation-duration: 2.4s; } }

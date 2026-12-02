@@ -1,6 +1,8 @@
 /**
  * Temas: el de la página (claro, oscuro o el del sistema) y el de los
- * diagramas del mástil (clásico, noche, madera, pizarra, alto contraste).
+ * diagramas del mástil (clásico, neón, madera… y los de la v7: synthwave,
+ * cristal, fósforo, plano técnico, neobrutal, mocha, aurora boreal,
+ * risografía, escenario y minimal).
  * Se guardan para todo el Lab y se aplican como atributos en <html>:
  *   data-theme="light|dark"   data-diagram="classic|night|wood|slate|contrast"
  * Los colores viven en lab.css; aquí solo se elige y se dibuja el selector.
@@ -23,6 +25,16 @@ export const DIAGRAM_THEMES = [
   { value: 'wood', label: 'Madera', swatch: { paper: '#2a1d15', board: '#4b2f20', fret: '#d8d2c4', string: '#e6dccb', note: '#f6efe0', text: '#2b1a10' } },
   { value: 'slate', label: 'Pizarra', swatch: { paper: '#1e2a36', board: '#243241', fret: '#8fa3b8', string: '#c4d1de', note: '#e6edf4', text: '#142029' } },
   { value: 'contrast', label: 'Alto contraste', swatch: { paper: '#fff', board: '#fff', fret: '#000', string: '#333', note: '#000', text: '#fff' } },
+  { value: 'synth', label: 'Synthwave', swatch: { paper: '#1a0633', board: '#0d0518', fret: '#ff7ae0', string: '#d9c9ff', note: '#2bffc6', text: '#12061f', frame: '#ff2bd6', root: '#ff3d7f' } },
+  { value: 'glass', label: 'Cristal', swatch: { paper: '#e4eaff', board: '#f6f8fd', fret: '#b4bcd3', string: '#56607f', note: '#3d7bff', text: '#fff', frame: '#ffffff', root: '#ff4f6d' } },
+  { value: 'crt', label: 'Fósforo', swatch: { paper: '#031008', board: '#031008', fret: '#1f9c55', string: '#2fd672', note: '#39ff88', text: '#031008', frame: '#39ff88', root: '#ff5a4e' } },
+  { value: 'blueprint', label: 'Plano técnico', swatch: { paper: '#0b3a86', board: '#11438f', fret: '#c8d8f5', string: '#dbe9ff', note: '#ffffff', text: '#0b3a86', frame: '#cfe0ff', root: '#ff6b5b' } },
+  { value: 'brutal', label: 'Neobrutal', swatch: { paper: '#ffe9b8', board: '#ffffff', fret: '#111', string: '#111', note: '#3ddc84', text: '#111', frame: '#111', root: '#ff5c5c' } },
+  { value: 'mocha', label: 'Mocha', swatch: { paper: '#181825', board: '#1e1e2e', fret: '#585b70', string: '#a6adc8', note: '#a6e3a1', text: '#11111b', frame: '#cba6f7', root: '#f38ba8' } },
+  { value: 'boreal', label: 'Aurora boreal', swatch: { paper: '#070b16', board: '#0a1020', fret: '#6f86a8', string: '#e0ecff', note: '#4dffb8', text: '#070b16', frame: '#7a5cff', root: '#ff5e7e' } },
+  { value: 'riso', label: 'Risografía', swatch: { paper: '#f3ede2', board: '#f7f2e8', fret: '#2b3990', string: '#2b3990', note: '#00a95c', text: '#fff', frame: '#2b3990', root: '#ff48b0' } },
+  { value: 'arcade', label: 'Escenario', swatch: { paper: '#1b1240', board: '#1c103a', fret: '#c9c4e8', string: '#5ce1ff', note: '#ffd23f', text: '#120a26', frame: '#5c8dff', root: '#ff5a3c' } },
+  { value: 'minimal', label: 'Minimal', swatch: { paper: '#1a1d24', board: '#1a1d24', fret: '#4a4e57', string: '#4a4e57', note: '#4a90e2', text: '#11151c', frame: '#2a2e37', root: '#e0a84a' } },
 ];
 
 const PAGE_KEY = 'lab:page-theme';
