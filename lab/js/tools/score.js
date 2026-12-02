@@ -17,9 +17,9 @@ export const TEMPLATES = {
 \\tuning E4 B3 G3 D3 A2 E2
 .
 \\ts 4 4
-:8 5.6{lf 1} 8.6{lf 4} 5.5{lf 1} 7.5{lf 3} 5.4{lf 1} 7.4{lf 3} 5.3{lf 1} 7.3{lf 3} |
-5.2{lf 1} 8.2{lf 4} 5.1{lf 1} 8.1{lf 4} 5.2{lf 1} 8.2{lf 4} 7.3{lf 3} 5.3{lf 1} |
-7.4{lf 3} 5.4{lf 1} 7.5{lf 3} 5.5{lf 1} 8.6{lf 4} 5.6{lf 1} r r`,
+:8 5.6{lf 2} 8.6{lf 5} 5.5{lf 2} 7.5{lf 4} 5.4{lf 2} 7.4{lf 4} 5.3{lf 2} 7.3{lf 4} |
+5.2{lf 2} 8.2{lf 5} 5.1{lf 2} 8.1{lf 5} 5.2{lf 2} 8.2{lf 5} 7.3{lf 4} 5.3{lf 2} |
+7.4{lf 4} 5.4{lf 2} 7.5{lf 4} 5.5{lf 2} 8.6{lf 5} 5.6{lf 2} r r`,
   },
   techniques: {
     label: 'Riff con técnicas (ligados, slide, bend, vibrato)',
@@ -86,7 +86,7 @@ Música:
 Efectos (entre llaves, junto a la nota):
   {h} hammer/pull-off hacia la nota siguiente   {sl} slide   {v} vibrato
   {b (0 4)} bend de un tono   {pm} palm mute   {ac} acento   {nh} armónico natural
-  {lf 1} dedo de la mano izquierda (1-4)        {tu 3} tresillo`;
+  {lf 2} dedo de la mano izquierda (1-4)        {tu 3} tresillo`;
 
 function mount(root, ctx) {
   const p = ctx.params;

@@ -356,7 +356,7 @@ test('cada variante de cada drill es distinta y cabe en el mástil', async () =>
         assert.ok(events.length >= 8, `${d.id} v${v}`);
         assert.ok(events.every((e) => e.s >= 0 && e.s < 6 && e.f >= 0 && e.f <= 19), `${d.id} v${v} raíz ${root}`);
         assert.ok(events.every((e) => e.finger == null || (e.finger >= 0 && e.finger <= 4)), `${d.id} v${v} dedos`);
-        if (root === 9) seen.add(JSON.stringify(events.map((e) => [e.s, e.f, e.art ?? ''])));
+        if (root === 9) seen.add(JSON.stringify(events.map((e) => [e.s, e.f, e.art ?? '', e.dur ?? 1, (e.with ?? []).map((n) => `${n.s}/${n.f}`).join(',')])));
       }
       total += 1;
     }
@@ -377,4 +377,22 @@ test('drills nuevos: pedal, trémolo y una cuerda suenan en la tonalidad', () =>
   const minor = new Set([9, 11, 0, 2, 4, 5, 7]);
   const { events } = buildDrill('pedal', { tuning: STD, root: 9 });
   assert.ok(events.every((e) => minor.has(eventMidi(STD, e) % 12)));
+});
+
+test('drills con acordes y ritmo: notas simultáneas, duraciones y alphaTex', async () => {
+  const { eventNotes, drillTimeline } = await import('../lab/js/core/drills.js');
+  const { eventsToBeats, beatsToAlphaTex, stepsToFigure } = await import('../lab/js/core/alphatex.js');
+  const ev = [
+    { s: 5, f: 5, finger: 1, pick: 'D', dur: 2, chord: 'A5', with: [{ s: 4, f: 7, finger: 3 }] },
+    { s: 5, f: 5, finger: 1, pick: 'D', art: 'M' },
+    { s: 5, f: 5, finger: 1, pick: 'U', art: 'M' },
+  ];
+  assert.equal(eventNotes(ev[0]).length, 2);
+  assert.deepEqual(drillTimeline(ev), { starts: [0, 2, 3], total: 4 });
+  assert.deepEqual(stepsToFigure(2, 4), { dur: 8 });
+  assert.deepEqual(stepsToFigure(3, 4), { dur: 8, dot: true });
+  assert.deepEqual(stepsToFigure(16, 4), { dur: 1 });
+  const tex = beatsToAlphaTex(eventsToBeats(ev, { grid: 4 }), { duration: 16, showFingers: true });
+  assert.match(tex, /:8 \(5\.6\{[^}]*\} 7\.5[^)]*\)\{ch "A5"/);
+  assert.ok(!/undefined|NaN/.test(tex));
 });

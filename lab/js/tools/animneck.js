@@ -7,7 +7,7 @@
 
 import { TUNINGS, mod, parseRoot, prettyNote, ROOT_CHOICES } from '../core/music.js';
 import { EXERCISES, EX_FAMILIES, buildExercise, cagedShapes, placeMidi } from '../core/exlib.js';
-import { DRILL_LIST, buildDrill } from '../core/drills.js';
+import { DRILL_LIST, buildDrill, eventNotes } from '../core/drills.js';
 import { BUILTIN_LICKS } from '../core/licks.js';
 import { guideLine } from '../core/guide.js';
 import { jamPreset } from '../core/jam.js';
@@ -105,7 +105,8 @@ function mount(root, ctx) {
     } else if (cfg.source === 'drill') {
       const built = buildDrill(cfg.drill, { tuning, root: rootPc, startFret: 5, variant: 0, quality: 'm' });
       title = built.drill.title;
-      list = built.events.map((e) => ({ notes: [{ s: e.s, f: e.f, midi: tuning[e.s] + e.f, finger: e.finger, pick: e.pick, art: e.art }], d: 0.5 }));
+      const grid = built.drill.grid ?? 2;
+      list = built.events.map((e) => ({ notes: eventNotes(e).map((n) => ({ s: n.s, f: n.f, midi: tuning[n.s] + n.f, finger: n.finger, pick: n.pick, art: n.art })), d: (e.dur ?? 1) / grid }));
     } else if (cfg.source === 'lick') {
       const custom = ctx.storage.get('licks-custom', []);
       const lick = [...BUILTIN_LICKS, ...custom].find((l) => l.id === cfg.lick) ?? BUILTIN_LICKS[0];

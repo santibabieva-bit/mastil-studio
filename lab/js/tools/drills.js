@@ -6,7 +6,7 @@
 
 import { ROOT_CHOICES, TUNINGS, parseRoot, prettyNote } from '../core/music.js';
 import {
-  DRILL_GROUPS, DRILL_LIST, buildDrill, drillById, drillVariants, eventMidi,
+  DRILL_GROUPS, DRILL_LIST, buildDrill, drillById, drillVariants, drillTimeline, eventMidi, eventNotes,
 } from '../core/drills.js';
 import { dateKey } from '../core/practice.js';
 import {
@@ -79,9 +79,12 @@ function mount(root, ctx) {
     drawHistory();
   }
 
+  // Los drills con ritmo escrito (acordes, galopes…) traen su propia rejilla.
+  const subNow = () => built?.drill.grid ?? cfg.sub;
+
   function drawTab() {
-    const { duration, tuplet } = durationForSub(cfg.sub);
-    score.load(beatsToAlphaTex(eventsToBeats(built.events), {
+    const { duration, tuplet } = durationForSub(subNow());
+    score.load(beatsToAlphaTex(eventsToBeats(built.events, { grid: built.drill.grid ?? null }), {
       title: built.drill.title,
       subtitle: 'Drill técnico',
       tempo: cfg.bpm,
@@ -104,7 +107,7 @@ function mount(root, ctx) {
       // Cada drill recuerda su variante.
       controls.push(h('div', { class: 'field' }, h('label', {}, d.variants === 24 ? 'Permutación de dedos' : `Variante (${names.length})`), select(names.map((label, i) => ({ value: i, label })), cfg.variant, (v) => { cfg.variant = Number(v); ctx.storage.set(`drill-variant-${d.id}`, cfg.variant); cfg.ladder = null; rebuild(); })));
     }
-    controls.push(h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Notas por pulso'), segmented([{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }], cfg.sub, (v) => { cfg.sub = Number(v); ctx.storage.set('drill-sub', cfg.sub); cfg.fragment = null; drawTab(); drawLadder(); })));
+    if (!d.grid) controls.push(h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Notas por pulso'), segmented([{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }], cfg.sub, (v) => { cfg.sub = Number(v); ctx.storage.set('drill-sub', cfg.sub); cfg.fragment = null; drawTab(); drawLadder(); })));
     info.append(
       h('h2', { style: 'margin:0' }, d.title),
       h('p', {}, d.desc),
@@ -159,7 +162,7 @@ function mount(root, ctx) {
   }
 
   /** Compases del ejercicio actual (4 pulsos cada uno). */
-  const barsNow = () => barCount(built.events.length, cfg.sub);
+  const barsNow = () => barCount(drillTimeline(built.events).total, subNow());
 
   function isolate(failBar) {
     const plan = fragmentPlan({ bars: barsNow(), failBar });
@@ -277,10 +280,18 @@ function mount(root, ctx) {
   /* ─── Reproducción ─── */
   async function start() {
     await engine.ensure();
-    const barLen = cfg.sub * 4;
-    const offset = cfg.fragment ? (cfg.fragment.from - 1) * barLen : 0;
-    const events = cfg.fragment ? built.events.slice(offset, cfg.fragment.to * barLen) : built.events;
-    const perBeat = cfg.sub;
+    const perBeat = subNow();
+    const barLen = perBeat * 4;
+    // Línea de tiempo en pasos: un evento puede durar varios (acordes, galopes).
+    // Se fija el ejercicio que suena: cambiar variante o tonalidad reconstruye
+    // `built`, pero esta vuelta sigue con sus notas hasta que se pare.
+    const events = built.events;
+    const timeline = drillTimeline(events);
+    const from = cfg.fragment ? (cfg.fragment.from - 1) * barLen : 0;
+    const to = cfg.fragment ? cfg.fragment.to * barLen : timeline.total;
+    const startAt = new Map();
+    events.forEach((ev, i) => { const st = timeline.starts[i]; if (st >= from && st < to) startAt.set(st - from, i); });
+    const totalSteps = Math.max(1, Math.min(to, timeline.total) - from);
     loops = 0;
     cfg.planIdx = 0;
     cfg.planLoops = 0;
@@ -291,7 +302,7 @@ function mount(root, ctx) {
     await transport.start({
       stepSeconds: () => 60 / cfg.bpm / perBeat,
       tick: (step, time) => {
-        const i = step % events.length;
+        const i = step % totalSteps;
         if (i === 0 && step > 0) {
           loops += 1;
           if (cfg.mode === 'burst') {
@@ -308,16 +319,26 @@ function mount(root, ctx) {
           const label = cfg.mode === 'burst' ? `${cfg.plan[cfg.planIdx].label} · ${cfg.bpm} bpm` : `Repetición ${loops + 1}`;
           engine.at(time, () => { loopOut.textContent = label; bpmOut.textContent = `${cfg.bpm} bpm`; });
         }
-        const ev = events[i];
-        const midi = eventMidi(tuning, ev);
-        engine.pluck(midi, time, {
-          dur: (60 / cfg.bpm / perBeat) * 1.6,
-          vel: ev.art === 'H' || ev.art === 'P' || ev.art === 'T' ? 0.6 : ev.pick === 'D' || ev.pick == null ? 0.85 : 0.72,
-          legato: ev.art === 'H' || ev.art === 'P' || ev.art === 'T',
-          mute: ev.art === 'M',
-        });
         if (i % perBeat === 0) engine.click(time, { accent: (i / perBeat) % 4 === 0, sound: 'click', vol: 0.5 });
-        engine.at(time, () => score.seekBeat(i + offset));
+        const idx = startAt.get(i);
+        if (idx === undefined) return true; // la nota anterior sigue sonando
+        const ev = events[idx];
+        const stepSec = 60 / cfg.bpm / perBeat;
+        const notes = eventNotes(ev);
+        const legato = ev.art === 'H' || ev.art === 'P' || ev.art === 'T';
+        // Un acorde con púa se rasguea: de grave a aguda hacia abajo y al revés hacia arriba.
+        const order = [...notes].sort((a, b) => (ev.pick === 'U' ? a.s - b.s : b.s - a.s));
+        const spread = notes.length > 2 && (ev.pick === 'D' || ev.pick === 'U') ? 0.012 : 0;
+        order.forEach((n, k) => {
+          const mute = (n.art ?? ev.art) === 'M';
+          engine.pluck(eventMidi(tuning, n), time + k * spread, {
+            dur: stepSec * (ev.dur ? Math.max(1, ev.dur) * 0.95 : 1.6),
+            vel: (legato ? 0.6 : ev.pick === 'D' || ev.pick == null ? 0.85 : 0.72) * (notes.length > 1 ? 0.8 : 1),
+            legato,
+            mute,
+          });
+        });
+        engine.at(time, () => score.seekBeat(idx));
         return true;
       },
     });

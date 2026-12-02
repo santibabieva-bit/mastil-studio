@@ -74,7 +74,9 @@ function noteEffectList(note, { showFingers }) {
     else if (tech === 'pm') fx.push('pm');
     else if (tech === 'tap') fx.push('tt');
   }
-  if (showFingers && note.finger >= 1 && note.finger <= 4) fx.push(`lf ${note.finger}`);
+  // alphaTab numera los dedos desde el pulgar (lf 1 = pulgar, 2 = índice … 5 = meñique);
+  // en el Lab el 1 es el índice, como en los métodos de guitarra.
+  if (showFingers && note.finger >= 1 && note.finger <= 4) fx.push(`lf ${note.finger + 1}`);
   if (showFingers && RIGHT_FINGER[note.rightFinger]) fx.push(`rf ${RIGHT_FINGER[note.rightFinger]}`);
   return fx;
 }
@@ -175,17 +177,47 @@ export function beatsToAlphaTex(beats, o = {}) {
 }
 
 /**
+ * `steps` pasos de una rejilla de `grid` pasos por negra → figura de alphaTex
+ * (con puntillo si hace falta): en semicorcheas (grid 4), 2 = corchea,
+ * 3 = corchea con puntillo, 4 = negra, 6 = negra con puntillo, 8 = blanca…
+ */
+export function stepsToFigure(steps, grid) {
+  const quarters = steps / grid;
+  // Rejillas de tresillo (3 o 6 pasos por negra): figuras de tresillo.
+  if (grid % 3 === 0) {
+    for (const dur of [2, 4, 8, 16]) {
+      if (Math.abs(quarters - (4 / dur) * (2 / 3)) < 1e-6) return { dur, tuplet: true };
+    }
+  }
+  for (const dur of [1, 2, 4, 8, 16, 32]) {
+    const plain = 4 / dur;
+    if (Math.abs(quarters - plain) < 1e-6) return { dur };
+    if (Math.abs(quarters - plain * 1.5) < 1e-6) return { dur, dot: true };
+  }
+  // Duraciones raras: la figura simple más cercana por debajo.
+  const dur = [1, 2, 4, 8, 16, 32].find((d) => 4 / d <= quarters + 1e-6) ?? 32;
+  return { dur };
+}
+
+/**
  * Eventos de drill { s, f, pick, art, finger } → beats.
  * art: H hammer-on · P pull-off · T tapping · M silenciado con la palma.
  * Los ligados marcan la nota de origen (la anterior).
  */
-export function eventsToBeats(events) {
+export function eventsToBeats(events, { grid = null } = {}) {
   const beats = events.map((ev) => {
-    const tech = [];
-    if (ev.art === 'T') tech.push('tap');
-    if (ev.art === 'M') tech.push('pm');
-    const note = { s: ev.s, f: ev.f, tech, finger: ev.finger, rightFinger: RIGHT_FINGER[ev.pick] ? ev.pick : undefined };
-    return { notes: [note], pick: ev.pick === 'D' || ev.pick === 'U' ? ev.pick : undefined };
+    const one = (n) => {
+      const tech = [];
+      if ((n.art ?? ev.art) === 'T') tech.push('tap');
+      if ((n.art ?? ev.art) === 'M') tech.push('pm');
+      return { s: n.s, f: n.f, tech, finger: n.finger, rightFinger: RIGHT_FINGER[n.pick] ? n.pick : undefined };
+    };
+    // Acordes: la principal y las que suenan con ella, de grave a aguda en la tab.
+    const notes = [one(ev), ...(ev.with ?? []).map(one)];
+    const beat = { notes, pick: ev.pick === 'D' || ev.pick === 'U' ? ev.pick : undefined };
+    if (ev.chord) beat.chord = ev.chord;
+    if (grid && ev.dur) Object.assign(beat, stepsToFigure(ev.dur, grid));
+    return beat;
   });
   events.forEach((ev, i) => {
     if ((ev.art === 'H' || ev.art === 'P') && i > 0) {
