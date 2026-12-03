@@ -47,7 +47,7 @@ const bdOf = (id, root, variant = 0) => {
 
 test('drills: open-pulloffs siempre en Mi menor, aunque la tonalidad elegida sea La', () => {
   const { bd } = bdOf('open-pulloffs', 9);
-  assert.equal(bd.title, 'Pentatónica menor de E · forma E (CAGED)');
+  assert.equal(bd.title, 'Pentatónica menor de E · forma Em (CAGED)');
   assert.equal(bd.lo, 0);
 });
 

@@ -11,6 +11,7 @@
  *   notes: posiciones únicas {s, f} para resaltarlas en el mástil
  */
 
+import { cagedWindowOffsets } from '../../../src/caged.js';
 import { createNoteCollection, mod } from './music.js';
 import { chordPcs } from './chords.js';
 import { arpeggioPositions } from './triads.js';
@@ -153,17 +154,19 @@ export function doubleStops({ tuning, collection, k, pair, maxFret = 17, startFr
 /* ───────────── CAGED: terceras y sextas por forma ───────────── */
 
 /**
- * Las cinco formas CAGED como ventana de trastes: cuerda de la tónica (0 = la
- * más grave) y cuántos trastes caben por debajo y por encima de esa tónica.
+ * Cuerda de la tónica de cada forma (0 = la más grave). Los trastes que cubre
+ * salen de las mismas ventanas que usa «CAGED en capas» (src/caged.js), según
+ * la tercera de la escala sea mayor o menor.
  */
-const CAGED_SHAPES = {
-  C: { rootString: 1, below: 3, above: 1 },
-  A: { rootString: 1, below: 1, above: 3 },
-  G: { rootString: 0, below: 3, above: 1 },
-  E: { rootString: 0, below: 1, above: 3 },
-  D: { rootString: 2, below: 1, above: 3 },
-};
+const CAGED_ROOT_STRING = { C: 1, A: 1, G: 0, E: 0, D: 2 };
 export const CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
+
+/** Las formas de la escala son menores si tiene ♭3 y no tiene 3 (disminuidas si además la 5.ª es ♭5). */
+export function cagedModeOf(collection) {
+  const has = (iv) => collection.noteByPc.has(mod(collection.root.pc + iv, 12));
+  if (!has(3) || has(4)) return 'major';
+  return has(6) && !has(7) ? 'diminished' : 'minor';
+}
 
 /**
  * Ventanas de las formas CAGED para esa tónica, ordenadas por traste. Cada
@@ -171,16 +174,20 @@ export const CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
  */
 export function cagedShapes({ tuning, collection, maxFret = 17 }) {
   const out = [];
+  const quality = cagedModeOf(collection);
   for (const id of CAGED_ORDER) {
-    const def = CAGED_SHAPES[id];
-    const s = Math.max(0, tuning.length - 1 - def.rootString);
+    const [start, end] = cagedWindowOffsets(id, quality);
+    const s = Math.max(0, tuning.length - 1 - CAGED_ROOT_STRING[id]);
     let r = 0;
     while (mod(tuning[s] + r, 12) !== collection.root.pc) r += 1;
-    if (r - def.below < -1) r += 12;
+    if (r + start < -1) r += 12;
     for (let octave = 0; octave < 2; octave += 1) {
       const root = r + 12 * octave;
-      const from = Math.max(0, root - def.below);
-      const to = root + def.above;
+      const from = Math.max(0, root + start);
+      // Posición abierta: el traste que no cabe bajo la cejuela se gana por arriba.
+      // (La E mayor al aire llega hasta el 4, como en el resto de herramientas.)
+      const openE = id === 'E' && quality === 'major' && root === 0;
+      const to = openE ? 4 : root + end + (from - (root + start));
       if (from <= maxFret) out.push({ id, from, to: Math.min(to, maxFret), rootFret: root, rootString: s, octave });
     }
   }

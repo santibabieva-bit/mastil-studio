@@ -189,7 +189,7 @@ function setFeedback(message, type = '') {
 
 function shapeSummary(shape) {
   if (!shape) return 'Todas las formas';
-  return `Forma ${shape.id} · ${shape.window.start}–${shape.window.end}`;
+  return `Forma ${shape.id}${shape.quality === 'minor' ? 'm' : ''} · ${shape.window.start}–${shape.window.end}`;
 }
 
 /**
@@ -241,14 +241,14 @@ function updateShapeHint(shape, fingering = null) {
 
   if (fingering) {
     elements.shapeHint.textContent =
-      `Forma ${shape.id} · digitación de ${fingering.notes.length} notas · máximo 4 trastes por cuerda.`;
+      `Forma ${shape.id}${shape.quality === 'minor' ? 'm' : ''} · digitación de ${fingering.notes.length} notas · máximo 4 trastes por cuerda.`;
     elements.summaryPosition.textContent = `${shapeSummary(shape)} · digitación`;
     return;
   }
 
   elements.shapeHint.textContent = state.showCagedOverlay
-    ? `Forma ${shape.id} · trastes ${shape.window.start}–${shape.window.end} · ${shape.hint.toLowerCase()}.`
-    : `Forma ${shape.id} · trastes ${shape.window.start}–${shape.window.end} · contexto atenuado, sin naranja.`;
+    ? `Forma ${shape.id}${shape.quality === 'minor' ? 'm' : ''} · trastes ${shape.window.start}–${shape.window.end} · ${shape.hint.toLowerCase()}.`
+    : `Forma ${shape.id}${shape.quality === 'minor' ? 'm' : ''} · trastes ${shape.window.start}–${shape.window.end} · contexto atenuado, sin naranja.`;
   elements.summaryPosition.textContent = shapeSummary(shape);
 }
 

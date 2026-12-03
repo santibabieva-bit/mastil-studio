@@ -11,6 +11,7 @@ import { JAM_PRESETS, chordTones } from '../core/jam.js';
 import {
   INVERSION_LABELS, arpeggioPositions, overlayChords, parentScale, positionLabel, stringSetLabel, stringSets, voiceLeadPath, voicingsByInversion,
 } from '../core/triads.js';
+import { shapeCaption, shapeName } from '../core/cagednames.js';
 import { buildDiagram } from '../../../src/diagram.js';
 import { createLiveBoard } from '../ui/liveboard.js';
 import { chordPcs } from '../core/chords.js';
@@ -250,11 +251,15 @@ function mount(root, ctx) {
   function viewCaged(box) {
     const sheet = h('div', { class: 'caged-sheet' });
     const svgs = [];
+    // El relativo y la caja sólo en las escalas que lo comparten de verdad (mayor, menor natural y pentatónicas).
+    const caption = (id, collection) => (['major', 'naturalMinor', 'pentatonicMajor', 'pentatonicMinor'].includes(state.caged)
+      ? shapeCaption(id, collection.cagedQuality, state.root)
+      : `Forma ${shapeName(id, collection.cagedQuality)}`);
     for (const shapeId of ['C', 'A', 'G', 'E', 'D']) {
       try {
-        const { svg } = buildDiagram({ root: state.root, family: 'scale', quality: state.caged, shapeId, includeOpen: true, labelMode: 'degree', colorRoles: true });
+        const { svg, collection } = buildDiagram({ root: state.root, family: 'scale', quality: state.caged, shapeId, includeOpen: true, labelMode: 'degree', colorRoles: true });
         svgs.push({ shapeId, svg });
-        sheet.append(h('figure', { class: 'caged-fig' }, h('figcaption', {}, `Forma ${shapeId}`), h('div', { html: svg })));
+        sheet.append(h('figure', { class: 'caged-fig' }, h('figcaption', {}, caption(shapeId, collection)), h('div', { html: svg })));
       } catch (error) {
         sheet.append(h('p', { class: 'hint' }, `Forma ${shapeId}: ${error.message}`));
       }

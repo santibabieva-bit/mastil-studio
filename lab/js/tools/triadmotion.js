@@ -6,10 +6,11 @@
  */
 
 import { ROOT_CHOICES, parseRoot, prettyNote } from '../core/music.js';
+import { shapeName } from '../core/cagednames.js';
 import {
-  INVERSION_LABELS, PROGRESSIONS, QUALITIES, QUALITY_LABEL, ROLE_LABEL, SETS, TRIAD_EXERCISES, TRIAD_FAMILIES,
+  INVERSION_LABELS, progressionsFor, QUALITIES, QUALITY_LABEL, ROLE_LABEL, SETS, TRIAD_EXERCISES, TRIAD_FAMILIES,
   buildTriadExercise, cagedWindows, positionNotes, checkDrill, chordStep, describeStep, diatonic, drillQuestion, earQuestion,
-  recordDrill, scaleDegree, setName, stepsToBeats, triadExercise, voiceMoves,
+  recordDrill, scaleDegree, setName, spell, stepsToBeats, triadExercise, voiceMoves,
 } from '../core/triadex.js';
 import { beatsToAlphaTex } from '../core/alphatex.js';
 import {
@@ -47,6 +48,7 @@ function mount(root, ctx) {
   const st = {
     ex: triadExercise(ctx.params.ex ?? saved.ex ?? 'inv-h').id,
     key: saved.key ?? 'C',
+    mode: saved.mode === 'minor' ? 'minor' : 'major',
     quality: saved.quality ?? null,
     set: saved.set ?? null,
     inversion: saved.inversion ?? null,
@@ -74,6 +76,8 @@ function mount(root, ctx) {
     ctx.storage.set('triadmotion', { ...st, memory: undefined });
   };
   const keyPc = () => parseRoot(st.key)?.pc ?? 0;
+  /** Modo de la tonalidad: sólo cuenta en los ejercicios que lo admiten. */
+  const keyMode = () => (triadExercise(st.ex).params.includes('mode') ? st.mode : 'major');
 
   const board = createAnimBoard({ tuning: TUNING, from: 0, to: 19, title: 'Tríadas en movimiento' });
   board.el.classList.add('is-clickable', 'triad-board');
@@ -182,10 +186,10 @@ function mount(root, ctx) {
   function drawPosition(s) {
     if (!s?.shape || st.backdrop === 'none' || s.shape.color) { board.dots([], 'backdrop'); return; }
     const ex = triadExercise(st.ex);
-    // En la tonalidad: la de la tonalidad (mayor); con un acorde suelto, la de su tónica y calidad.
+    // En la tonalidad: la de la tonalidad; con un acorde suelto, la de su tónica y calidad.
     const inKey = ex.params.includes('key') || st.ex === 'daily';
     const rootPc = st.ex === 'daily' ? dailyKey() : inKey ? keyPc() : s.chord.rootPc;
-    const quality = inKey ? 'maj' : s.chord.typeId;
+    const quality = inKey ? (keyMode() === 'minor' ? 'm' : 'maj') : s.chord.typeId;
     board.dots(positionNotes(s.shape, rootPc, quality, st.backdrop).map((n) => ({
       key: `bg-${n.s}-${n.f}`, s: n.s, f: n.f, label: '',
       fill: COLORS.ghost, stroke: n.isRoot ? COLORS.root : COLORS.ghost, strokeWidth: n.isRoot ? 2.4 : 1,
@@ -320,7 +324,7 @@ function mount(root, ctx) {
     transport.hidden = false;
     loopPanel.el.hidden = false;
     const { steps: raw } = buildTriadExercise(st.ex, {
-      keyPc: keyPc(), rootPc: keyPc(), quality: st.quality, set: st.set, inversion: st.inversion, shape: st.shape,
+      keyPc: keyPc(), rootPc: keyPc(), mode: keyMode(), quality: st.quality, set: st.set, inversion: st.inversion, shape: st.shape,
       progression: st.progression, degree: st.degree, beats: st.beats, pedal: st.pedal, groove: st.groove, song: st.song,
     });
     if (st.ex === 'improv') {
@@ -593,13 +597,24 @@ function mount(root, ctx) {
     const set = (name) => (v) => { st[name] = v; save(); load(); drawInfo(); };
     const f = (label, control) => h('div', { class: 'field' }, h('label', {}, label), control);
     const ps = new Set(ex.params);
+    if (ps.has('mode')) {
+      paramBox.append(f('Modo', segmented([{ value: 'major', label: 'Mayor' }, { value: 'minor', label: 'Menor' }], st.mode, (v) => {
+        st.mode = v;
+        // Cada modo tiene sus progresiones.
+        st.progression = null;
+        save();
+        load();
+        drawParams();
+        drawInfo();
+      })));
+    }
     if (ps.has('key') || ps.has('root')) {
-      paramBox.append(f(ps.has('key') ? 'Tonalidad (mayor)' : 'Acorde (tónica)', select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), st.key, (v) => { st.key = v; save(); load(); drawParams(); })));
+      paramBox.append(f(ps.has('key') ? ps.has('mode') ? 'Tonalidad' : 'Tonalidad (mayor)' : 'Acorde (tónica)', select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), st.key, (v) => { st.key = v; save(); load(); drawParams(); })));
     }
     if (ps.has('quality')) {
       const opts = QUALITIES.map((q) => ({ value: q, label: QUALITY_LABEL[q] }));
       if (['inv-h', 'inv-v'].includes(st.ex)) opts.push({ value: 'all', label: 'Las cuatro' });
-      paramBox.append(f('Calidad', select(opts, val('quality'), set('quality'))));
+      paramBox.append(f('Calidad', select(opts, val('quality'), (v) => { set('quality')(v); drawParams(); })));
     }
     if (ps.has('set')) {
       const opts = SETS.map((_, i) => ({ value: String(i), label: `Cuerdas ${setName(i)}` }));
@@ -612,10 +627,11 @@ function mount(root, ctx) {
       paramBox.append(f('Inversión', select(opts, String(val('inversion')), (v) => set('inversion')(v === 'all' ? 'all' : Number(v)))));
     }
     if (ps.has('shape')) {
-      const wins = cagedWindows(keyPc());
+      const shapeMode = ps.has('quality') ? (['m', 'dim'].includes(val('quality')) ? 'minor' : 'major') : keyMode();
+      const wins = cagedWindows(keyPc(), undefined, shapeMode);
       const opts = CAGED_IDS.map((id) => {
         const w = wins.find((x) => x.id === id);
-        return { value: id, label: `Forma ${id}${w ? ` (trastes ${w.from}–${w.to})` : ''}` };
+        return { value: id, label: `Forma ${shapeName(id, shapeMode)}${w ? ` (trastes ${w.from}–${w.to})` : ''}` };
       });
       opts.push({ value: 'all', label: 'Las cinco, por el mástil' });
       paramBox.append(f('Posición CAGED', select(opts, val('shape'), set('shape'))));
@@ -628,7 +644,8 @@ function mount(root, ctx) {
         drawPosition(steps[Math.max(0, player.index)]);
       })));
     }
-    if (ps.has('progression')) paramBox.append(f('Progresión', select(PROGRESSIONS.map((p) => ({ value: p.id, label: p.label })), val('progression'), set('progression'))));
+    const progs = progressionsFor(keyMode());
+    if (ps.has('progression')) paramBox.append(f('Progresión', select(progs.map((p) => ({ value: p.id, label: p.label })), progs.some((p) => p.id === val('progression')) ? val('progression') : progs[0].id, set('progression'))));
     if (ps.has('pedal')) {
       const dia = diatonic(keyPc());
       paramBox.append(f('Nota fija arriba', select(dia.map((c, i) => ({ value: String(i), label: `${i + 1} · ${prettyNote(c.name.replace(/m$|dim$/, ''))}` })), String(val('pedal')), (v) => set('pedal')(Number(v)))));
@@ -639,7 +656,7 @@ function mount(root, ctx) {
       area.value = val('song');
       paramBox.append(f('Cifrado de la canción', area), button('Armonizar con tríadas', { variant: 'accent', onClick: () => set('song')(area.value) }));
     }
-    if (st.ex === 'daily') paramBox.append(h('p', { class: 'feedback ok' }, `Tonalidad de hoy: ${prettyNote(diatonic(dailyKey())[0].name)} mayor. Mañana toca la siguiente del círculo de quintas.`));
+    if (st.ex === 'daily') paramBox.append(h('p', { class: 'feedback ok' }, `Tonalidad de hoy: ${prettyNote(spell(dailyKey(), dailyKey() + (keyMode() === 'minor' ? 3 : 0)))} ${keyMode() === 'minor' ? 'menor' : 'mayor'}. Mañana toca la siguiente del círculo de quintas.`));
     if (ps.has('degree')) {
       const dia = diatonic(keyPc());
       paramBox.append(f('Acorde de la tonalidad', select(dia.map((c, i) => ({ value: String(i), label: `${c.roman} · ${prettyNote(c.name)}` })), String(val('degree')), (v) => set('degree')(Number(v)))));
@@ -732,6 +749,7 @@ function mount(root, ctx) {
               list.add(k);
               ctx.storage.set('triad-plan', { ...cur, done: { ...cur.done, [idx]: [...list] } });
               st.key = pcKeyName(day.params.keyPc);
+              st.mode = 'major'; // el plan de 28 días está en mayor
               openExercise(b.ex, { set: ex.params.includes('set') ? day.params.set : null, quality: ex.params.includes('quality') && b.ex !== 'inv-h' ? day.params.quality : null, groove: ex.params.includes('groove') ? day.params.groove : null, progression: ex.params.includes('progression') ? day.params.progression : null });
               drawPlan();
               window.scrollTo({ top: 0, behavior: 'smooth' });

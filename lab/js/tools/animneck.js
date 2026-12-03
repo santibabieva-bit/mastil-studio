@@ -6,6 +6,7 @@
  */
 
 import { TUNINGS, mod, parseRoot, prettyNote, ROOT_CHOICES } from '../core/music.js';
+import { shapeCaption, shapeName } from '../core/cagednames.js';
 import { EXERCISES, EX_FAMILIES, buildExercise, cagedShapes, placeMidi } from '../core/exlib.js';
 import { DRILL_LIST, buildDrill, eventNotes } from '../core/drills.js';
 import { BUILTIN_LICKS } from '../core/licks.js';
@@ -64,6 +65,7 @@ function mount(root, ctx) {
     triad: load('triad', 'maj'),
     set: load('set', 0),
     root: load('root', 'A'),
+    cagedMode: load('cagedMode', 'major') === 'minor' ? 'minor' : 'major',
     mode: load('mode', 'watch'),
     bpm: load('bpm', 70),
     speed: load('speed', 100),
@@ -145,9 +147,9 @@ function mount(root, ctx) {
         return { notes: v.notes.map((n) => ({ s: n.s, f: n.f, midi: tuning[n.s] + n.f, role: roleOf(mod(tuning[n.s] + n.f - rootPc, 12)) })), d: 2, silent: true, strum: [...midis].sort((a, b) => a - b), note: INVERSION_LABELS[v.inversion] };
       });
     } else if (cfg.source === 'caged') {
-      const collection = createNoteCollection(cfg.root, 'scale', 'major');
+      const collection = createNoteCollection(cfg.root, 'scale', cfg.cagedMode === 'minor' ? 'naturalMinor' : 'major');
       const shapes = cagedShapes({ tuning, collection, maxFret: 17 }).filter((z) => z.octave === 0 || z.from <= 15);
-      title = `CAGED conectado en ${prettyNote(cfg.root)} mayor`;
+      title = `CAGED conectado en ${prettyNote(cfg.root)} ${cfg.cagedMode === 'minor' ? 'menor' : 'mayor'}`;
       list = shapes.map((z, i) => {
         const notes = [];
         for (let s = 0; s < 6; s += 1) {
@@ -156,10 +158,10 @@ function mount(root, ctx) {
             if (collection.noteByPc.has(pc)) notes.push({ s, f, midi: tuning[s] + f, role: pc === collection.root.pc ? 'root' : null });
           }
         }
-        const triad = notes.filter((n) => [0, 4, 7].includes(mod(n.midi - collection.root.pc, 12))).map((n) => n.midi);
+        const triad = notes.filter((n) => [0, cfg.cagedMode === 'minor' ? 3 : 4, 7].includes(mod(n.midi - collection.root.pc, 12))).map((n) => n.midi);
         const prev = shapes[i - 1];
         const shared = prev ? Math.max(0, prev.to - z.from + 1) : 0;
-        return { notes, d: 4, silent: true, strum: [...new Set(triad)].sort((a, b) => a - b).slice(0, 6), zone: z, note: `Forma de ${z.id} · trastes ${z.from}–${z.to}${shared ? ` · comparte ${shared} traste${shared > 1 ? 's' : ''} con la anterior` : ''}` };
+        return { notes, d: 4, silent: true, strum: [...new Set(triad)].sort((a, b) => a - b).slice(0, 6), zone: z, note: `${shapeCaption(z.id, cfg.cagedMode, cfg.root)} · trastes ${z.from}–${z.to}${shared ? ` · comparte ${shared} traste${shared > 1 ? 's' : ''} con la anterior` : ''}` };
       });
     } else if (cfg.source === 'tab') {
       const raw = ctx.storage.get('tab-current', null);
@@ -188,7 +190,7 @@ function mount(root, ctx) {
   // Etiquetas comunes: R 3 5 donde hay acorde (voces guía, tríadas, CAGED),
   // grado respecto a la tonalidad (todo salvo la tab libre), nota, dedo o nada.
   const tonicPc = () => parseRoot(cfg.root)?.pc ?? 9;
-  const chordCtx = () => (cfg.source === 'triads' ? { rootPc: tonicPc(), typeId: cfg.triad } : cfg.source === 'caged' ? { rootPc: tonicPc(), typeId: 'maj' } : null);
+  const chordCtx = () => (cfg.source === 'triads' ? { rootPc: tonicPc(), typeId: cfg.triad } : cfg.source === 'caged' ? { rootPc: tonicPc(), typeId: cfg.cagedMode === 'minor' ? 'm' : 'maj' } : null);
   const labelPick = labelPicker({
     ctx,
     available: () => availableModes({ chord: ['guide', 'triads', 'caged'].includes(cfg.source), degree: cfg.source !== 'tab', finger: true }),
@@ -237,7 +239,7 @@ function mount(root, ctx) {
 
   function onStep(i, st) {
     if (st.chord) chordEl.textContent = st.chord;
-    if (st.zone) board.zones([{ from: st.zone.from, to: st.zone.to, color: '#3b73c9', label: st.zone.id }]);
+    if (st.zone) board.zones([{ from: st.zone.from, to: st.zone.to, color: '#3b73c9', label: shapeName(st.zone.id, cfg.cagedMode) }]);
     if (st.note) caption.textContent = `${title} · ${st.note}`;
     else caption.textContent = `${title} · ${i + 1}/${steps.length}`;
   }
@@ -452,7 +454,8 @@ function mount(root, ctx) {
         h('div', { class: 'field' }, h('label', {}, 'Juego de cuerdas'), select(sets, cfg.set, (v) => { cfg.set = Number(v); store('set', cfg.set); rebuild(); })),
         rootSel));
     } else if (cfg.source === 'caged') {
-      parts.push(rootSel);
+      parts.push(h('div', { class: 'grid-2' }, rootSel,
+        h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Modo'), segmented([{ value: 'major', label: 'Mayor' }, { value: 'minor', label: 'Menor' }], cfg.cagedMode, (v) => { cfg.cagedMode = v; store('cagedMode', v); rebuild(); }))));
     } else if (cfg.source === 'tab') {
       parts.push(h('p', { class: 'hint' }, 'Usa la tab abierta en el Tab Creator. Con «Película» activada verás la forma del compás siguiente antes de llegar.'), button('Abrir el Tab Creator', { variant: 'ghost', onClick: () => ctx.go('tab') }));
     }

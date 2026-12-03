@@ -400,7 +400,7 @@ export const FAMILY_DEFS = {
         short: 'loc',
         intervals: [0, 1, 3, 5, 6, 8, 10],
         sequentialLetters: true,
-        cagedQuality: 'minor',
+        cagedQuality: 'diminished',
       },
     },
   },

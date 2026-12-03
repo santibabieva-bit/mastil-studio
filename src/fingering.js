@@ -38,6 +38,8 @@ function groupPenalty(group, shape) {
   // Prefer three notes per string, but allow two when they avoid a bad pattern
   // or a note outside the CAGED window.
   if (group.notes.length === 2) penalty += 3;
+  // Cuatro notas en una cuerda: sólo si así la mano no sale de la posición.
+  if (group.notes.length === 4) penalty += 60;
   if (group.notes.length === 1) penalty += 30;
 
   for (const fret of frets) {
@@ -55,6 +57,7 @@ function groupsForString(
   shape,
   startPadding = 0,
   endPadding = 0,
+  maxNotes = MAX_GROUP_NOTES,
 ) {
   const minFret = Math.max(0, shape.window.start - startPadding);
   const maxFret = Math.min(15, shape.window.end + endPadding);
@@ -73,7 +76,7 @@ function groupsForString(
 
   const groups = [];
   for (let start = 0; start < notes.length; start += 1) {
-    for (let length = MIN_GROUP_NOTES; length <= MAX_GROUP_NOTES; length += 1) {
+    for (let length = MIN_GROUP_NOTES; length <= maxNotes; length += 1) {
       const slice = notes.slice(start, start + length);
       if (slice.length !== length) continue;
       const span = slice[length - 1].fret - slice[0].fret;
@@ -103,6 +106,7 @@ function buildScaleFingeringWithPadding({
   padding = 0,
   startPadding = padding,
   endPadding = padding,
+  maxNotes = MAX_GROUP_NOTES,
   anchor = true,
 }) {
   if (!shape) return null;
@@ -110,7 +114,7 @@ function buildScaleFingeringWithPadding({
   const scaleIndex = buildScaleIndex(notePcs);
   const lowToHigh = [...STRINGS].reverse(); // string 6 first
   const groupsByString = lowToHigh.map((string) =>
-    groupsForString(string, scaleIndex, pitchSet, shape, startPadding, endPadding),
+    groupsForString(string, scaleIndex, pitchSet, shape, startPadding, endPadding, maxNotes),
   );
 
   if (groupsByString.some((groups) => groups.length === 0)) return null;
@@ -214,9 +218,15 @@ export function buildScaleFingering({ shape, notePcs }) {
       });
   }
 
+  // Sólo en escalas de siete notas.
+  const wide = notePcs.length === 7 ? 4 : MAX_GROUP_NOTES;
   return buildScaleFingeringWithPadding({ shape, notePcs, padding: 0 })
+    // Antes de estirar la mano, sin la obligación de empezar en la nota más grave de la posición.
+    ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 0, anchor: false })
+    // Menor armónica y melódica (formas A y D): una cuerda con cuatro notas evita mover la mano.
+    ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 0, maxNotes: wide })
+    ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 0, maxNotes: wide, anchor: false })
     ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 1 })
     ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 2 })
-    ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 0, anchor: false })
     ?? buildScaleFingeringWithPadding({ shape, notePcs, padding: 1, anchor: false });
 }

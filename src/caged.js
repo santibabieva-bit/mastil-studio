@@ -69,7 +69,8 @@ const MINOR_TEMPLATES = {
     id: 'C',
     anchorString: 4,
     offsets: { 4: 0, 3: -2, 2: -3, 1: -2, 0: 0 },
-    window: [-3, 0],
+    // Hasta un traste por encima de la tónica: ahí está la ♭3 de la 2.ª cuerda.
+    window: [-3, 1],
     anchorLabel: '5ª cuerda',
   },
   A: {
@@ -84,14 +85,15 @@ const MINOR_TEMPLATES = {
     anchorString: 5,
     // Tónicas en la 6.ª, 3.ª y 1.ª cuerda: Sol menor = 3-1-0-0-3-3.
     offsets: { 5: 0, 4: -2, 3: -3, 2: -3, 1: 0, 0: 0 },
-    window: [-4, 0],
+    window: [-3, 1],
     anchorLabel: '6ª cuerda',
   },
   E: {
     id: 'E',
     anchorString: 5,
     offsets: { 5: 0, 4: 2, 3: 2, 2: 0, 1: 0, 0: 0 },
-    window: [0, 3],
+    // La mano cubre del traste anterior a la tónica al de la ♭3 (La menor: 4–8).
+    window: [-1, 3],
     anchorLabel: '6ª cuerda',
   },
   D: {
@@ -106,12 +108,20 @@ const MINOR_TEMPLATES = {
 export const CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
 
 export const CAGED_META = {
-  C: { label: 'C', longLabel: 'Forma C', hint: 'Tónica en 5ª cuerda' },
-  A: { label: 'A', longLabel: 'Forma A', hint: 'Tónica en 5ª y 1ª cuerda' },
-  G: { label: 'G', longLabel: 'Forma G', hint: 'Tónica en 6ª y 1ª cuerda' },
-  E: { label: 'E', longLabel: 'Forma E', hint: 'Tónica en 6ª cuerda' },
-  D: { label: 'D', longLabel: 'Forma D', hint: 'Tónica en 4ª cuerda' },
+  C: { label: 'C', longLabel: 'Forma C', hint: 'Tónica en 5ª y 2ª cuerda' },
+  A: { label: 'A', longLabel: 'Forma A', hint: 'Tónica en 5ª y 3ª cuerda' },
+  G: { label: 'G', longLabel: 'Forma G', hint: 'Tónica en 6ª, 3ª y 1ª cuerda' },
+  E: { label: 'E', longLabel: 'Forma E', hint: 'Tónica en 6ª, 4ª y 1ª cuerda' },
+  D: { label: 'D', longLabel: 'Forma D', hint: 'Tónica en 4ª y 2ª cuerda' },
 };
+
+/** Ventana de escala de cada forma respecto a su tónica de anclaje (fuera de la posición abierta). */
+export function cagedWindowOffsets(shapeId, quality = 'major') {
+  // Disminuida: la ♭5 de la 3.ª (forma C) y de la 4.ª (forma G) queda cuatro trastes por debajo.
+  if (quality === 'diminished' && (shapeId === 'C' || shapeId === 'G')) return [-4, 0];
+  const templates = quality === 'minor' || quality === 'diminished' ? MINOR_TEMPLATES : MAJOR_TEMPLATES;
+  return [...templates[shapeId].window];
+}
 
 function rootFretOnString(rootPc, openPc) {
   return mod(rootPc - openPc, 12);
@@ -230,8 +240,9 @@ export function getCagedShape(shapeId, rootPc, quality = 'major') {
     .filter((note) => note.fret >= 0 && note.fret <= 15)
     .sort((a, b) => a.stringIndex - b.stringIndex);
 
-  let windowStartFret = anchor + baseTemplate.window[0];
-  let windowEndFret = anchor + baseTemplate.window[1];
+  const [windowFrom, windowTo] = cagedWindowOffsets(shapeId, quality);
+  let windowStartFret = anchor + windowFrom;
+  let windowEndFret = anchor + windowTo;
 
   // At the open E shape there is no fret below zero. Open the position upward
   // instead so the E major (and its modified qualities) pattern still has two
@@ -239,6 +250,12 @@ export function getCagedShape(shapeId, rootPc, quality = 'major') {
   if (shapeId === 'E' && quality !== 'minor' && anchor === 0) {
     windowStartFret = 0;
     windowEndFret = 4;
+  }
+
+  // Forma menor al aire: el traste que no cabe bajo la cejuela se gana por arriba.
+  if (windowStartFret < 0 && quality === 'minor') {
+    windowEndFret -= windowStartFret;
+    windowStartFret = 0;
   }
 
   const windowStart = Math.max(0, windowStartFret);

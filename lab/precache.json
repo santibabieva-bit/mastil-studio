@@ -28,6 +28,7 @@
   "./js/core/bends.js",
   "./js/core/blind.js",
   "./js/core/cagedlayers.js",
+  "./js/core/cagednames.js",
   "./js/core/chordchanges.js",
   "./js/core/chords.js",
   "./js/core/chroma.js",

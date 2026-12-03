@@ -1,8 +1,9 @@
 /** Biblioteca de ejercicios de digitación: permutaciones, secuencias, intervalos, dobles cuerdas… con partitura y tab de alphaTab. */
 
+import { shapeName } from '../core/cagednames.js';
 import {
   PERMUTATION3_NAMES, PERMUTATION_NAMES, DIRECTIONS, EXERCISES, EX_FAMILIES, availablePairs, buildExercise, exerciseById,
-  exercisesByFamily, fingeringLine, stringPairLabel, cagedShapes, cagedPairs, cagedBoard, CAGED_ORDER,
+  exercisesByFamily, fingeringLine, stringPairLabel, cagedShapes, cagedPairs, cagedBoard, cagedModeOf, CAGED_ORDER,
 } from '../core/exlib.js';
 import { INSTRUMENTS, beatsToAlphaTex } from '../core/alphatex.js';
 import { positionLabel, rootPosition } from '../core/exercises.js';
@@ -172,7 +173,7 @@ function mount(root, ctx) {
     clear(legendBox);
     for (const id of CAGED_ORDER) {
       const spans = shapes.filter((z) => z.id === id).map((z) => `${z.from}-${z.to}`).join(' y ');
-      legendBox.append(h('span', { class: 'chip caged-chip' }, `Forma ${id} · trastes ${spans}`));
+      legendBox.append(h('span', { class: 'chip caged-chip' }, `Forma ${shapeName(id, cagedModeOf(built.collection) === 'major' ? 'major' : 'minor')} · trastes ${spans}`));
     }
     legendBox.append(h('span', { class: 'hint' }, 'Colores: R rojo · 3.ª verde · 5.ª naranja · 7.ª azul · el resto, gris.'));
   }
@@ -280,7 +281,7 @@ function mount(root, ctx) {
     if (params.has('cagedShape') && collection) {
       const shapes = cagedShapes({ tuning, collection });
       const opts = [{ value: 'all', label: 'Las 5 formas encadenadas' },
-        ...CAGED_ORDER.map((id) => ({ value: id, label: `Forma ${id} · trastes ${shapes.filter((s) => s.id === id).map((s) => `${s.from}-${s.to}`).join(' y ')}` }))];
+        ...CAGED_ORDER.map((id) => ({ value: id, label: `Forma ${shapeName(id, cagedModeOf(collection) === 'major' ? 'major' : 'minor')} · trastes ${shapes.filter((s) => s.id === id).map((s) => `${s.from}-${s.to}`).join(' y ')}` }))];
       if (!opts.some((o) => o.value === st.shape)) st.shape = 'all';
       row.push(f('Forma CAGED', select(opts, st.shape, (v) => { st.shape = v; refresh(); })));
       const pairs = cagedPairs(tuning.length);

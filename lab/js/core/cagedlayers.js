@@ -6,7 +6,7 @@
  * Afinación estándar, cuerda 0 = la más aguda. Puro: se prueba en Node.
  */
 
-import { CAGED_ORDER, completeScaleWindow, getCagedShape } from '../../../src/caged.js';
+import { CAGED_ORDER, cagedWindowOffsets, completeScaleWindow, getCagedShape } from '../../../src/caged.js';
 
 const mod = (n, m) => ((n % m) + m) % m;
 export const STD = [64, 59, 55, 50, 45, 40];
@@ -18,14 +18,24 @@ export const LAYERS = [
   { id: 'scale', label: 'Escala', hint: 'Con las dos que faltan, la escala completa en cada posición.' },
 ];
 
+/** Capas de cada tonalidad: en menor se añade el arpegio m7 entre la tríada y la pentatónica. */
+const SEVENTH = { id: 'seventh', label: 'Arpegio m7', hint: 'Con la ♭7, la tríada se convierte en el arpegio m7. Solo falta la 4.ª para la pentatónica menor.' };
+export const layersFor = (quality) => (quality === 'minor' ? [...LAYERS.slice(0, 2), SEVENTH, ...LAYERS.slice(2)] : LAYERS);
+
+/** Escalas menores que se pueden colgar del mismo esqueleto. */
+export const MINOR_SCALES = [
+  { value: 'natural', label: 'Natural' },
+  { value: 'dorian', label: 'Dórica' },
+];
+
 const SETS = {
   major: {
     chord: [0, 4, 7], pent: [0, 2, 4, 7, 9], scale: [0, 2, 4, 5, 7, 9, 11],
     names: { 0: 'R', 2: '2', 4: '3', 5: '4', 7: '5', 9: '6', 11: '7' },
   },
   minor: {
-    chord: [0, 3, 7], pent: [0, 3, 5, 7, 10], scale: [0, 2, 3, 5, 7, 8, 10],
-    names: { 0: 'R', 2: '2', 3: '♭3', 5: '4', 7: '5', 8: '♭6', 10: '♭7' },
+    chord: [0, 3, 7], seventh: [0, 3, 7, 10], pent: [0, 3, 5, 7, 10], scale: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10],
+    names: { 0: 'R', 2: '2', 3: '♭3', 5: '4', 7: '5', 8: '♭6', 9: '6', 10: '♭7' },
   },
 };
 
@@ -42,16 +52,16 @@ export function cagedSkeleton(rootPc, quality = 'major', { maxFret = 15 } = {}) 
   const out = [];
   for (const id of CAGED_ORDER) {
     const base = getCagedShape(id, rootPc, quality);
-    // Ventana de la plantilla respecto al anclaje (la E mayor al aire usa 0-4; fuera de ahí, −1…+2).
+    // Ventana de la plantilla respecto al anclaje (la E mayor al aire usa 0-4).
     const openE = id === 'E' && quality !== 'minor' && base.anchor === 0;
-    const rel = openE ? { start: -1, end: 2 } : { start: base.window.start - base.anchor, end: base.window.end - base.anchor };
+    const [relStart, relEnd] = cagedWindowOffsets(id, quality);
     for (const shift of [-12, 0, 12]) {
       const anchor = base.anchor + shift;
       const all = base.notes.map((n) => ({ s: n.stringIndex, f: n.fret + shift }));
       const chord = all.filter((n) => n.f >= 0 && n.f <= maxFret);
       if (!chord.length) continue;
-      let start = anchor + rel.start;
-      let end = anchor + rel.end;
+      let start = anchor + relStart;
+      let end = anchor + relEnd;
       let win;
       if (chord.length < all.length) {
         // Forma cortada por la cejuela o por el final del mástil: sólo se ve su trozo.
@@ -108,10 +118,10 @@ function orderByNeck(ids, here, shapes, f) {
  * @returns {{ shapes, notes: {s,f,midi,interval,label,isRoot,inChord,shapes:string[]}[] }}
  *   `shapes` de cada nota: las formas de su agarre (si es del esqueleto) y las de las zonas en que cae.
  */
-export function cagedLayer({ rootPc, quality = 'major', layer = 'chord', maxFret = 15 }) {
+export function cagedLayer({ rootPc, quality = 'major', layer = 'chord', scale = 'natural', maxFret = 15 }) {
   const set = SETS[quality];
   const shapes = cagedSkeleton(rootPc, quality, { maxFret });
-  const allowed = new Set((layer === 'chord' || layer === 'tones' ? set.chord : set[layer]).map((x) => mod(rootPc + x, 12)));
+  const allowed = new Set((layer === 'chord' || layer === 'tones' ? set.chord : layer === 'scale' && scale === 'dorian' && set.dorian ? set.dorian : set[layer]).map((x) => mod(rootPc + x, 12)));
   const chordOwners = new Map();
   for (const sh of shapes) {
     for (const n of sh.chord) {
