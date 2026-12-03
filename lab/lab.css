@@ -34,7 +34,6 @@
   --bad-ink: #9b1c22;
   --glow-1: rgba(255, 255, 255, 0);
   --glow-2: rgba(245, 154, 11, 0.07);
-  --score-paper: #fffdf8;
   --on-green: #ffffff;
   --on-accent: #1a1204;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.04);
@@ -446,14 +445,30 @@ input.tab-cell.is-now { background: var(--orange-pale); }
 .radar svg { width: 100%; height: auto; color: var(--ink-soft); }
 
 /* ─── alphaTab (partituras y tablaturas) ─── */
-.score-scroll { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--score-paper); color: #17231e; padding: 8px; }
-.at-host { position: relative; min-height: 120px; background: var(--score-paper); border-radius: 10px; color: #17231e; }
+.score-scroll { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--score-paper); color: var(--score-ink); padding: 8px; }
+.at-host { position: relative; min-height: 120px; background: var(--score-paper); border-radius: 10px; color: var(--score-ink); }
 .at-host .at-cursors { position: absolute; z-index: 20; top: 0; left: 0; pointer-events: none; }
-.at-host .at-cursor-bar { position: absolute; background: rgba(223, 129, 47, 0.14); z-index: 1; }
-.at-host .at-cursor-beat { position: absolute; background: rgba(223, 129, 47, 0.85); width: 3px; z-index: 2; }
+.at-host .at-cursor-bar { position: absolute; background: color-mix(in srgb, var(--score-accent) 16%, transparent); z-index: 1; }
+.at-host .at-cursor-beat { position: absolute; background: var(--score-accent); width: 3px; z-index: 2; }
 .at-host .at-selection { position: absolute; top: 0; left: 0; }
-.at-host .at-selection div { position: absolute; background: rgba(59, 115, 201, 0.12); }
-.at-host .at-highlight * { fill: #d84a3e; stroke: #d84a3e; }
+.at-host .at-selection div { position: absolute; background: color-mix(in srgb, var(--score-ink) 14%, transparent); }
+/* alphaTab pinta con los colores fijos de ui/score.js; aquí se cambian por los del tema de los diagramas. */
+:root {
+  --score-paper: var(--fb-paper); --score-ink: var(--fb-nut); --score-accent: var(--fb-active);
+  --score-line: color-mix(in srgb, var(--score-ink) 48%, var(--score-paper));
+  --score-soft: color-mix(in srgb, var(--score-ink) 78%, var(--score-paper));
+  --score-number: color-mix(in srgb, var(--score-accent) 60%, var(--score-ink));
+}
+:root[data-diagram="guide"] { --score-accent: #ffa6d8; }
+:root[data-diagram="brutal"], :root[data-diagram="riso"], :root[data-diagram="glass"] { --score-accent: var(--fb-root-fill); }
+.at-host svg [fill="#17231e" i] { fill: var(--score-ink); }
+.at-host svg [stroke="#17231e" i] { stroke: var(--score-ink); }
+.at-host svg [fill="#4d594f" i] { fill: var(--score-soft); }
+.at-host svg [stroke="#4d594f" i] { stroke: var(--score-soft); }
+.at-host svg [fill="#7f857c" i] { fill: var(--score-line); }
+.at-host svg [stroke="#7f857c" i] { stroke: var(--score-line); }
+.at-host svg [fill="#b65d18" i] { fill: var(--score-number); }
+:root .at-host .at-highlight * { fill: var(--score-accent); stroke: var(--score-accent); }
 .score-toolbar { margin-bottom: 10px; }
 .score-toolbar .switch-row { padding: 0 6px; }
 .score-status { min-height: 1.3em; }
@@ -468,13 +483,14 @@ details.syntax pre { font-family: var(--font-mono); font-size: 0.82rem; white-sp
 .ex-item:hover { border-color: var(--orange); }
 .ex-item.is-active { background: var(--green); color: var(--on-green); border-color: var(--green); }
 @media print {
+  :root:root { --score-paper: #ffffff; --score-ink: #17231e; --score-accent: #b65d18; }
   .score-scroll { max-height: none; overflow: visible; border: 0; }
 }
 
 .at-host .at-note-marks { position: absolute; inset: 0 auto auto 0; z-index: 15; pointer-events: none; }
-.at-host .at-note-mark { position: absolute; border-radius: 10px; background: rgba(223, 129, 47, 0.22); box-shadow: 0 0 0 1px rgba(223, 129, 47, 0.35); mix-blend-mode: multiply; animation: at-note-in .18s ease-out; }
+.at-host .at-note-mark { position: absolute; border-radius: 10px; background: color-mix(in srgb, var(--score-accent) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--score-accent) 45%, transparent); animation: at-note-in .18s ease-out; }
 @keyframes at-note-in { from { opacity: 0; } to { opacity: 1; } }
-.at-host .at-follow { position: absolute; z-index: 15; pointer-events: none; background: rgba(223, 129, 47, 0.28); border-left: 3px solid rgba(223, 129, 47, 0.95); border-radius: 2px; transition: left 0.06s linear; }
+.at-host .at-follow { position: absolute; z-index: 15; pointer-events: none; background: color-mix(in srgb, var(--score-accent) 28%, transparent); border-left: 3px solid var(--score-accent); border-radius: 2px; transition: left 0.06s linear; }
 
 .site-copyright { text-align: center; padding: 18px 16px 26px; color: var(--ink-soft); }
 .site-copyright a { color: inherit; }
@@ -576,7 +592,6 @@ details.syntax pre { font-family: var(--font-mono); font-size: 0.82rem; white-sp
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 28px 60px rgba(0, 0, 0, 0.5);
 }
-:root[data-theme="dark"] .at-host .at-note-mark { mix-blend-mode: multiply; }
 
 /* ═══════════════ Temas de los diagramas del mástil ═══════════════
  * Los SVG llevan colores como atributos (para exportarlos tal cual). Aquí se
@@ -977,7 +992,6 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   border-radius: 14px; background: var(--score-paper); overflow: auto;
 }
 .reading-score .score-scroll { border: 0; background: transparent; }
-.reading-score .at-host { color: #17231e; }
 
 /* Cambios de acorde */
 .change-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
