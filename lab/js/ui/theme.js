@@ -2,7 +2,7 @@
  * Temas: el de la página (claro, oscuro o el del sistema) y el de los
  * diagramas del mástil (clásico, neón, madera… y los de la v7: synthwave,
  * cristal, fósforo, plano técnico, neobrutal, mocha, aurora boreal,
- * risografía, escenario y minimal).
+ * risografía, escenario, minimal y notas guía).
  * Se guardan para todo el Lab y se aplican como atributos en <html>:
  *   data-theme="light|dark"   data-diagram="classic|night|wood|slate|contrast"
  * Los colores viven en lab.css; aquí solo se elige y se dibuja el selector.
@@ -35,6 +35,7 @@ export const DIAGRAM_THEMES = [
   { value: 'riso', label: 'Risografía', swatch: { paper: '#f3ede2', board: '#f7f2e8', fret: '#2b3990', string: '#2b3990', note: '#00a95c', text: '#fff', frame: '#2b3990', root: '#ff48b0' } },
   { value: 'arcade', label: 'Escenario', swatch: { paper: '#1b1240', board: '#1c103a', fret: '#c9c4e8', string: '#5ce1ff', note: '#ffd23f', text: '#120a26', frame: '#5c8dff', root: '#ff5a3c' } },
   { value: 'minimal', label: 'Minimal', swatch: { paper: '#1a1d24', board: '#1a1d24', fret: '#4a4e57', string: '#4a4e57', note: '#4a90e2', text: '#11151c', frame: '#2a2e37', root: '#e0a84a' } },
+  { value: 'guide', label: 'Notas guía', swatch: { paper: '#141414', board: '#141414', fret: '#2e2d36', string: '#6a6a6a', note: '#ffa6d8', text: '#141414', frame: '#2a2a2a', root: '#9dd2ff' } },
 ];
 
 const PAGE_KEY = 'lab:page-theme';

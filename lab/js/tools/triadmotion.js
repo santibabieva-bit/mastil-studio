@@ -690,7 +690,7 @@ function mount(root, ctx) {
       h('span', {}, h('i', { style: `background:${COLORS.root}` }), 'R tónica'),
       h('span', {}, h('i', { style: `background:${COLORS.third}` }), '3 tercera'),
       h('span', {}, h('i', { style: `background:${COLORS.fifth}` }), '5 quinta'),
-      h('span', {}, h('i', { style: `background:${COLORS.seventh}` }), 'nota común (se mantiene)'),
+      h('span', {}, h('i', { class: 'lg-common', style: `background:${COLORS.seventh}` }), 'nota común (se mantiene)'),
       h('span', {}, h('i', { style: 'background:var(--surface);border:2px dashed #df812f' }), 'forma siguiente'),
       backdropLegend,
     );

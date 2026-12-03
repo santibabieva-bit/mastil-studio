@@ -28,6 +28,7 @@ const PBR_WOOD = {
   cinema: { set: 'dark_wood', tint: 0x6f625c, tiles: 1.2, rough: 0.75, normal: 0.8 },
   minimal: { set: 'dark_wood', tint: 0x7a6158, tiles: 1.2, rough: 0.7, normal: 0.8 },
   mocha: { set: 'black_walnut_veneer_01', tint: 0x3a3548, tiles: 1.6, rough: 0.85, normal: 0.7 },
+  pearls: { set: 'black_walnut_veneer_01', tint: 0x2b2b2e, tiles: 1.6, rough: 0.7, normal: 0.9 },
   arcade: { set: 'black_walnut_veneer_01', tint: 0x40347a, tiles: 1.3, rough: 0.6, normal: 0.9 },
 };
 
@@ -47,7 +48,7 @@ export const LOOKS_3D = [
   ['rosewood', 'Madera premium'], ['ebony', 'Estudio'], ['galaxy', 'Neón'], ['flat', 'Plano claro'], ['cinema', 'Cine'],
   ['minimal', 'Minimal · cristal'], ['arcade', 'Escenario'], ['synth', 'Synthwave'], ['glass', 'Cristal'],
   ['crt', 'Fósforo'], ['blueprint', 'Plano técnico'], ['brutal', 'Neobrutal'], ['mocha', 'Mocha'],
-  ['boreal', 'Aurora boreal'], ['riso', 'Risografía'],
+  ['boreal', 'Aurora boreal'], ['riso', 'Risografía'], ['pearls', 'Perlas de estudio'],
 ];
 
 // cam: elev/yaw en grados, fov, fit (cuánto sobra a los lados), dof = desenfoque de fondo.
@@ -137,6 +138,15 @@ Object.assign(LOOK, {
     env: 0.6, exposure: 1.0, key: [0xfff1de, 2.4], rim: [0x5d8dff, 2.2], fill: [0xffb36b, 0.3], fog: 0x07080b,
     glow: 1.15, noteEm: 0.2, text: '#e6e8ec', pearl: 0x3a2f2a, glassNotes: true,
     roles: roles('#f0a840', '#4fc08d', '#ef6f6c', '#3d8bff', '#3d8bff'),
+  }),
+  // Foto de estudio: ébano, cámara baja en diagonal y perlas lacadas (`glassBody`: más cuerpo de color).
+  pearls: solidLook({
+    wood: { base: '#17181a', dark: '#060607', light: '#2b2d31', rough: 0.5, clear: 0.3, ccr: 0.4, grain: 0.8 },
+    side: '#0a0a0b', fret: 0xdde2e8, fretRough: 0.12, plain: 0xe2e5ea, wound: 0xb9bcc2, nut: 0xe9dcc0,
+    env: 0.5, exposure: 1.0, key: [0xf4f7ff, 2.3], rim: [0x9dbcf0, 0.7], fill: [0xdfe8ff, 0.22], fog: 0x06080d,
+    glow: 0.7, noteEm: 0.2, text: '#dfe6f2', pearl: 0xc9cdd2, glassBody: 0.6,
+    cam: { elev: 52, yaw: -22, fov: 38, fit: 1.12 }, noteScale: 0.84, dofRange: 1,
+    roles: roles('#1684ff', '#ff9a1f', '#4fc41c', '#e8323c', '#25b5d6'),
   }),
   arcade: { ...neonLook('#3ad6ff', '#b04dff', '#160d30', '#3a2560', { glow: 0.75, emission: 0.42 }),
     wood: { base: '#1d1238', dark: '#07040f', light: '#3d2a6b', rough: 0.6, clear: 0.2, ccr: 0.5, grain: 1.4 },
@@ -542,7 +552,8 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
   const cz = geo.z0 + geo.d / 2;
   const R = 1050;
   const sag = (z) => { const dz = Math.min(Math.abs(z - cz), R * 0.9); return Math.sqrt(R * R - dz * dz) - R; };
-  const left = geo.x0 - 56;
+  // La madera empieza en la cejuela: no hay trozo de pala por delante.
+  const left = geo.x0 - 3.2;
   const right = geo.x0 + geo.w + 30;
   const boardW = right - left;
 
@@ -794,10 +805,13 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       const w = Number(z.getAttribute('width'));
       const zz = Number(z.getAttribute('y'));
       const h = Number(z.getAttribute('height'));
-      const geom = curvedPlane(Math.max(x, left), Math.min(x + w, right), zz, zz + h, 0.9, 1, 40);
-      const mesh = new THREE.Mesh(geom, zoneMat);
-      mesh.renderOrder = 1;
-      zoneGroup.add(mesh);
+      const xa = Math.max(x, left);
+      const xb = Math.min(x + w, right);
+      if (xb > xa) {
+        const mesh = new THREE.Mesh(curvedPlane(xa, xb, zz, zz + h, 0.9, 1, 40), zoneMat);
+        mesh.renderOrder = 1;
+        zoneGroup.add(mesh);
+      }
       const label = z.nextElementSibling?.tagName === 'text' ? z.nextElementSibling.textContent : '';
       if (label) {
         const sp = labelSprite(label, '#ffffff', 700);
@@ -923,7 +937,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       // madera y con menos énfasis: se lee sin tapar las notas que suenan.
       if (kind === 'ghost') { hideDot(o); continue; }
       const key = `${fill}|${text}|${look}`;
-      const R = L.glassNotes ? Math.min(spacing*.44,Math.max(spacing*.36,rAttr*.88)) : Math.min(spacing * 0.34, Math.max(spacing * 0.25, rAttr * 0.68));
+      const R = L.glassNotes ? (L.noteScale ?? 1) * Math.min(spacing*.44,Math.max(spacing*.36,rAttr*.88)) : Math.min(spacing * 0.34, Math.max(spacing * 0.25, rAttr * 0.68));
       const x = tr.m41;
       const string = stringMeshes.find(m => m.userData.s.i === Number(g.dataset.s));
       const z = string ? stringZAt(string.userData.s, x) : tr.m42;
@@ -945,10 +959,12 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       o.group.visible = true;
       // La esfera descansa sobre su cuerda (no flota): así cae bajo su traste y su cuerda.
       o.group.position.set(x, sag(z) + 3.1 + radius * 1.2 + R * pulse, z);
-      o.contact.visible = !!(L.neon || L.glassNotes);
+      // Al aire (antes de la cejuela) no hay madera que reciba sombra ni luz.
+      const onWood = x >= left;
+      o.contact.visible = onWood && !!(L.neon || L.glassNotes);
       o.contact.position.set(x,sag(z)+0.35,z); o.contact.scale.set(R*3.1,R*2.7,1);
       o.contact.material.opacity = opacity*.95;
-      o.spill.visible=!!(L.neon || L.glassNotes);
+      o.spill.visible=onWood && !!(L.neon || L.glassNotes);
       o.spill.position.set(x,sag(z)+0.5,z);
       o.spill.scale.set(R*(L.glassNotes?5.6:5),R*(L.glassNotes?4.2:3.5),1);
       o.spill.material.color.set(fill);
@@ -969,7 +985,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
         o.label.material.map = labelTex(text, '#ffffff', 800, L.glassNotes && !L.light ? fill : '');
         o.label.material.needsUpdate = true;
         o.glow.material = glowMat(fill);
-        if(L.glassNotes){o.glass.uniforms.tint.value.set(fill);o.glass.uniforms.light.value=L.light?1:0;o.sphere.material=o.glass;}
+        if(L.glassNotes){o.glass.uniforms.tint.value.set(fill);o.glass.uniforms.light.value=L.glassBody??(L.light?1:0);o.sphere.material=o.glass;}
       }
       
       o.sphere.scale.setScalar(R * pulse);
@@ -1146,7 +1162,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     const vx = vb?.width > 0 ? vb.x + vb.width / 2 : cx;
     const vz = vb?.height > 0 ? vb.y + vb.height / 2 : cz;
     // Ancho a encuadrar: el mástil entero a zoom 100 %; el zoom del modo Foco lo acerca.
-    const vw = Math.min(boardW + 20, Math.max((vb?.width || geo.w) * 1.05, 330));
+    const vw = Math.min(boardW + 73, Math.max((vb?.width || geo.w) * 1.05, 330));
     const tan = Math.tan((C.fov * Math.PI) / 360);
     const dist = (vw * C.fit) / (2 * camera.aspect * tan);
     const el = (C.elev * Math.PI) / 180;
@@ -1197,7 +1213,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     }
     camera.layers.set(0);
     post.render(scene, camera, {
-      quality: level, time: t, focus: focusDist, range: focusDist * 0.45, maxBlur: 5,
+      quality: level, time: t, focus: focusDist, range: focusDist * (L.dofRange ?? 0.45), maxBlur: 5,
       // Sólo los brillos de verdad (notas, reflejos fuertes) sangran luz.
       bloom: L.bloom ?? (L.light ? 0.08 : L.neon ? 0.35 : 0.22),
       threshold: L.light ? 2.6 : L.neon ? 1.15 : 3.2,

@@ -1330,6 +1330,10 @@ i[style^="background:#d84a3e"] { background: var(--fb-r, #d84a3e) !important; }
 i[style^="background:#3f8f5a"] { background: var(--fb-3, #3f8f5a) !important; }
 i[style^="background:#df812f"] { background: var(--fb-active, #df812f) !important; }
 i[style^="background:#3b73c9"] { background: var(--fb-7, #3b73c9) !important; }
+i[style^="border-color:#d84a3e"] { border-color: var(--fb-r, #d84a3e) !important; }
+i[style^="border-color:#3f8f5a"] { border-color: var(--fb-3, #3f8f5a) !important; }
+i[style^="border-color:#df812f"] { border-color: var(--fb-active, #df812f) !important; }
+i[style^="border-color:#3b73c9"] { border-color: var(--fb-7, #3b73c9) !important; }
 .theme-pop { max-height: min(78vh, 640px); overflow-y: auto; }
 
 /* 1 · Synthwave: atardecer magenta-cian con marco degradado */
@@ -1469,7 +1473,34 @@ i[style^="background:#3b73c9"] { background: var(--fb-7, #3b73c9) !important; }
 }
 :root[data-diagram="minimal"] .fb-wrap { border-width: 1px; border-radius: 14px; }
 
+/* 11 · Notas guía: tónica azul, 3.ª y 7.ª rosas, 5.ª gris y el resto huecas */
+:root[data-diagram="guide"] {
+  --fb-paper: #141414; --fb-board: #141414; --fb-edge: #141414; --fb-fret: #2e2d36; --fb-nut: #e6e6e6;
+  --fb-string: #6a6a6a; --fb-inlay: #3a3a3a; --fb-label: #9a9a9a; --fb-note: #141414; --fb-note-stroke: #9a9a9a;
+  --fb-note-text: #f2f2f2; --fb-hollow: #141414; --fb-ghost: #4a4a4a; --fb-ghost-text: #8a8a8a; --fb-trail: #141414;
+  --fb-root-fill: #9dd2ff; --fb-root-text: #141414; --fb-title: #f2f2f2;
+  --fb-active: #a8a8a8; --fb-active-text: #141414; --fb-active-glow: none;
+  --fb-frame: #2a2a2a; --fb-frame-glow: none;
+  --fb-r: #9dd2ff; --fb-3: #ffa6d8; --fb-7: #ffa6d8; --fb-ring: #141414; --fb-dot-text: #141414;
+}
+:root[data-diagram="guide"] .fb-wrap { border-width: 1px; border-radius: 14px; }
+/* Con la función en el borde (mástil fijo), también se rellena la nota. */
+:root[data-diagram="guide"] svg.fb-svg .note-dot[fill="#12120f"]:is([stroke="#3f8f5a"], [stroke="#3b73c9"]) { fill: #ffa6d8; }
+:root[data-diagram="guide"] svg.fb-svg .note-dot[fill="#12120f"][stroke="#df812f"] { fill: #a8a8a8; stroke: #a8a8a8; }
+:root[data-diagram="guide"] svg.fb-svg .note-dot[fill="#12120f"]:is([stroke="#3f8f5a"], [stroke="#3b73c9"], [stroke="#df812f"]) ~ text[fill="#fff"] { fill: #141414; }
+/* Tensiones y notas de paso: huecas, con aro gris. */
+:root[data-diagram="guide"] svg.fb-svg .note-dot:is([fill="#8a8272"], [fill="#2b2a26"]):is([stroke="#fffdf8"], [stroke="#6a6558"]) { stroke: #9a9a9a; }
+:root[data-diagram="guide"] svg.fb-svg .note-dot[fill="#8a8272"] ~ text[fill="#fff"] { fill: #f2f2f2; }
+/* Nota común entre dos acordes: aro blanco (el rosa ya es la 3.ª). */
+:root[data-diagram="guide"] svg.fb-svg .ab-dot .note-dot[stroke="#3b73c9"] { stroke: #ffffff; }
+:root[data-diagram="guide"] i.lg-common { background: transparent !important; box-shadow: inset 0 0 0 2px #fff; }
+/* Nota elegida o que suena: aro blanco. */
+:root[data-diagram="guide"] svg.fb-svg .note-dot[fill="#df812f"][stroke="#8a4a10"] { fill: #f2f2f2; stroke: #f2f2f2; }
+:root[data-diagram="guide"] .fb-wrap .note-dot.is-playing { stroke: #ffffff !important; stroke-width: 3.5; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .7)) !important; }
+:root[data-diagram="guide"] svg.fb-svg [data-layer="fx"] .note-dot[stroke="#df812f"] { stroke: #ffffff; }
+
 /* Fondos de la vista 3D (WebGL) para los aspectos nuevos */
+.stage.is-webgl[data-look3d="pearls"] .stage-viewport { background: radial-gradient(ellipse at 14% 22%, rgba(38, 92, 160, .5), transparent 42%), radial-gradient(ellipse at 88% 62%, rgba(34, 66, 120, .42), transparent 45%), linear-gradient(180deg, #05070b, #080c14); }
 .stage.is-webgl[data-look3d="synth"] .stage-viewport { background: radial-gradient(ellipse at 50% 18%, rgba(255, 120, 80, .35), transparent 30%), linear-gradient(180deg, #1a0633 0%, #3d0b52 45%, #14072a 70%, #0a0414 100%); }
 .stage.is-webgl[data-look3d="glass"] .stage-viewport { background: radial-gradient(circle at 15% 15%, #b3c7ff 0, transparent 42%), radial-gradient(circle at 85% 20%, #ffcce3 0, transparent 40%), radial-gradient(circle at 60% 100%, #c2f5e4 0, transparent 45%), #eef1f8; }
 .stage.is-webgl[data-look3d="crt"] .stage-viewport { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, #06200f, #010402 75%); }
