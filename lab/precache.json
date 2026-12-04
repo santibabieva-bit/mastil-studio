@@ -88,6 +88,7 @@
   "./js/tools/drills.js",
   "./js/tools/ear.js",
   "./js/tools/earplay.js",
+  "./js/tools/economy.js",
   "./js/tools/eq.js",
   "./js/tools/exercises.js",
   "./js/tools/exlib.js",
