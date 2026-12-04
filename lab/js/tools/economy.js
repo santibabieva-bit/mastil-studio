@@ -1,4 +1,4 @@
-/** Economy picking: los patrones avanzados de Rick Graham (Guitar Pro) con partitura, tab y reproducción. */
+/** Economy picking: ejercicios base y patrones avanzados de Rick Graham (Guitar Pro) con partitura, tab y reproducción. */
 
 import { button, h, select } from '../ui/dom.js';
 import { createScore, scoreToolbar } from '../ui/score.js';
@@ -8,10 +8,19 @@ import { header } from './common.js';
  * Ejemplos en `lab/assets/economy/` (numeración original del curso). Son material de pago:
  * la carpeta está en .gitignore y el service worker los guarda al abrirlos por primera vez.
  */
-export const ECONOMY_EXAMPLES = Array.from({ length: 15 }, (_, i) => {
-  const n = 16 + i;
-  return { id: `ex${n}`, n, label: `Patrón avanzado · ejemplo ${n}`, file: `./assets/economy/example${n}.gpx` };
-});
+export const ECONOMY_EXAMPLES = [
+  // Foundation Exercises: ejercicios 1-15 (ex01.gpx…).
+  ...Array.from({ length: 15 }, (_, i) => {
+    const n = 1 + i;
+    const nn = String(n).padStart(2, '0');
+    return { id: `ex${n}`, n, label: `Base · ejercicio ${n}`, file: `./assets/economy/ex${nn}.gpx` };
+  }),
+  // Advanced Patterns: ejemplos 16-30 (example16.gpx…).
+  ...Array.from({ length: 15 }, (_, i) => {
+    const n = 16 + i;
+    return { id: `ex${n}`, n, label: `Patrón avanzado · ejemplo ${n}`, file: `./assets/economy/example${n}.gpx` };
+  }),
+];
 
 function mount(root, ctx) {
   const saved = ctx.params.ex ?? ctx.storage.get('economy-ex', ECONOMY_EXAMPLES[0].id);
@@ -20,6 +29,8 @@ function mount(root, ctx) {
   const stage = h('div');
   const info = h('p', { class: 'hint', 'aria-live': 'polite' });
   const score = createScore(stage, {
+    // El mástil enseña sólo las notas del Guitar Pro, sin rellenar la escala detectada.
+    backdrop: () => ({ mode: 'notes' }),
     onPlaying: (on) => ctx.engine.notePlaying('economy', on),
     onLoaded: (sc) => {
       const bars = sc.tracks?.[0]?.staves?.[0]?.bars?.length ?? 0;
@@ -61,7 +72,7 @@ function mount(root, ctx) {
   }
 
   root.append(
-    header('Practicar', 'Economy picking', 'Patrones avanzados de economy picking de Rick Graham (ejemplos 16–30): púa en la misma dirección al cambiar de cuerda, sin saltarse ningún golpe. Empieza lento con metrónomo y súbelo poco a poco.'),
+    header('Practicar', 'Economy picking', 'Economy picking de Rick Graham: ejercicios base (1–15) y patrones avanzados (16–30). Púa en la misma dirección al cambiar de cuerda, sin saltarse ningún golpe. Empieza lento con metrónomo y súbelo poco a poco.'),
     h('section', { class: 'panel stack' },
       h('div', { class: 'row' }, prev, picker, next),
       info,
@@ -77,7 +88,7 @@ export default {
   title: 'Economy picking',
   group: 'practice',
   icon: '⇅',
-  summary: 'Patrones avanzados de economy picking de Rick Graham en Guitar Pro, con partitura, tab y reproducción.',
+  summary: 'Ejercicios base y patrones avanzados de economy picking de Rick Graham en Guitar Pro, con partitura, tab y reproducción.',
   isNew: true,
   mount,
 };
