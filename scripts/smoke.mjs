@@ -155,7 +155,9 @@ function failuresFor(info, events) {
     }
     if (ev.method === 'Log.entryAdded' && ev.params.entry.level === 'error') {
       const text = ev.params.entry.text ?? '';
-      if (!IGNORE.test(text)) failures.push(`consola: ${text}`);
+      // Los .gpx de Economy picking son de pago y no están en git: en CI faltan y dan 404.
+      const optional = /\/assets\/economy\//.test(ev.params.entry.url ?? '');
+      if (!IGNORE.test(text) && !optional) failures.push(`consola: ${text}`);
     }
     if (ev.method === 'Runtime.consoleAPICalled' && ev.params.type === 'error') {
       const text = ev.params.args?.map((a) => a.value ?? a.description ?? '').join(' ') ?? '';
