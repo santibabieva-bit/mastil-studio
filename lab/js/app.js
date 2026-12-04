@@ -8,6 +8,10 @@ import { addMinutes, currentStreak, dateKey, emptyPractice } from './core/practi
 import { GROUPS, TOOLS, TOOL_BY_ID } from './tools/index.js';
 import { renderHome } from './tools/home.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
+import { openStage, closeStage } from './ui/stage.js';
+import { closePalette, openPalette, rememberTool } from './ui/palette.js';
+import { initSessionBar, refreshSessionBar, startSession } from './ui/sessionbar.js';
+import { openSessionBuilder } from './ui/sessionbuilder.js';
 import { applyTheme, themeMenu, watchSystemTheme } from './ui/theme.js';
 
 const storage = createStorage();
@@ -146,13 +150,57 @@ function makeContext(id, params) {
     logSeconds(seconds) {
       practice.add(id, seconds / 60);
     },
+    startSession: (blocks, title) => startSession(blocks, title),
+    editSession: (blocks, title) => openSessionBuilder({ blocks, title }),
     ensureAudio: () => engine.ensure(),
   };
 }
 
-function route() {
+/** Botón «Foco» en la cabecera de cualquier herramienta que tenga un mástil. */
+function addStageButton(main, title, id, attempt = 0) {
+  if (!main.isConnected || current.id !== id) return;
+  // Algunas herramientas envuelven el mástil en otro `.fb-wrap` (tab + mástil):
+  // nos quedamos con el tablero real, no con el contenedor.
+  const boards = [...main.querySelectorAll('.fb-wrap')]
+    .filter((b) => !b.querySelector('.fb-wrap') && !b.closest('.voicing-card'))
+    .map((b) => ({ b, r: b.getBoundingClientRect() }))
+    .filter(({ r }) => r.width >= 260 && r.height >= 100);
+  if (!boards.length) {
+    // Hay herramientas que pintan el mástil después del primer frame.
+    if (attempt < 4) setTimeout(() => addStageButton(main, title, id, attempt + 1), 300);
+    return;
+  }
+  const board = boards.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0].b;
+  const head = main.querySelector('.tool-head');
+  if (!head) return;
+  let row = head.querySelector(':scope > .row');
+  if (!row) {
+    row = h('div', { class: 'row no-print' });
+    head.append(row);
+  }
+  const btn = h('button', {
+    type: 'button',
+    class: 'btn btn-outline btn-sm stage-launch',
+    title: 'Pantalla completa con zoom y paneo (tecla F)',
+    'aria-haspopup': 'dialog',
+    'aria-keyshortcuts': 'F',
+  }, '⤢ Foco');
+  btn.addEventListener('click', () => openStage(board, {
+    title: head.querySelector('h1')?.textContent || title,
+    subtitle: head.querySelector('p')?.textContent || '',
+  }));
+  row.append(btn);
+}
+
+let routeSeq = 0;
+
+async function route() {
+  const seq = ++routeSeq;
   const { tool, params } = parseHash(location.hash);
   const id = tool || 'home';
+  closePalette();
+  closeStage();
+  rememberTool(id);
   runCleanups();
   engine.clearQueue();
   clear(main);
@@ -171,18 +219,37 @@ function route() {
         return;
       }
       document.title = `${def.title} · Mástil Lab`;
-      def.mount(main, ctx);
+      // Carga diferida: el módulo de la herramienta solo se descarga al entrar.
+      main.append(h('div', { class: 'panel' }, h('p', { class: 'hint' }, 'Cargando…')));
+      const mod = await def.load();
+      if (seq !== routeSeq) return;
+      const toolDef = mod.default;
+      if (!toolDef?.mount) throw new Error(`La herramienta ${id} no exporta mount`);
+      clear(main);
+      toolDef.mount(main, ctx);
+      requestAnimationFrame(() => { if (main.isConnected && current.id === id) addStageButton(main, def.title, id); });
     }
   } catch (error) {
     console.error(error);
+    if (seq !== routeSeq) return;
+    clear(main);
     main.append(h('div', { class: 'panel' }, h('h2', {}, 'Algo falló al abrir esta herramienta'), h('pre', { class: 'mono' }, String(error?.stack ?? error))));
   }
+  refreshSessionBar();
   window.scrollTo({ top: 0 });
   main.focus({ preventScroll: true });
 }
 
 applyTheme();
 watchSystemTheme();
+const searchBtn = h('button', {
+  type: 'button',
+  class: 'btn btn-outline btn-sm',
+  title: 'Buscar herramientas y acciones (Ctrl/⌘+K)',
+  'aria-keyshortcuts': 'Control+K Meta+K',
+}, '⌕ ', h('span', { class: 'search-label' }, 'Buscar'));
+searchBtn.addEventListener('click', () => openPalette());
+document.getElementById('share-btn').before(searchBtn);
 document.getElementById('share-btn').before(themeMenu());
 
 document.getElementById('share-btn').addEventListener('click', async () => {
@@ -195,8 +262,27 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => { /* no pasa nada si no se puede */ });
 }
 
+// Buscador global: Ctrl/⌘+K.
+document.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    openPalette();
+  }
+});
+
+// Atajo global: F abre el modo foco del mástil de la herramienta actual.
+document.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 'f' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.querySelector('.stage')) return;
+  const btn = document.querySelector('.stage-launch');
+  if (btn) { event.preventDefault(); btn.click(); }
+});
+
 buildNav();
 updateStreak();
+initSessionBar({ storage, toast });
 window.addEventListener('hashchange', route);
 route();
 

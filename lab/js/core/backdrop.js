@@ -81,11 +81,11 @@ export function cagedWindow(scale, notes, tuning = STANDARD) {
       const anchorFret = shape.anchor + shift;
       const anchored = has(shape.anchorString, anchorFret);
       // Que la tab toque la tónica de anclaje (sobre todo como nota más grave) pesa más que un traste de anchura.
-      // Último desempate: la tónica bajo el índice (inicio de la ventana), como en la caja 1.
+      // Último desempate: la tónica bajo el índice (al principio de la ventana), como en la caja 1.
       const score = (end - start) * 10
         - (anchored ? 12 : 0)
         - (lowest.s === shape.anchorString && lowest.f === anchorFret ? 13 : 0)
-        - (anchored && anchorFret === start ? 2 : 0);
+        - (anchored && anchorFret - start <= 1 ? 2 : 0);
       if (!best || score < best.score) best = { shape: shape.id, start, end, score };
     }
   }
@@ -113,6 +113,10 @@ export function scaleBackdrop({ tuning, notes, rootPc = null, mode = 'scale' }) 
   // Tramo de fondo de cada cuerda: toda la forma CAGED, o sólo lo que toca la tab en esa cuerda.
   const span = new Map();
   if (caged) {
+    // Sin columnas vacías en los bordes (la pentatónica no usa todos los trastes de la posición).
+    const used = (f) => tuning.some((m) => scale.pcs.includes(mod(m + f, 12)));
+    while (caged.start < caged.end && !used(caged.start)) caged.start += 1;
+    while (caged.end > caged.start && !used(caged.end)) caged.end -= 1;
     lo = Math.min(lo, caged.start);
     hi = Math.max(hi, caged.end);
     for (let s = 0; s < tuning.length; s += 1) span.set(s, [caged.start, caged.end]);
@@ -153,7 +157,7 @@ export function scaleBackdrop({ tuning, notes, rootPc = null, mode = 'scale' }) 
   let title = 'Notas del ejercicio';
   if (scale) {
     title = `${scale.label} de ${NAMES[scale.rootPc]}`;
-    if (caged) title += ` · forma ${caged.shape} (CAGED)`;
+    if (caged) title += ` · forma ${caged.shape}${scale.quality === 'minor' ? 'm' : ''} (CAGED)`;
     else if (threeNps) title += ' · 3 notas por cuerda';
   }
   return { scale, shape: caged?.shape ?? null, lo, hi, from, to, dots, title };

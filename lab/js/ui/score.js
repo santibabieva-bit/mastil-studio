@@ -88,6 +88,7 @@ export function createScore(host, o = {}) {
       layoutMode: state.layout === 'horizontal' ? at.LayoutMode.Horizontal : at.LayoutMode.Page,
       staveProfile: { scoretab: at.StaveProfile.ScoreTab, tab: at.StaveProfile.Tab, score: at.StaveProfile.Score }[state.stave],
       scale: state.scale,
+      // lab.css cambia estos colores por los del tema; si se tocan aquí, hay que tocarlos también allí.
       resources: {
         staffLineColor: '#7f857c',
         barSeparatorColor: '#4d594f',

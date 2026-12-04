@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PROGRESSIONS, SETS, STD, TRIAD_EXERCISES, buildTriadExercise, cagedWindows, checkDrill, diatonic, drillQuestion,
+  PROGRESSIONS, SETS, STD, TRIAD_EXERCISES, buildTriadExercise, cagedTour, cagedWindows, checkDrill, diatonic, drillQuestion,
   earQuestion, inversionLadder, keyPcs, matchVoices, passingFrets, scaleDegree, recordDrill, spreadVoicing, stepsToBeats, voiceMoves,
 } from '../lab/js/core/triadex.js';
 import { chordPcs } from '../lab/js/core/chords.js';
@@ -60,6 +60,23 @@ test('inversiones en vertical: cada forma CAGED queda dentro de su ventana', () 
     for (const n of st.notes) assert.ok(n.f >= st.shape.from - 1 && n.f <= st.shape.to + 1, `${st.shape.id}: ${n.f}`);
   }
   assert.equal(cagedWindows(0).length, 5);
+});
+
+test('las cinco posiciones acaban en la primera, una octava más arriba', () => {
+  for (let k = 0; k < 12; k += 1) {
+    const tour = cagedTour(k);
+    assert.equal(tour.length, 6);
+    assert.equal(tour[5].id, tour[0].id);
+    assert.equal(tour[5].from, tour[0].from + 12);
+    assert.ok(tour[5].to <= 17);
+    for (const [id, params] of [['inv-v', { rootPc: k }], ['scale-v', { keyPc: k }], ['prog-caged', { keyPc: k, set: 'all' }], ['caged-walk', { keyPc: k, set: 'all' }]]) {
+      const steps = chordSteps(buildTriadExercise(id, { ...params, shape: 'all' }).steps);
+      const wins = [...new Set(steps.map((s) => s.shape))];
+      assert.equal(wins.length >= 6 ? wins.slice(-1)[0].from : -1, tour[0].from + 12, `${id} ${k}`);
+      assert.equal(steps[0].shape.id, steps.at(-1).shape.id, `${id} ${k}`);
+      assert.ok(steps.every((s) => s.notes.every((n) => n.f <= 19)), `${id} ${k}`);
+    }
+  }
 });
 
 test('cambio de calidad: entre acordes solo se mueve una voz, un semitono', () => {
@@ -324,7 +341,7 @@ test('progresiones por las cinco posiciones CAGED: todas las progresiones, cerra
   for (const prog of PROGRESSIONS) {
     for (let keyPc = 0; keyPc < 12; keyPc += 1) {
       const dia = diatonic(keyPc);
-      const wins = cagedWindows(keyPc);
+      const wins = cagedTour(keyPc);
       const degrees = prog.degrees.at(-1) === 0 ? prog.degrees : [...prog.degrees, 0];
       for (let set = 0; set < 4; set += 1) {
         const { steps } = buildTriadExercise('caged-walk', { keyPc, set, progression: prog.id });

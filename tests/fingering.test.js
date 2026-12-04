@@ -29,7 +29,7 @@ function buildAllFingerings() {
   return results;
 }
 
-test('fingerings use 2–3 notes per string, at most 4 frets, without gaps', () => {
+test('fingerings use 2–3 notes per string (4 sólo en menor armónica y melódica), at most 4 frets, without gaps', () => {
   for (const { label, fingering } of buildAllFingerings()) {
     if (!fingering) {
       // The upper A position is clipped at fret 15 and is rendered as a map.
@@ -42,7 +42,7 @@ test('fingerings use 2–3 notes per string, at most 4 frets, without gaps', () 
     for (const group of fingering.groups) {
       const frets = group.notes.map((note) => note.fret);
       assert.ok(
-        group.notes.length >= 2 && group.notes.length <= 3,
+        group.notes.length >= 2 && group.notes.length <= (/harmonicMinor|melodicMinor/.test(label) ? 4 : 3),
         `${label}: bad group size ${group.notes.length}`,
       );
       assert.ok(

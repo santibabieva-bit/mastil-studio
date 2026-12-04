@@ -182,7 +182,7 @@ function mount(root, ctx) {
         slider({ min: 5, max: 15, value: cfg.maxFret, label: 'Traste máximo', format: (v) => `${v}`, onInput: (v) => { cfg.maxFret = v; ctx.storage.set('neckmap-fret', v); drawGrid(); drawSide(); } }),
         replayDay,
         stage,
-        h('div', { class: 'row' }, button('▶ Ver mi evolución', { variant: 'outline', onClick: replay }), button(`Practicar mis zonas débiles (${ROUND})`, { variant: 'accent', onClick: start }), button('Borrar mapa', { variant: 'ghost', onClick: reset })),
+        h('div', { class: 'row' }, button('▶ Ver mi evolución', { variant: 'outline', onClick: replay }), button(`Practicar ${ROUND} puntos`, { variant: 'accent', title: 'Insiste en tus zonas flojas; si aún no hay datos, elige puntos al azar', onClick: start }), button('Borrar mapa', { variant: 'ghost', onClick: reset })),
       ),
       h('section', { class: 'panel stack' }, sideEl),
     ),

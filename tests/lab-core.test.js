@@ -96,6 +96,8 @@ test('formas y voicings', () => {
   assert.ok(voicings.length > 10);
   assert.ok(voicings.every((v) => v.notes.length === 3 && new Set(v.notes.map((n) => n.pc)).size === 3));
   assert.deepEqual(chordNoteNames('Bb', 'maj'), ['B♭', 'D', 'F']);
+  // La 7.ª disminuida se escribe como tal (B♭♭), no como 6.ª (A).
+  assert.deepEqual(chordNoteNames('C', 'dim7'), ['C', 'E♭', 'G♭', 'B♭♭']);
 });
 
 test('cejilla', () => {

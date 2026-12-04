@@ -9,7 +9,8 @@
     "start": "node server.mjs",
     "test": "node --test --test-isolation=none \"tests/*.test.js\"",
     "export": "node scripts/export-samples.mjs",
-    "precache": "node scripts/precache.mjs"
+    "precache": "node scripts/precache.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
     "node": ">=20"

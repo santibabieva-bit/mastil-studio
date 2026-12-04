@@ -11,6 +11,7 @@ import { JAM_PRESETS, chordTones } from '../core/jam.js';
 import {
   INVERSION_LABELS, arpeggioPositions, overlayChords, parentScale, positionLabel, stringSetLabel, stringSets, voiceLeadPath, voicingsByInversion,
 } from '../core/triads.js';
+import { shapeCaption, shapeName } from '../core/cagednames.js';
 import { buildDiagram } from '../../../src/diagram.js';
 import { createLiveBoard } from '../ui/liveboard.js';
 import { chordPcs } from '../core/chords.js';
@@ -38,6 +39,17 @@ function noteSet(voicing, tones, tuning = STD) {
     const t = tones.find((x) => x.pc === n.pc);
     return { s: n.s, f: n.f, label: t?.label ?? '', role: t?.role ?? null, kind: 'note' };
   });
+}
+
+/** «trastes 2–2» ocultaba la cuerda al aire; cuenta el 0 y dilo. */
+function spanLabel(voicing) {
+  const frets = voicing.notes.map((n) => n.f);
+  const open = frets.includes(0);
+  const fretted = frets.filter((f) => f > 0);
+  const lo = fretted.length ? Math.min(...fretted) : 0;
+  const hi = fretted.length ? Math.max(...fretted) : 0;
+  const span = lo === hi ? `traste ${lo}` : `trastes ${lo}–${hi}`;
+  return open ? `${span} · al aire` : span;
 }
 
 function miniBoardOpts(voicing, tones, title) {
@@ -126,7 +138,7 @@ function mount(root, ctx) {
     const size = most > 2 ? '--card-h:112px;--card-min:105px' : '--card-h:160px;--card-min:150px';
     const grid = h('section', { class: 'panel inv-grid', style: `--cols:${Object.keys(by).length};${size}` });
     for (const [inv, list] of Object.entries(by)) {
-      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, `trastes ${v.low || 0}–${v.high}`));
+      const cards = list.slice(0, 6).map((v) => voicingCard(v, tones, spanLabel(v)));
       grid.append(h('div', { class: 'inv-row' },
         h('h3', {}, INVERSION_LABELS[inv]),
         cards.length ? h('div', { class: 'inv-cards' }, cards) : h('p', { class: 'hint' }, 'Sin voicing cómodo en este juego de cuerdas.')));
@@ -239,11 +251,15 @@ function mount(root, ctx) {
   function viewCaged(box) {
     const sheet = h('div', { class: 'caged-sheet' });
     const svgs = [];
+    // El relativo y la caja sólo en las escalas que lo comparten de verdad (mayor, menor natural y pentatónicas).
+    const caption = (id, collection) => (['major', 'naturalMinor', 'pentatonicMajor', 'pentatonicMinor'].includes(state.caged)
+      ? shapeCaption(id, collection.cagedQuality, state.root)
+      : `Forma ${shapeName(id, collection.cagedQuality)}`);
     for (const shapeId of ['C', 'A', 'G', 'E', 'D']) {
       try {
-        const { svg } = buildDiagram({ root: state.root, family: 'scale', quality: state.caged, shapeId, includeOpen: true, labelMode: 'degree', colorRoles: true });
+        const { svg, collection } = buildDiagram({ root: state.root, family: 'scale', quality: state.caged, shapeId, includeOpen: true, labelMode: 'degree', colorRoles: true });
         svgs.push({ shapeId, svg });
-        sheet.append(h('figure', { class: 'caged-fig' }, h('figcaption', {}, `Forma ${shapeId}`), h('div', { html: svg })));
+        sheet.append(h('figure', { class: 'caged-fig' }, h('figcaption', {}, caption(shapeId, collection)), h('div', { html: svg })));
       } catch (error) {
         sheet.append(h('p', { class: 'hint' }, `Forma ${shapeId}: ${error.message}`));
       }

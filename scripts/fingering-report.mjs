@@ -118,7 +118,7 @@ for (const d of DRILLS) {
   names.forEach((name, variant) => {
     try {
       const ev = d.build({ tuning, root: parseRoot(root).pc, quality: 'm', startFret: 5, variant });
-      section(`drill ${d.id}${name ? ` · ${name}` : ''} (${d.title})`, ev.filter((e) => e.f != null).map((e) => ({ s: e.s, f: e.f, finger: e.finger })), d.group);
+      section(`drill ${d.id}${name ? ` · ${name}` : ''} (${d.title})`, ev.filter((e) => e.f != null).flatMap((e) => [e, ...(e.with ?? [])].map((n) => ({ s: n.s, f: n.f, finger: n.finger }))), d.group);
     } catch (e) {
       print(`### drill ${d.id} ${name}: error ${e.message}`);
     }

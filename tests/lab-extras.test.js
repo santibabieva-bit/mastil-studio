@@ -128,7 +128,10 @@ test('todas las herramientas se registran con id único y grupo válido', async 
   if (!TOOLS) return; // los módulos de herramientas necesitan el DOM
   const ids = TOOLS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const t of TOOLS) assert.ok(GROUPS.some((g) => g.id === t.group));
+  for (const t of TOOLS) {
+    assert.ok(GROUPS.some((g) => g.id === t.group));
+    assert.equal(typeof t.load, 'function', `${t.id} debe cargarse por ruta`);
+  }
 });
 
 test('BackingPlayer.tick recorre todos los grooves y compases sin errores', async () => {

@@ -16,3 +16,6 @@ PENDIENTES.md
 audit/
 .venv-bsr/
 pip-*/
+
+# Ejercicios de Guitar Pro de cursos de pago (solo en local)
+lab/assets/economy/

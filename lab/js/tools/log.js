@@ -75,6 +75,21 @@ function mount(root, ctx) {
     return ctx.practice.state;
   }
 
+  function sessionsPanel() {
+    const list = ctx.storage.get('session-history', []).slice(0, 6);
+    return h('section', { class: 'panel stack' },
+      h('h2', {}, 'Sesiones guiadas'),
+      list.length
+        ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Día'), h('th', {}, 'Sesión'), h('th', {}, 'Bloques'), h('th', {}, 'Tiempo'))),
+          h('tbody', {}, list.map((x) => h('tr', {},
+            h('td', {}, x.date),
+            h('td', {}, x.title),
+            h('td', {}, `${x.done}/${x.total}`),
+            h('td', {}, formatMinutes(Math.round((x.spentSeconds ?? 0) / 60))))))))
+        : h('p', { class: 'hint' }, 'Aún no has completado una sesión guiada. Empieza desde Inicio o desde la Rutina.'));
+  }
+
   function render() {
     clear(body);
     const s = state();
@@ -108,6 +123,7 @@ function mount(root, ctx) {
         h('div', { class: 'stat' }, h('strong', {}, formatMinutes(totalMinutes(s))), h('span', {}, 'total')),
       ),
       radarPanel(s),
+      sessionsPanel(),
       h('section', { class: 'panel stack' },
         h('h2', {}, 'Registro rápido'),
         h('div', { class: 'row' }, [5, 10, 15, 30, 60].map((m) => button(`+${m} min`, { variant: 'outline', onClick: () => { ctx.practice.replace(addMinutes(state(), selected, m, 'manual')); render(); ctx.toast(`+${m} min anotados`); } }))),

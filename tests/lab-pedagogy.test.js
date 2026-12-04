@@ -13,8 +13,10 @@ import { MelodyMatcher, melodyQuestion, earplayRate, EARPLAY_LEVELS } from '../l
 import { CURRICULUM, curriculumStatus, todayObjectives } from '../lab/js/core/curriculum.js';
 import { buildRoutine } from '../lab/js/core/routine.js';
 import {
-  dueSongs, markSectionClean, newSong, nextSectionBpm, repertoireStats, reviewSong, setStatus, songProgress,
+  dueSongs, markSectionClean, newSong, nextSectionBpm, repertoireStats, reviewSong, sectionChords, setStatus, songProgress,
 } from '../lab/js/core/repertoire.js';
+import { changePair, parseChart } from '../lab/js/core/chordchanges.js';
+import { findKeys } from '../lab/js/core/chords.js';
 import {
   FAIL_REASONS, diagnoseFailures, fragmentPlan, newLadder, qualityGuard, submitRep,
 } from '../lab/js/core/speed.js';
@@ -231,6 +233,14 @@ test('currículo: sin datos parte del nivel 1 con objetivo sugerido', () => {
   assert.equal(st.levels[1].unlocked, false, 'el nivel 2 está bloqueado');
 });
 
+test('currículo: un test de nivel puede abrir niveles sin completar los anteriores', () => {
+  const st = curriculumStatus({ ...EMPTY, unlockedLevel: 3 });
+  assert.equal(st.levels[1].unlocked, true);
+  assert.equal(st.levels[2].unlocked, true);
+  assert.equal(st.levels[0].complete, false);
+  assert.equal(curriculumStatus({ ...EMPTY, unlockedLevel: 0 }).levels[1].unlocked, false);
+});
+
 test('currículo: completar el nivel 1 abre el 2', () => {
   const progress = {
     ...EMPTY,
@@ -340,6 +350,33 @@ test('repertorio: repaso espaciado sube a «de memoria» y vuelve atrás al fall
   assert.equal(song.status, 'tempo');
   assert.equal(dueSongs([song], now).length, 1, 'recién fallada: vence ya');
   assert.equal(dueSongs([song], now - 1).length, 0, 'aún no vence antes de ahora (caja 0 vence ahora)');
+});
+
+test('repertorio: cada sección puede llevar su propio cifrado', () => {
+  const song = newSong({ title: 'Secciones', sections: 'Intro: C G | Estrofa: Am F G' });
+  assert.deepEqual(song.sections.map((s) => [s.name, s.chords]), [['Intro', 'C G'], ['Estrofa', 'Am F G']]);
+  assert.equal(sectionChords(song, song.sections[0]), 'C G');
+  const fallback = newSong({ title: 'Fallback', chords: 'D A Bm G' });
+  assert.equal(sectionChords(fallback, fallback.sections[0]), 'D A Bm G');
+});
+
+test('cambios: un cifrado propio manda y conserva los acordes', () => {
+  const chart = parseChart('C G | Am F');
+  assert.deepEqual(chart.map((c) => c.symbol), ['C', 'G', 'Am', 'F']);
+  const pair = changePair({ chart: 'C G Am F', rng: () => 0 });
+  assert.equal(pair.level, 'custom');
+  assert.equal(pair.chords.length, 4);
+  assert.ok(pair.chords.every((c) => Array.isArray(c.notes) && c.notes.length >= 3));
+  assert.equal(changePair({ chart: 'C' }).level, 'pairs', 'con un solo acorde vuelve al nivel');
+});
+
+test('repertorio: el cifrado se guarda y sirve para deducir la tonalidad', () => {
+  const song = newSong({ title: 'Con cifrado', chords: ' C G Am F ' });
+  assert.equal(song.chords, 'C G Am F');
+  const keys = findKeys(song.chords.split(/\s+/));
+  assert.ok(keys.length);
+  assert.equal(keys[0].rootName, 'C');
+  assert.ok(keys[0].hits >= 3);
 });
 
 test('repertorio: estadísticas y secciones por defecto', () => {

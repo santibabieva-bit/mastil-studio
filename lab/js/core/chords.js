@@ -118,7 +118,9 @@ export function chordNoteNames(rootName, typeId) {
   const letterOffset = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6 };
   const naturals = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   return CHORD_TYPES[typeId].intervals.map((interval) => {
-    const letter = letters[(letters.indexOf(root.letter) + (letterOffset[interval] ?? 0)) % 7];
+    // En dim7 los 9 semitonos son una 7.ª disminuida (C–B♭♭), no una 6.ª.
+    const step = typeId === 'dim7' && interval === 9 ? 6 : (letterOffset[interval] ?? 0);
+    const letter = letters[(letters.indexOf(root.letter) + step) % 7];
     const pc = mod(root.pc + interval, 12);
     let diff = mod(pc - naturals[letter], 12);
     if (diff > 6) diff -= 12;

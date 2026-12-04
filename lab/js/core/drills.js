@@ -4,18 +4,32 @@
  *   pick:  'D' púa abajo · 'U' púa arriba · 'p' 'i' 'm' 'a' dedos de la mano derecha · null sin púa
  *   art:   'H' hammer-on · 'P' pull-off · 'T' tapping · 'M' silenciado · null normal
  *   finger: 1-4 dedo de la mano izquierda (0 = al aire)
+ * Opcionales (acordes y ritmo):
+ *   with:  [{ s, f, finger, pick }] notas que suenan a la vez que la principal
+ *          (acordes, quintas, pinzas p+a). La principal es la más grave.
+ *   dur:   duración en pasos de la rejilla (1 por defecto). Así caben galopes,
+ *          rasgueos con notas largas o un acorde por compás.
+ *   chord: cifrado que se escribe encima (p. ej. «Dm7»).
+ * Un drill con `grid` (pasos por pulso) fija su rejilla: no se elige «notas
+ * por pulso» porque el ritmo ya está escrito en las duraciones.
  * Casi todos tienen variantes (`variants`: nombres); la elegida llega a
  * build() como `variant`. Puro: se prueba en Node.
  */
 
 import { mod } from './music.js';
 import { threePerString } from './fingers.js';
+import { FINGERSTYLE_DRILLS } from './fingerstyle.js';
+import { ROCK_DRILLS } from './rockrhythm.js';
+import { JAZZ_DRILLS } from './jazzcomp.js';
 
 export const DRILL_GROUPS = [
   { id: 'picking', label: 'Púa' },
   { id: 'legato', label: 'Legato' },
   { id: 'hands', label: 'Manos' },
   { id: 'advanced', label: 'Avanzado' },
+  { id: 'fingers', label: 'Dedos (fingerstyle)' },
+  { id: 'rock', label: 'Rítmica rock' },
+  { id: 'jazz', label: 'Cuatríadas y jazz' },
 ];
 
 /** Traste más bajo (>= min) de la cuerda `s` que da la clase de altura `pc`. */
@@ -482,10 +496,10 @@ const DRILLS = [
   },
 ];
 
-export const DRILL_LIST = DRILLS;
+export const DRILL_LIST = [...DRILLS, ...FINGERSTYLE_DRILLS, ...ROCK_DRILLS, ...JAZZ_DRILLS];
 
 export function drillById(id) {
-  return DRILLS.find((d) => d.id === id) ?? DRILLS[0];
+  return DRILL_LIST.find((d) => d.id === id) ?? DRILL_LIST[0];
 }
 
 /** Nombres de las variantes de un drill (vacío si no tiene). */
@@ -517,4 +531,24 @@ export function drillBackdrop(drill, { root = 9, variant = 0 } = {}) {
 /** MIDI de cada evento. */
 export function eventMidi(tuning, ev) {
   return tuning[ev.s] + ev.f;
+}
+
+/** Todas las notas de un evento: la principal y las que suenan con ella. */
+export function eventNotes(ev) {
+  const main = { s: ev.s, f: ev.f, finger: ev.finger, pick: ev.pick, art: ev.art };
+  return [main, ...(ev.with ?? []).map((n) => ({ art: ev.art, ...n }))];
+}
+
+/**
+ * Línea de tiempo en pasos de la rejilla: dónde empieza cada evento y cuántos
+ * pasos dura el ejercicio entero (los eventos sin `dur` ocupan 1 paso).
+ */
+export function drillTimeline(events) {
+  const starts = [];
+  let total = 0;
+  for (const ev of events) {
+    starts.push(total);
+    total += Math.max(1, Math.round(ev.dur ?? 1));
+  }
+  return { starts, total };
 }

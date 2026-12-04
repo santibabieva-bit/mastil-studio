@@ -535,9 +535,12 @@ function titleFontSize(title) {
   return 40;
 }
 
+/** «Em» si la forma es menor; «E» en el resto. */
+const shapeName = (shape) => `${shape.id}${shape.quality === 'minor' ? 'm' : ''}`;
+
 function shapeBadgeText(shape) {
   if (!shape) return 'CAGED · TODAS';
-  return `CAGED · FORMA ${shape.id}`;
+  return `CAGED · FORMA ${shapeName(shape)}`;
 }
 
 function renderShapeTags(shape, shapes, openNoteX, canvasWidth) {
@@ -546,7 +549,7 @@ function renderShapeTags(shape, shapes, openNoteX, canvasWidth) {
     return `
       <g class="shape-tag" transform="translate(${clamp(fretWindowCenterX(shape.window.start, shape.window.end, openNoteX), narrow ? 70 : 292, canvasWidth - (narrow ? 70 : 172))} ${CANVAS.shapeTagY})">
         <rect x="-52" y="-14" width="104" height="28" rx="14" />
-        <text text-anchor="middle" dominant-baseline="central">FORMA ${shape.id}</text>
+        <text text-anchor="middle" dominant-baseline="central">FORMA ${shapeName(shape)}</text>
       </g>`;
   }
 
@@ -558,14 +561,14 @@ function renderShapeTags(shape, shapes, openNoteX, canvasWidth) {
       return `
         <g class="shape-tag shape-tag--all" transform="translate(${x} ${CANVAS.shapeTagY})">
           <rect x="-43" y="-13" width="86" height="26" rx="13" />
-          <text text-anchor="middle" dominant-baseline="central">${item.id} · ${item.window.start}–${item.window.end}</text>
+          <text text-anchor="middle" dominant-baseline="central">${shapeName(item)} · ${item.window.start}–${item.window.end}</text>
         </g>`;
     })
     .join('\n');
 }
 
 function legendShapeText(shape) {
-  return shape ? `Forma CAGED ${shape.id}` : 'Posiciones CAGED';
+  return shape ? `Forma CAGED ${shapeName(shape)}` : 'Posiciones CAGED';
 }
 
 /**
@@ -658,7 +661,7 @@ export function renderFretboardSvg({
   const eyebrowText = collection.family.id === 'cuatriad'
     ? 'PLANTILLA DE DIAPASÓN · CUATRÍADA'
     : 'PLANTILLA DE DIAPASÓN · CAGED';
-  const description = `${title}. ${subtitle}. Diapasón de ${fretCount} trastes en afinación estándar, con las tónicas marcadas en rojo${shape && showCagedOverlay ? ` y la forma CAGED ${shape.id} resaltada en naranja` : ''}.`;
+  const description = `${title}. ${subtitle}. Diapasón de ${fretCount} trastes en afinación estándar, con las tónicas marcadas en rojo${shape && showCagedOverlay ? ` y la forma CAGED ${shapeName(shape)} resaltada en naranja` : ''}.`;
 
   const openNotes = renderOpenNotes(
     fretboard,

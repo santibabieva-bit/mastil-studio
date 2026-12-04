@@ -15,6 +15,7 @@ import {
   secondaryRun, songTriads, susResolve, upperStructures,
 } from './triadmore.js';
 import { cagedSkeleton } from './cagedlayers.js';
+import { shapeName } from './cagednames.js';
 import {
   INVERSION_LABELS, movementBetween, stringSetLabel, stringSets, voicingsOnSet,
 } from './triads.js';
@@ -30,6 +31,9 @@ export const setName = (i) => SETS[i].map((s) => s + 1).join('');
 export const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const DIATONIC_TYPES = ['maj', 'm', 'm', 'maj', 'maj', 'm', 'dim'];
 const ROMAN = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+const MINOR = [0, 2, 3, 5, 7, 8, 10];
+const MINOR_TYPES = ['m', 'dim', 'maj', 'm', 'm', 'maj', 'maj'];
+const MINOR_ROMAN = ['i', 'ii°', '♭III', 'iv', 'v', '♭VI', '♭VII'];
 const FLAT_KEYS = new Set([5, 10, 3, 8, 1, 6]);
 
 export const PROGRESSIONS = [
@@ -45,14 +49,35 @@ export const PROGRESSIONS = [
   { id: 'blues', label: 'Blues de 12 compases (I – IV – V)', degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4] },
 ];
 
+/** Progresiones en menor: grados de la menor natural; { k, typeId, roman } cambia la calidad (V mayor = menor armónica). */
+const V_MAJOR = { k: 4, typeId: 'maj', roman: 'V' };
+export const MINOR_PROGRESSIONS = [
+  { id: 'i-iv-v', label: 'i – iv – v – i', degrees: [0, 3, 4, 0] },
+  { id: 'i-iv-V', label: 'i – iv – V – i (menor armónica)', degrees: [0, 3, V_MAJOR, 0] },
+  { id: 'i-VI-III-VII', label: 'i – ♭VI – ♭III – ♭VII (pop)', degrees: [0, 5, 2, 6] },
+  { id: 'i-VII-VI-VII', label: 'i – ♭VII – ♭VI – ♭VII (rock)', degrees: [0, 6, 5, 6] },
+  { id: 'andaluza', label: 'i – ♭VII – ♭VI – V (andaluza)', degrees: [0, 6, 5, V_MAJOR] },
+  { id: 'iidim-V-i', label: 'ii° – V – i', degrees: [1, V_MAJOR, 0, 0] },
+  { id: 'i-iv-VII-III', label: 'i – iv – ♭VII – ♭III', degrees: [0, 3, 6, 2] },
+  { id: 'blues-m', label: 'Blues menor de 12 compases (i – iv – V)', degrees: [0, 0, 0, 0, 3, 3, 0, 0, V_MAJOR, 3, 0, V_MAJOR] },
+];
+export const progressionsFor = (mode) => (mode === 'minor' ? MINOR_PROGRESSIONS : PROGRESSIONS);
+
 export const spell = (pc, keyPc = 0) => pcName(mod(pc, 12), FLAT_KEYS.has(mod(keyPc, 12)) ? 'flat' : 'sharp');
 
 export function chordName(rootPc, typeId, keyPc = rootPc) {
   return `${spell(rootPc, keyPc)}${CHORD_TYPES[typeId].symbol}`;
 }
 
-/** Las siete tríadas de la tonalidad mayor. */
-export function diatonic(keyPc) {
+/** Las siete tríadas de la tonalidad: mayor o menor natural. */
+export function diatonic(keyPc, mode = 'major') {
+  if (mode === 'minor') {
+    // Los nombres se escriben con la armadura del relativo mayor.
+    return MINOR.map((iv, k) => {
+      const rootPc = mod(keyPc + iv, 12);
+      return { rootPc, typeId: MINOR_TYPES[k], roman: MINOR_ROMAN[k], degree: k, name: chordName(rootPc, MINOR_TYPES[k], keyPc + 3) };
+    });
+  }
   return MAJOR.map((iv, k) => {
     const rootPc = mod(keyPc + iv, 12);
     return { rootPc, typeId: DIATONIC_TYPES[k], roman: ROMAN[k], degree: k, name: chordName(rootPc, DIATONIC_TYPES[k], keyPc) };
@@ -114,6 +139,8 @@ export function chordStep(v, chord, d = 2, extra = {}) {
 const note = (s, f, extra = {}) => ({ s, f, midi: STD[s] + f, ...extra });
 
 export function candidates(chord, setIdx, { win = null, inversion = null, open = false, maxFret = MAX_FRET } = {}) {
+  // La posición repetida a la octava pasa del traste 15: se amplía el límite.
+  if (win) maxFret = Math.max(maxFret, win.to + 1);
   // Acordes «libres» (chord.pcs): cualquier grupo de tres notas, con la inversión según el bajo.
   let list = chord.pcs
     ? stringSetVoicings({ tuning: STD, pcs: chord.pcs, rootPc: chord.rootPc, maxFret, maxSpan: 4 })
@@ -184,21 +211,33 @@ export const octaveUp = (v) => ({
 });
 
 /**
- * Ventanas CAGED de una tónica mayor: la posición de escala de cada forma (la
+ * Ventanas CAGED de una tónica (mayor o menor): la posición de escala de cada forma (la
  * misma que en «CAGED en capas»), sólo la primera copia entera de cada forma.
  */
-export function cagedWindows(rootPc, maxFret = MAX_FRET) {
+export function cagedWindows(rootPc, maxFret = MAX_FRET, mode = 'major') {
   const seen = new Set();
   const out = [];
-  for (const z of cagedSkeleton(rootPc, 'major', { maxFret })) {
+  for (const z of cagedSkeleton(rootPc, mode, { maxFret })) {
     if (z.partial || seen.has(z.id)) continue;
     seen.add(z.id);
-    out.push({ id: z.id, from: z.from, to: z.to, center: (z.from + z.to) / 2 });
+    out.push({ id: z.id, from: z.from, to: z.to, center: (z.from + z.to) / 2, mode, label: `Forma ${shapeName(z.id, mode)}` });
   }
   return out.sort((a, b) => a.from - b.from);
 }
 
-const MINOR = [0, 2, 3, 5, 7, 8, 10];
+/**
+ * El recorrido completo por las cinco posiciones: de grave a aguda y, para
+ * cerrar, la primera otra vez una octava más arriba (acaba donde empezó).
+ */
+export function cagedTour(rootPc, mode = 'major') {
+  const wins = cagedWindows(rootPc, MAX_FRET, mode);
+  const first = wins[0];
+  return [...wins, { ...first, from: first.from + 12, to: first.to + 12, center: first.center + 12, octave: true, label: `${first.label} (8.ª)` }];
+}
+
+const windowsFor = (rootPc, shape, mode = 'major') => (shape === 'all'
+  ? cagedTour(rootPc, mode)
+  : cagedWindows(rootPc, MAX_FRET, mode).filter((w) => w.id === shape));
 
 const POSITION_SETS = {
   maj: { triad: [0, 4, 7], pent: [0, 2, 4, 7, 9], scale: MAJOR },
@@ -217,8 +256,8 @@ export function positionNotes(win, rootPc, quality = 'maj', layer = 'scale') {
   const sets = POSITION_SETS[quality] ?? POSITION_SETS.maj;
   const minor = quality === 'm' || quality === 'dim';
   const pcs = new Set((sets[layer] ?? sets.scale).map((x) => mod(rootPc + x, 12)));
-  // Las ventanas son las de la forma mayor; la caja menor llega un traste más arriba.
-  const to = win.to + (minor ? 1 : 0);
+  // Sobre una ventana de la forma mayor, la caja menor llega un traste más arriba; la menor ya está completa.
+  const to = win.to + (minor && win.mode !== 'minor' ? 1 : 0);
   const out = [];
   for (let s = 0; s < STD.length; s += 1) {
     for (let f = Math.max(0, win.from); f <= to; f += 1) {
@@ -252,7 +291,7 @@ function invVertical(p) {
   const steps = [];
   for (const typeId of qualitiesOf(p.quality)) {
     const chord = { rootPc: p.rootPc, typeId, name: chordName(p.rootPc, typeId) };
-    const wins = cagedWindows(p.rootPc).filter((w) => p.shape === 'all' || w.id === p.shape);
+    const wins = windowsFor(p.rootPc, p.shape, typeId === 'm' || typeId === 'dim' ? 'minor' : 'major');
     for (const win of wins) {
       const col = [];
       for (const si of [3, 2, 1, 0]) {
@@ -281,30 +320,49 @@ function qualityMorph(p) {
   return steps;
 }
 
+/** Último traste que enseña el mástil de «Tríadas en movimiento». */
+const BOARD_FRETS = 19;
+
+/**
+ * Los ocho acordes de la escala armonizada, siempre subiendo. Empieza en la
+ * tónica si cabe entera; si no, en el grado que quede más abajo (así la mano
+ * no tiene que bajar de golpe a mitad de la escala).
+ */
+function harmonizedLine(chords, si, inversion) {
+  const lists = chords.map((c) => candidates(c, si, { inversion, maxFret: BOARD_FRETS }).sort((a, b) => avgFret(a) - avgFret(b)));
+  const from = (start) => {
+    const line = [];
+    let prevAvg = -1;
+    for (let i = 0; i <= chords.length; i += 1) {
+      const k = (start + i) % chords.length;
+      const v = lists[k].find((x) => avgFret(x) > prevAvg + 0.4 && (!i || avgFret(x) <= prevAvg + 5));
+      if (!v) return null;
+      line.push([v, chords[k]]);
+      prevAvg = avgFret(v);
+    }
+    return line;
+  };
+  const tonic = from(0);
+  if (tonic) return tonic;
+  return chords.map((_, k) => from(k)).filter(Boolean)
+    .sort((a, b) => avgFret(a[0][0]) - avgFret(b[0][0]))[0] ?? [];
+}
+
 function scaleHorizontal(p) {
-  const chords = diatonic(p.keyPc);
+  const chords = diatonic(p.keyPc, p.mode);
   const steps = [];
   for (const si of setsOf(p.set)) {
     const inv = p.inversion === 'all' || p.inversion == null ? 0 : Number(p.inversion);
-    const line = [];
-    let prevAvg = -1;
-    for (const c of [...chords, chords[0]]) {
-      const list = candidates(c, si, { inversion: inv }).sort((a, b) => avgFret(a) - avgFret(b));
-      // Si no cabe más arriba, se baja una octava y se sigue subiendo.
-      const v = list.find((x) => avgFret(x) > prevAvg + 0.5) ?? list[0];
-      if (!v) break;
-      line.push([v, c]);
-      prevAvg = avgFret(v);
-    }
+    const line = harmonizedLine(chords, si, inv);
     for (const [v, c] of there(line)) steps.push(chordStep(v, c, p.beats));
   }
   return steps;
 }
 
 export function scaleVertical(p) {
-  const chords = diatonic(p.keyPc);
+  const chords = diatonic(p.keyPc, p.mode);
   const steps = [];
-  const wins = cagedWindows(p.keyPc).filter((w) => p.shape === 'all' || w.id === p.shape);
+  const wins = windowsFor(p.keyPc, p.shape, p.mode);
   for (const win of wins) {
     chords.forEach((c, k) => {
       // En serpiente: un acorde sube de cuerdas y el siguiente baja.
@@ -319,38 +377,47 @@ export function scaleVertical(p) {
 }
 
 export function progressionChords(p) {
-  const prog = PROGRESSIONS.find((x) => x.id === p.progression) ?? PROGRESSIONS[0];
-  const dia = diatonic(p.keyPc);
+  const list = progressionsFor(p.mode);
+  const prog = list.find((x) => x.id === p.progression) ?? list[0];
+  const dia = diatonic(p.keyPc, p.mode);
   // El blues usa I, IV y V mayores (ya lo son en la tonalidad mayor).
-  return prog.degrees.map((k) => dia[k]);
+  return prog.degrees.map((d) => {
+    if (typeof d === 'number') return dia[d];
+    const base = dia[d.k];
+    return { ...base, typeId: d.typeId, roman: d.roman, name: chordName(base.rootPc, d.typeId, p.keyPc + 3) };
+  });
 }
 
 function progCaged(p) {
   const chords = progressionChords(p);
   const loop = [...chords, ...chords];
   const steps = [];
-  const wins = cagedWindows(p.keyPc).filter((w) => p.shape === 'all' || w.id === p.shape);
-  for (const win of wins) {
+  const wins = windowsFor(p.keyPc, p.shape, p.mode);
+  let firstPlayed = false;
+  wins.forEach((win, w) => {
     const sets = setsOf(p.set);
     const path = leadPath(loop, (c) => sets.flatMap((si) => candidates(c, si, { win })), {
       startCost: (v) => Math.abs(avgFret(v) - win.center) * 0.3,
     });
+    if (w === 0) firstPlayed = !!path;
+    // La octava sólo repite la primera posición si de verdad se ha tocado.
+    if (win.octave && !firstPlayed) return;
     if (path) path.forEach((v, i) => steps.push(chordStep(v, loop[i], p.beats, { shape: win })));
-  }
+  });
   return steps;
 }
 
 /**
  * Recorre las cinco posiciones CAGED de la tonalidad, de grave a aguda, y en
  * cada una toca la progresión elegida en un grupo de cuerdas con el menor
- * movimiento de voces (si no acaba en el I, se cierra con él). Con «todos»
- * repite el recorrido en 123, 234, 345 y 456.
+ * movimiento de voces (si no acaba en el I, se cierra con él). Al final vuelve
+ * a la primera posición, una octava más arriba. Con «todos» repite el recorrido en 123, 234, 345 y 456.
  */
 function cagedWalk(p) {
   const chords = progressionChords(p);
-  const tonic = diatonic(p.keyPc)[0];
+  const tonic = diatonic(p.keyPc, p.mode)[0];
   const cadence = chords[chords.length - 1].rootPc === tonic.rootPc ? chords : [...chords, tonic];
-  const wins = cagedWindows(p.keyPc);
+  const wins = cagedTour(p.keyPc, p.mode);
   const steps = [];
   const sets = p.set === 'all' || p.set == null ? [0, 1, 2, 3] : [Number(p.set)];
   for (const si of sets) {
@@ -359,7 +426,7 @@ function cagedWalk(p) {
     // que cada posición tenga sus propias formas aunque las zonas se solapen.
     const inWin = (c, win) => {
       const open = win.from === 0;
-      const all = candidates(c, si, { open });
+      const all = candidates(c, si, { open, maxFret: Math.max(MAX_FRET, win.to + 2) });
       // Dentro de la posición; si no cabe, con uno y luego dos trastes de margen (los grupos graves se estiran más).
       const within = (m) => all.filter((v) => v.notes.every((n) => n.f >= win.from - m && n.f <= win.to + m) && v.notes.some((n) => n.f >= win.from && n.f <= win.to));
       const list = [0, 1, 2].map(within).find((l) => l.length) ?? [];
@@ -368,10 +435,10 @@ function cagedWalk(p) {
       const best = Math.min(...list.map(dist));
       return list.filter((v) => dist(v) <= best + 1.5);
     };
+    const ok = wins.map((win) => cadence.every((c) => inWin(c, win).length));
     const seq = wins
-      .map((win) => cadence.map((c) => ({ c, win })))
-      .filter((group) => group.every(({ c, win }) => inWin(c, win).length))
-      .flat();
+      .filter((win, w) => ok[w] && !(win.octave && !ok[0]))
+      .flatMap((win) => cadence.map((c) => ({ c, win })));
     if (!seq.length) continue;
     const path = leadPath(seq, ({ c, win }) => inWin(c, win), {
       startCost: (v) => Math.abs(avgFret(v) - seq[0].win.center) * 0.3,
@@ -573,19 +640,19 @@ export const TRIAD_EXERCISES = [
   { id: 'quality', family: 'shapes', title: 'Mayor → menor → disminuida → aumentada', run: qualityMorph, params: ['root', 'set', 'inversion'], defaults: { set: 1, inversion: 'all' },
     desc: 'Cambia la calidad moviendo una sola nota: la 3.ª baja para menor, la 5.ª baja para disminuida, la 5.ª sube para aumentada.',
     tip: 'Mira la flecha: solo se mueve una voz, un traste. Escucha cómo cambia el color del acorde.' },
-  { id: 'scale-h', family: 'key', title: 'Escala armonizada en horizontal', run: scaleHorizontal, params: ['key', 'set', 'inversion'], defaults: { set: 0, inversion: 0 },
-    desc: 'I – ii – iii – IV – V – vi – vii° – I en un grupo de cuerdas con la misma inversión, subiendo por el mástil.',
-    tip: 'Fíjate en el patrón mayor-menor-menor-mayor-mayor-menor-disminuido: es el mismo en cualquier tonalidad.' },
-  { id: 'scale-v', family: 'key', title: 'Escala armonizada en cada posición CAGED', run: scaleVertical, params: ['key', 'shape'], defaults: { shape: 'E' },
+  { id: 'scale-h', family: 'key', title: 'Escala armonizada en horizontal', run: scaleHorizontal, params: ['mode', 'key', 'set', 'inversion'], defaults: { set: 0, inversion: 0 },
+    desc: 'Las siete tríadas de la tonalidad (I – ii – iii… en mayor; i – ii° – ♭III… en menor) en un grupo de cuerdas con la misma inversión, subiendo por el mástil. Si la tónica queda demasiado arriba, empieza en el grado más grave.',
+    tip: 'Fíjate en el patrón de calidades (en mayor: mayor-menor-menor-mayor-mayor-menor-disminuido): es el mismo en cualquier tonalidad.' },
+  { id: 'scale-v', family: 'key', title: 'Escala armonizada en cada posición CAGED', run: scaleVertical, params: ['mode', 'key', 'shape'], defaults: { shape: 'E' },
     desc: 'Dentro de una posición CAGED, cada acorde de la tonalidad en los cuatro grupos de cuerdas, en serpiente (uno sube, el siguiente baja).',
     tip: 'La zona sombreada es tu posición: todas las tríadas de la tonalidad viven ahí dentro.' },
-  { id: 'prog-caged', family: 'key', title: 'Progresiones en una posición CAGED', run: progCaged, params: ['key', 'progression', 'shape', 'set'], defaults: { progression: 'I-IV-V', shape: 'E', set: 'all' },
+  { id: 'prog-caged', family: 'key', title: 'Progresiones en una posición CAGED', run: progCaged, params: ['mode', 'key', 'progression', 'shape', 'set'], defaults: { progression: 'I-IV-V', shape: 'E', set: 'all' },
     desc: 'La progresión elegida dos veces sin salir de la posición, con la conducción de voces más corta. Las flechas enseñan qué voz se mueve; la nota común late.',
     tip: 'Busca la nota común entre acordes y déjala pisada: el cambio será más rápido y sonará más ligado.' },
-  { id: 'caged-walk', family: 'key', title: 'Progresiones por las cinco posiciones CAGED', run: cagedWalk, params: ['key', 'progression', 'set'], defaults: { progression: 'I-IV-V', set: 0 },
+  { id: 'caged-walk', family: 'key', title: 'Progresiones por las cinco posiciones CAGED', run: cagedWalk, params: ['mode', 'key', 'progression', 'set'], defaults: { progression: 'I-IV-V', set: 0 },
     desc: 'La progresión elegida en cada una de las cinco posiciones CAGED de la tonalidad, de grave a aguda, en un grupo de cuerdas (o en los cuatro, uno tras otro) y con el menor movimiento de voces. Debajo puedes ver la tríada, la pentatónica o la escala de la posición.',
-    tip: 'Antes de tocar cada posición, localiza la tónica en el fondo: el acorde del I siempre la contiene. Si la progresión no acaba en el I, se cierra con él.' },
-  { id: 'prog-sets', family: 'key', title: 'Una progresión en cuatro sitios', run: progSets, params: ['key', 'progression', 'set'], defaults: { progression: 'I-V-vi-IV', set: 'all' },
+    tip: 'Antes de tocar cada posición, localiza la tónica en el fondo: el acorde de la tónica siempre la contiene. Si la progresión no acaba en él, se cierra con él.' },
+  { id: 'prog-sets', family: 'key', title: 'Una progresión en cuatro sitios', run: progSets, params: ['mode', 'key', 'progression', 'set'], defaults: { progression: 'I-V-vi-IV', set: 'all' },
     desc: 'La misma progresión en 456, 345, 234 y 123, cada vez con el mínimo movimiento.',
     tip: 'Graba una pasada en cada grupo de cuerdas y compáralas: el carácter cambia aunque los acordes sean los mismos.' },
   { id: 'passing', family: 'voice', title: 'Inversiones unidas con notas de paso', run: passingTones, params: ['key', 'degree', 'set'], defaults: { degree: 0, set: 0 },
@@ -606,7 +673,7 @@ export const TRIAD_EXERCISES = [
   { id: 'linear', family: 'melodic', title: 'Tríada en dos cuerdas', run: linearTwoStrings, params: ['root', 'quality', 'set'], defaults: { quality: 'maj', set: 0 },
     desc: 'El arpegio del acorde a lo largo de las dos cuerdas agudas del grupo, de la cejuela al traste 15 y vuelta.',
     tip: 'Une las posiciones del mástil en horizontal: es la manera de dejar de tocar siempre «en la caja».' },
-  { id: 'daily', family: 'key', title: 'Una tonalidad al día', run: dailyScale, params: [], defaults: {},
+  { id: 'daily', family: 'key', title: 'Una tonalidad al día', run: dailyScale, params: ['mode'], defaults: {},
     desc: 'Cada día una tonalidad del círculo de quintas: sus siete tríadas en las cinco posiciones CAGED, en serpiente. En doce días has recorrido todas.',
     tip: 'Antes de pulsar reproducir, di en voz alta los siete acordes de la tonalidad de hoy.' },
   { id: 'pedal', family: 'voice', title: 'Nota pedal arriba', run: pedalTop, params: ['key', 'pedal', 'set'], defaults: { pedal: 0, set: 0 },
@@ -615,7 +682,7 @@ export const TRIAD_EXERCISES = [
   { id: 'chromatic', family: 'voice', title: 'Línea cromática interior', run: chromaticLine, params: ['key', 'set'], defaults: { set: 1 },
     desc: 'Una voz se mueve por semitonos y las otras dos se quedan: C → C+ → C6 → C7 → F y el «line cliché» Am → Am(maj7) → Am7 → Am6.',
     tip: 'Sigue con los ojos la flecha: es siempre la misma voz, un traste cada vez. Cántala.' },
-  { id: 'hand', family: 'voice', title: 'Progresión sin mover la mano', run: handStill, params: ['key', 'progression', 'set'], defaults: { progression: 'I-V-vi-IV', set: 'all' },
+  { id: 'hand', family: 'voice', title: 'Progresión sin mover la mano', run: handStill, params: ['mode', 'key', 'progression', 'set'], defaults: { progression: 'I-V-vi-IV', set: 'all' },
     desc: 'La progresión entera dentro de cuatro trastes, cambiando de grupo de cuerdas en lugar de desplazar la mano. La zona azul es tu mano.',
     tip: 'Si tu mano sale de la zona azul, has elegido otra inversión: vuelve a la del dibujo.' },
   { id: 'bassline', family: 'voice', title: 'Bajo descendente con inversiones', run: bassLine, params: ['key', 'set'], defaults: { set: 2 },
@@ -679,7 +746,7 @@ export function buildTriadExercise(id, params = {}) {
   const ex = triadExercise(id);
   if (!ex.run) return { ex, steps: [] };
   const p = {
-    keyPc: 0, rootPc: 0, quality: 'maj', set: 0, inversion: 0, shape: 'E', progression: 'I-IV-V', degree: 0, beats: 2,
+    keyPc: 0, rootPc: 0, mode: 'major', quality: 'maj', set: 0, inversion: 0, shape: 'E', progression: 'I-IV-V', degree: 0, beats: 2,
     ...ex.defaults,
     ...Object.fromEntries(Object.entries(params).filter(([, v]) => v != null)),
   };

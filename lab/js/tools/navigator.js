@@ -1,5 +1,6 @@
 /** Fretboard Navigator: escalas, arpegios y acordes con audio, posiciones y voicings. */
 
+import { shapeName } from '../core/cagednames.js';
 import {
   TUNINGS, collectBoardNotes, degreeLabel, getTuning, midiToFreq, midiName, prettyNote,
 } from '../core/music.js';
@@ -406,7 +407,7 @@ function mount(root, ctx) {
       );
     } else if (state.mode === 'caged') {
       positionControls.append(
-        h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Forma'), segmented(['C', 'A', 'G', 'E', 'D'].map((c) => ({ value: c, label: c })), state.caged, (v) => { state.caged = v; render(); })),
+        h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Forma'), segmented(['C', 'A', 'G', 'E', 'D'].map((c) => ({ value: c, label: shapeName(c, currentCollection().cagedQuality) })), state.caged, (v) => { state.caged = v; render(); })),
         h('p', { class: 'hint' }, 'Digitación CAGED del Studio (afinación estándar, 15 trastes).'),
       );
     }

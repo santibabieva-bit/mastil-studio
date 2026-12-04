@@ -7,6 +7,7 @@ import {
 import { tabFromSequence, tabToAscii, tabToJson } from '../core/tab.js';
 import { beatsToAlphaTex, durationForSub } from '../core/alphatex.js';
 import { createScore, scoreToolbar } from '../ui/score.js';
+import { createLoopPanel } from '../ui/looppanel.js';
 import { coerce } from '../core/state.js';
 import { Transport } from '../audio/transport.js';
 import { clearPlaying, setPlaying, hitFromEvent, flashNote } from '../ui/fretboard.js';
@@ -44,7 +45,7 @@ function mount(root, ctx) {
     pattern: p.pat ?? 'straight',
     dir: p.dir ?? 'updown',
     sub: coerce(p.sub, 2),
-    bpm: coerce(p.bpm, 80),
+    bpm: coerce(p.bpm, ctx.session.get().bpm ?? 80),
     loop: coerce(p.loop, true),
     countIn: coerce(p.ci, true),
     click: coerce(p.click, true),
@@ -63,6 +64,7 @@ function mount(root, ctx) {
   const meta = h('p', { class: 'hint' });
   const positionControls = h('div', { class: 'stack' });
   const transport = new Transport(engine, 'exercises');
+  let loopPanel = null;
   transport.onStop = () => {
     play.set(false);
     board.classList.remove('is-sounding');
@@ -77,6 +79,18 @@ function mount(root, ctx) {
     onStop: () => transport.stop(),
     size: 'btn-lg',
   });
+  const tempoSlider = slider({ min: 40, max: 220, value: state.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { state.bpm = v; ctx.session.set({ bpm: v }); ctx.setParams({ bpm: v }); } });
+  loopPanel = createLoopPanel({
+    storage: ctx.storage,
+    storageKey: 'exercise-loop',
+    count: () => sequence.length,
+    getBpm: () => state.bpm,
+    setBpm: (v) => { state.bpm = v; tempoSlider.setValue(v); ctx.session.set({ bpm: v }); ctx.setParams({ bpm: v }); },
+    playRange: (range) => startRange(range),
+    stop: () => transport.stop(),
+    getPlaying: () => transport.running,
+  });
+  ctx.onCleanup(() => loopPanel.destroy());
 
   const picker = scalePicker({
     root: state.root,
@@ -129,7 +143,7 @@ function mount(root, ctx) {
         h('div', { class: 'field' }, h('label', {}, 'Nota de arranque'), select(
           Array.from({ length: count }, (_, i) => {
             const l = positionLabel(tuningMidi, collection, i);
-            return { value: i, label: `${i + 1} · ${l.note.name} (traste ${l.fret})` };
+            return { value: i, label: `Arranque ${i + 1} · ${l.note.name} (traste ${l.fret})` };
           }),
           state.posIndex,
           (v) => { state.posIndex = Number(v); render(); },
@@ -155,6 +169,7 @@ function mount(root, ctx) {
       bs: state.boxStart, pat: state.pattern, dir: state.dir, sub: state.sub, bpm: state.bpm, loop: state.loop ? 1 : 0,
       ci: state.countIn ? 1 : 0, click: state.click ? 1 : 0,
     });
+    loopPanel?.sync();
   }
 
   async function start() {
@@ -197,6 +212,31 @@ function mount(root, ctx) {
     });
   }
 
+  /** Bucle A-B: empieza en `from`, repite al terminar `to`. */
+  async function startRange({ from, to, bpm }) {
+    await engine.ensure();
+    if (!sequence.length) return;
+    transport.stop();
+    board.classList.add('is-sounding');
+    await transport.start({
+      startStep: from,
+      loop: { from, to },
+      stepSeconds: () => 60 / bpm / state.sub,
+      tick: (step, time) => {
+        const n = sequence[step];
+        if (!n) return false;
+        const dur = 60 / bpm / state.sub;
+        engine.pluck(n.midi, time, { dur: dur * 1.7, vel: 0.8 });
+        engine.at(time, () => {
+          clearPlaying(board);
+          setPlaying(board, n.s, n.f, true);
+          score.seekBeat(n);
+        });
+        return true;
+      },
+    });
+  }
+
   board.addEventListener('click', async (e) => {
     const hit = hitFromEvent(e);
     if (!hit) return;
@@ -221,7 +261,7 @@ function mount(root, ctx) {
           toggle('Arpegio «sweep» (una nota por cuerda)', state.sweep, (v) => { state.sweep = v; render(); }),
         ),
         h('section', { class: 'panel stack' }, h('h2', {}, 'Reproducción'),
-          slider({ min: 40, max: 220, value: state.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { state.bpm = v; ctx.setParams({ bpm: v }); } }),
+          tempoSlider,
           h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Subdivisión'), segmented(SUBS, state.sub, (v) => { state.sub = Number(v); ctx.setParams({ sub: v }); drawTab(); })),
           toggle('Repetir en bucle', state.loop, (v) => { state.loop = v; }),
           toggle('Cuenta previa de un compás', state.countIn, (v) => { state.countIn = v; }),
@@ -231,6 +271,7 @@ function mount(root, ctx) {
       ),
       h('div', { class: 'stack' },
         h('section', { class: 'panel' }, board, meta, labelPick.el),
+        loopPanel.el,
         h('section', { class: 'panel' },
           scoreToolbar(score, { playback: false, stave: true }),
           h('div', { class: 'row row--between' }, h('h2', {}, 'Tablatura'),

@@ -69,7 +69,10 @@ export function createLiveBoard(container, { morph = true } = {}) {
     render(o) {
       const { notes = [], title, labels: _labels, ...geo } = o;
       const key = JSON.stringify([geo.tuning, geo.from ?? 0, geo.to ?? 15, !!geo.lefty, geo.stringNames !== false, geo.width ?? 1200, geo.gap ?? null]);
-      if (!board || key !== sig || !container.contains(board.el)) {
+      // El modo foco mueve el tablero a otro contenedor: no lo recrees mientras
+      // esté en el escenario, o el usuario vería un mástil congelado.
+      const staged = Boolean(board?.el.closest('.stage'));
+      if (!board || (!staged && (key !== sig || !container.contains(board.el)))) {
         board = createAnimBoard({ ...geo, title: title ?? 'Mástil de guitarra' });
         container.replaceChildren(board.el);
         sig = key;

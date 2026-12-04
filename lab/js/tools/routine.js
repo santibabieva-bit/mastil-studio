@@ -14,7 +14,7 @@ import { nextFocus, skillRadar } from '../core/skills.js';
 import { button, clear, h, segmented, select } from '../ui/dom.js';
 import { todayObjectives } from '../core/curriculum.js';
 import { header } from './common.js';
-import { collectProgress } from './curriculum.js';
+import { collectProgress } from '../core/profile.js';
 
 const TOOL_LABEL = { neckmap: 'Mapa del mástil', earplay: 'Toca lo que oyes', repertoire: 'Repertorio', curriculum: 'Ruta', exlib: 'Biblioteca', blind: 'Mástil a ciegas', metronome: 'Metrónomo', exercises: 'Ejercicios', drills: 'Drills', timing: 'Timing Lab', bendlab: 'Bends y vibrato', triads: 'Triad Lab', quiz: 'Theory Trainer', jam: 'Jam Studio', ear: 'Ear Trainer', backing: 'Backing' };
 
@@ -134,11 +134,34 @@ function mount(root, ctx) {
             segmented([15, 30, 45, 60, 90].map((m) => ({ value: m, label: `${m} min` })), cfg.minutes, (v) => { cfg.minutes = Number(v); ctx.storage.set('routine-minutes', cfg.minutes); })),
           h('div', { class: 'field' }, h('label', {}, 'Tonalidad de trabajo'), select(ROOT_CHOICES.map((r) => ({ value: r, label: prettyNote(r) })), cfg.root, (v) => { cfg.root = v; })),
         ),
-        h('div', { class: 'row' }, button(cfg.plan ? '↻ Generar otra rutina' : 'Generar rutina', { variant: 'accent', onClick: generate })),
+        h('div', { class: 'row' },
+          button(cfg.plan ? '↻ Generar otra rutina' : 'Generar rutina', { variant: cfg.plan ? 'outline' : 'accent', onClick: generate }),
+          cfg.plan ? button('▶ Empezar sesión', {
+            variant: 'accent',
+            onClick: () => ctx.editSession(cfg.plan.blocks.map((b) => ({
+              id: b.id, title: b.title, tool: b.tool, params: b.params, minutes: b.minutes, why: b.why,
+            })), 'Rutina de hoy'),
+          }) : null),
       ),
     );
     if (!cfg.plan) {
-      body.append(h('p', { class: 'hint' }, 'La rutina reparte el tiempo entre calentamiento, técnica, tríadas, teoría, jam y oído. Si has fallado cosas en el Theory Trainer o llevas poco tiempo en alguna herramienta, le da más peso.'));
+      body.append(
+        h('p', { class: 'hint' }, 'La rutina reparte el tiempo entre calentamiento, técnica, tríadas, teoría, jam y oído. Si has fallado cosas en el Theory Trainer o llevas poco tiempo en alguna herramienta, le da más peso.'),
+        h('div', { class: 'routine-preview' },
+          h('span', { class: 'legend' }, 'Así se reparte una sesión de 30 min'),
+          ...[
+            ['3 min', 'Calentamiento', 'Pulso y dedos'],
+            ['6 min', 'Técnica', 'Un drill en escalera'],
+            ['6 min', 'Tríadas', 'Una posición CAGED'],
+            ['4 min', 'Teoría', 'Repaso espaciado'],
+            ['6 min', 'Jam', 'Aterrizar en el acorde'],
+            ['3 min', 'Oído', 'Intervalos y melodías'],
+            ['2 min', 'Repertorio', 'Dos compases a tempo'],
+          ].map(([time, title, detail]) => h('div', { class: 'routine-preview-row' },
+            h('span', { class: 'routine-preview-time' }, time),
+            h('strong', {}, title),
+            h('span', { class: 'hint' }, detail)))),
+      );
       return;
     }
     const doneMin = cfg.plan.blocks.reduce((s, b, i) => s + (cfg.done.includes(i) ? b.minutes : 0), 0);

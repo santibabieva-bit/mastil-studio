@@ -173,8 +173,8 @@ test('alphaTex: acordes, técnicas, dedos y tresillos', () => {
     { rest: true, notes: [] },
   ];
   const withFingers = beatsToAlphaTex(beats, { duration: 8, showFingers: true });
-  assert.match(withFingers, /5\.3\{h lf 1\}/);
-  assert.match(withFingers, /7\.3\{lf 3\}/);
+  assert.match(withFingers, /5\.3\{h lf 2\}/);
+  assert.match(withFingers, /7\.3\{lf 4\}/);
   assert.match(withFingers, /\(5\.2 7\.1\{v\}\)/);
   assert.match(withFingers, /x\.4/);
   assert.match(withFingers, /3\.5\{b \(0 4\)\}/);
@@ -248,10 +248,10 @@ test('alphaTex: eventos de drill con púa, ligados, tap y palm mute', () => {
     { s: 1, f: 5, pick: 'm' },
   ]);
   const tex = beatsToAlphaTex(beats, { duration: 16, showFingers: true });
-  assert.match(tex, /5\.3\{h lf 1 sd\}/); // origen del hammer-on, con dedo y púa abajo
-  assert.match(tex, /7\.3\{h lf 3\}/); // origen del pull-off
-  assert.match(tex, /5\.3\{lf 1\} /); // destino del pull-off, sin púa
-  assert.match(tex, /5\.3\{lf 1 su\}/);
+  assert.match(tex, /5\.3\{h lf 2 sd\}/); // origen del hammer-on, con dedo y púa abajo
+  assert.match(tex, /7\.3\{h lf 4\}/); // origen del pull-off
+  assert.match(tex, /5\.3\{lf 2\} /); // destino del pull-off, sin púa
+  assert.match(tex, /5\.3\{lf 2 su\}/);
   assert.match(tex, /12\.2\{tt\}/);
   assert.match(tex, /0\.6\{pm sd\}/);
   assert.match(tex, /5\.2\{rf 3\}/);

@@ -287,6 +287,8 @@ function mount(root, ctx) {
   );
   renderSetup();
   renderSide();
+  // Llegar desde «Empezar este paso» del Inicio ya debe dejar la sesión en marcha.
+  if (ctx.params.start === '1') start();
 }
 
 export default {
