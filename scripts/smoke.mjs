@@ -24,6 +24,9 @@ const OUT = process.env.SMOKE_OUT ?? join(ROOT, '.qa', 'smoke');
 const SHOTS = process.env.SMOKE_SHOTS ?? 'key';
 const MOBILE_IDS = ['home', 'navigator', 'triadmotion', 'reading', 'chordchanges', 'repertoire', 'curriculum'];
 const KEY_SHOTS = new Set(['home', 'navigator', 'triadmotion', 'reading', 'chordchanges', 'curriculum', 'repertoire']);
+const STEP_TIMEOUT = Number(process.env.SMOKE_STEP_TIMEOUT ?? 20000);
+// Tope de todo el recorrido: si se pasa, sale con error en vez de esperar al límite de CI.
+const TOTAL_TIMEOUT = Number(process.env.SMOKE_TOTAL_TIMEOUT ?? 15 * 60 * 1000);
 const IGNORE = /AudioContext was not allowed|autoplay policy|The AudioContext was not allowed/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -103,10 +106,16 @@ class Cdp {
       } else if (msg.method) this.events.push(msg);
     };
   }
-  send(method, params = {}) {
+  // Con tiempo máximo: una página que bloquea su hilo no debe colgar el smoke (en CI llegó a 6 h).
+  send(method, params = {}, timeoutMs = STEP_TIMEOUT) {
     return new Promise((resolve, reject) => {
       const id = ++this.id;
-      this.pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`sin respuesta a ${method} en ${timeoutMs / 1000} s`));
+      }, timeoutMs);
+      const done = (fn) => (v) => { clearTimeout(timer); fn(v); };
+      this.pending.set(id, { resolve: done(resolve), reject: done(reject) });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -177,21 +186,55 @@ const hasShots = SHOTS !== '0';
 const allShots = SHOTS === 'all';
 const wantShot = (id) => hasShots && (allShots || KEY_SHOTS.has(id));
 
+/** Abre una pestaña nueva de Chrome y la deja lista (se usa al empezar y tras una ruta colgada). */
+async function connect(previous, metrics) {
+  if (previous) {
+    try { previous.ws.close(); } catch { /* cerrada */ }
+    try { await fetch(`${CDP}/json/close/${previous.targetId}`, { signal: AbortSignal.timeout(3000) }); } catch { /* ya cerrada */ }
+  }
+  const res = await fetch(`${CDP}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(5000) });
+  const page = await res.json();
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
+  const cdp = new Cdp(ws);
+  cdp.targetId = page.id;
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  await cdp.send('Log.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', metrics);
+  return cdp;
+}
+
+const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false };
+const MOBILE = { width: 390, height: 844, deviceScaleFactor: 1, mobile: true };
+
+/** Visita una ruta y devuelve { info, failures }; si la página no responde, lo cuenta como fallo. */
+async function visit(cdp, id, title) {
+  cdp.drain();
+  try {
+    await cdp.send('Page.navigate', { url: `${BASE}/lab/?smoke=${Date.now()}#/${id}` });
+    await waitReady(cdp);
+    let info = null;
+    try { info = await cdp.eval(`(${inspect.toString()})(${JSON.stringify(id)}, ${JSON.stringify(title)})`); } catch { /* eval */ }
+    return { info, failures: failuresFor(info, cdp.drain()), hung: false };
+  } catch (error) {
+    return { info: null, failures: [`la página no respondió (${error.message})`], hung: true };
+  }
+}
+
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const server = await ensureServer();
   const browser = await ensureCdp();
+  const watchdog = setTimeout(() => {
+    console.error(`Smoke falló: superó ${TOTAL_TIMEOUT / 60000} min`);
+    browser?.kill();
+    server?.kill();
+    process.exit(1);
+  }, TOTAL_TIMEOUT);
+  let cdp = null;
   try {
-    const targets = await (await fetch(`${CDP}/json/list`)).json();
-    const page = targets.find((t) => t.type === 'page');
-    if (!page) throw new Error('No hay pestaña en Chrome');
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
-    await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-    const cdp = new Cdp(ws);
-    await cdp.send('Page.enable');
-    await cdp.send('Runtime.enable');
-    await cdp.send('Log.enable');
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    cdp = await connect(null, DESKTOP);
 
     const { MANIFEST } = await import(new URL('../lab/js/tools/manifest.js', import.meta.url));
     const routes = [{ id: 'home', title: 'Inicio' }, ...MANIFEST];
@@ -204,18 +247,12 @@ async function main() {
     await cdp.eval("localStorage.removeItem('lab:session-run')");
 
     for (const route of routes) {
-      cdp.drain();
       const started = Date.now();
-      await cdp.send('Page.navigate', { url: `${BASE}/lab/?smoke=${Date.now()}#/${route.id}` });
-      const ready = await waitReady(cdp);
-      let info = null;
-      try { info = await cdp.eval(`(${inspect.toString()})(${JSON.stringify(route.id)}, ${JSON.stringify(route.title)})`); } catch { /* eval */ }
-      const events = cdp.drain();
-      const failures = failuresFor(info, events);
+      const { info, failures, hung } = await visit(cdp, route.id, route.title);
       if (failures.length) failed += 1;
-      const item = { ...(info ?? { id: route.id }), failures, ms: Date.now() - started };
-      report.routes.push(item);
+      report.routes.push({ ...(info ?? { id: route.id }), failures, ms: Date.now() - started });
       log(`${failures.length ? '✗' : '✓'} ${route.id.padEnd(22)} ${info?.h1 ?? ''}${failures.length ? ` — ${failures.join('; ')}` : ''}`);
+      if (hung) { cdp = await connect(cdp, DESKTOP); continue; }
       if (wantShot(route.id) && !failures.length) {
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(OUT, `${route.id}.png`), Buffer.from(shot.data, 'base64'));
@@ -223,17 +260,13 @@ async function main() {
     }
 
     // Móvil: una muestra con la misma comprobación de desborde.
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await cdp.send('Emulation.setDeviceMetricsOverride', MOBILE);
     for (const id of MOBILE_IDS) {
-      cdp.drain();
-      await cdp.send('Page.navigate', { url: `${BASE}/lab/?smoke=${Date.now()}#/${id}` });
-      const ready = await waitReady(cdp);
-      let info = null;
-      try { info = await cdp.eval(`(${inspect.toString()})(${JSON.stringify(id)}, '')`); } catch { /* eval */ }
-      const failures = failuresFor(info, cdp.drain());
+      const { info, failures, hung } = await visit(cdp, id, '');
       if (failures.length) failed += 1;
       report.mobile.push({ ...(info ?? { id }), failures });
       log(`${failures.length ? '✗' : '✓'} ${`${id} (390)`.padEnd(22)} ${failures.length ? failures.join('; ') : 'ok'}`);
+      if (hung) { cdp = await connect(cdp, MOBILE); continue; }
       if (allShots && !failures.length) {
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(OUT, `${id}-mobile.png`), Buffer.from(shot.data, 'base64'));
@@ -243,10 +276,12 @@ async function main() {
     report.failed = failed;
     report.total = report.routes.length + report.mobile.length;
     writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
-    log(`\n${failed ? '✗' : '✓'} ${report.total - failed}/${report.total} comprobaciones · informe: ${join(OUT, 'report.json')}`);
-    ws.close();
+    log(`
+${failed ? '✗' : '✓'} ${report.total - failed}/${report.total} comprobaciones · informe: ${join(OUT, 'report.json')}`);
     process.exitCode = failed ? 1 : 0;
   } finally {
+    clearTimeout(watchdog);
+    try { cdp?.ws.close(); } catch { /* cerrada */ }
     browser?.kill();
     server?.kill();
   }

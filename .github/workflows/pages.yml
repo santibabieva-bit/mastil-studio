@@ -18,6 +18,8 @@ jobs:
   # E2E/visual: recorre las 42 herramientas con Chrome headless, sin dependencias.
   smoke:
     runs-on: ubuntu-latest
+    # Sin esto, una página colgada deja el job 6 h esperando (el límite de GitHub).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
