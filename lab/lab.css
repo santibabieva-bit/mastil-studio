@@ -48,9 +48,13 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { min-width: 320px; background: var(--page); }
+/* Escala global de la interfaz: zoom reduce texto, espacios y controles a la vez.
+   Las unidades vh/vw también se escalan con zoom, así que las alturas ligadas a la
+   ventana se dividen entre --ui-zoom para seguir ocupando lo mismo. */
+:root { --ui-zoom: .8; }
+html { min-width: 320px; background: var(--page); zoom: var(--ui-zoom); }
 body {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-zoom));
   margin: 0;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -92,7 +96,7 @@ a { color: inherit; }
 
 /* ─── Estructura ─── */
 .lab-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; padding: 20px clamp(12px, 2.4vw, 28px) 60px; max-width: 1640px; margin: 0 auto; }
-.lab-nav { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 90px); overflow: auto; padding-right: 4px; }
+.lab-nav { position: sticky; top: 72px; align-self: start; max-height: calc(100vh / var(--ui-zoom) - 90px); overflow: auto; padding-right: 4px; }
 .nav-group { margin-bottom: 16px; }
 .nav-group h3 { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin: 0 8px 6px; }
 .nav-link {
@@ -262,7 +266,7 @@ input[type="range"]:focus-visible { outline: 3px solid rgba(245, 154, 11, .45); 
 /* ─── Tab ─── */
 .tab-view { font-family: var(--font-mono); font-size: 0.95rem; white-space: pre; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; line-height: 1.5; }
 .tab-view .tab-now { background: var(--orange); color: #fff; border-radius: 3px; }
-.tab-editor { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); padding: 10px; max-height: 70vh; }
+.tab-editor { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); padding: 10px; max-height: calc(70vh / var(--ui-zoom)); }
 .tab-grid { display: inline-grid; gap: 0; font-family: var(--font-mono); }
 .tab-grid .tab-label { padding: 0 8px 0 2px; color: var(--ink-muted); font-weight: 700; display: grid; place-items: center; height: 30px; }
 input.tab-cell { width: 38px; height: 30px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: center; font-family: var(--font-mono); font-size: 0.95rem; padding: 0; border-radius: 0; min-height: 30px; }
@@ -445,8 +449,10 @@ input.tab-cell.is-now { background: var(--orange-pale); }
 .radar svg { width: 100%; height: auto; color: var(--ink-soft); }
 
 /* ─── alphaTab (partituras y tablaturas) ─── */
-.score-scroll { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--score-paper); color: var(--score-ink); padding: 8px; }
-.at-host { position: relative; min-height: 120px; background: var(--score-paper); border-radius: 10px; color: var(--score-ink); }
+.score-scroll { max-height: calc(72vh / var(--ui-zoom)); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--score-paper); color: var(--score-ink); padding: 8px; }
+/* isolation: alphaTab pone z-index 1000 en línea a sus cursores; así no se salen
+   de la partitura ni tapan capas fijas como el modo Foco. */
+.at-host { position: relative; isolation: isolate; min-height: 120px; background: var(--score-paper); border-radius: 10px; color: var(--score-ink); }
 .at-host .at-cursors { position: absolute; z-index: 20; top: 0; left: 0; pointer-events: none; }
 .at-host .at-cursor-bar { position: absolute; background: color-mix(in srgb, var(--score-accent) 16%, transparent); z-index: 1; }
 .at-host .at-cursor-beat { position: absolute; background: var(--score-accent); width: 3px; z-index: 2; }
@@ -649,7 +655,7 @@ svg.cb-svg line[stroke="#6c6657"] { stroke: var(--cb-string); }
 .theme-menu { position: relative; }
 .theme-menu > summary { list-style: none; cursor: pointer; }
 .theme-menu > summary::-webkit-details-marker { display: none; }
-.theme-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(92vw, 360px); padding: 14px; display: grid; gap: 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+.theme-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(calc(92vw / var(--ui-zoom)), 360px); padding: 14px; display: grid; gap: 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
 .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .theme-swatch { display: grid; gap: 4px; padding: 6px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: .78rem; font-weight: 700; color: var(--ink); }
 .theme-swatch.is-active { border-color: var(--orange); }
@@ -849,7 +855,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
 .session-bar {
   position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 90;
   display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.1fr) auto; gap: 18px;
-  align-items: center; width: min(1180px, calc(100vw - 28px)); padding: 10px 14px;
+  align-items: center; width: min(1180px, calc(100vw / var(--ui-zoom) - 28px)); padding: 10px 14px;
   border: 1px solid var(--line); border-radius: 16px; background: var(--panel-solid);
   box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
 }
@@ -886,7 +892,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   padding: 20px; background: rgba(8, 9, 11, .6); backdrop-filter: blur(4px);
 }
 .session-builder-panel {
-  width: min(700px, 100%); max-height: 86vh; overflow: auto; padding: 20px;
+  width: min(700px, 100%); max-height: calc(86vh / var(--ui-zoom)); overflow: auto; padding: 20px;
   display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 20px;
   background: var(--panel-solid); box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
 }
@@ -921,7 +927,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   padding: 20px; background: rgba(8, 9, 11, .6); backdrop-filter: blur(4px);
 }
 .session-summary-panel {
-  width: min(640px, 100%); max-height: 82vh; overflow: auto; padding: 22px;
+  width: min(640px, 100%); max-height: calc(82vh / var(--ui-zoom)); overflow: auto; padding: 22px;
   border: 1px solid var(--line); border-radius: 20px; background: var(--panel-solid);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .4); display: grid; gap: 14px;
 }
@@ -944,10 +950,10 @@ body.has-session .lab-shell { padding-bottom: 116px; }
 /* Paleta de comandos */
 .palette {
   position: fixed; inset: 0; z-index: 140; display: flex; align-items: flex-start; justify-content: center;
-  padding: min(12vh, 110px) 16px 16px; background: rgba(8, 9, 11, .62); backdrop-filter: blur(4px);
+  padding: min(calc(12vh / var(--ui-zoom)), 110px) 16px 16px; background: rgba(8, 9, 11, .62); backdrop-filter: blur(4px);
 }
 .palette-panel {
-  width: min(660px, 100%); max-height: min(70vh, 560px); display: flex; flex-direction: column;
+  width: min(660px, 100%); max-height: min(calc(70vh / var(--ui-zoom)), 560px); display: flex; flex-direction: column;
   border: 1px solid var(--line); border-radius: 18px; background: var(--panel-solid);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .4); overflow: hidden;
 }
@@ -969,7 +975,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
 .palette-copy .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; }
 .palette-empty { padding: 18px; text-align: center; }
 .palette-foot { padding: 8px 14px; border-top: 1px solid var(--line-soft); font-size: .72rem; }
-@media (max-width: 520px) { .palette { padding-top: 8vh; } .palette-panel { max-height: 78vh; } }
+@media (max-width: 520px) { .palette { padding-top: calc(8vh / var(--ui-zoom)); } .palette-panel { max-height: calc(78vh / var(--ui-zoom)); } }
 
 /* Test de nivel del currículo */
 .diagnostic-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
@@ -1060,7 +1066,7 @@ body.has-session .lab-shell { padding-bottom: 116px; }
   inset: 0;
   z-index: 120;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   color: #f5f5f7;
   background:
@@ -1227,9 +1233,18 @@ body.has-session .lab-shell { padding-bottom: 116px; }
 }
 .stage-hud { display: flex; flex: 1 1 auto; align-items: baseline; gap: 12px; min-width: 0; overflow: hidden; }
 .stage-chord { flex: 0 0 auto; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; letter-spacing: -.03em; color: #fff; }
-.stage-caption { min-width: 0; max-width: 56vw; color: #b9b9c0; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-caption { min-width: 0; max-width: calc(56vw / var(--ui-zoom)); color: #b9b9c0; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-controls { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .stage-zoom-label { min-width: 48px; text-align: center; color: #b9b9c0; font-size: .8rem; font-variant-numeric: tabular-nums; }
+/* Barra de reproducción y partitura de la herramienta, traídas al Foco. */
+.stage-dock {
+  display: grid; gap: 8px; min-width: 0; padding: 10px 18px;
+  border-top: 1px solid rgba(255, 255, 255, .09);
+  background: var(--panel-solid); color: var(--ink);
+}
+.stage-dock .score-toolbar { gap: 6px; }
+.stage-dock .score-scroll { max-height: calc(34vh / var(--ui-zoom)); }
+@media (max-width: 720px) { .stage-dock { padding: 8px 10px; } .stage-dock .score-scroll { max-height: calc(28vh / var(--ui-zoom)); } }
 .stage-portrait {
   display: none; position: absolute; left: 50%; top: 76px; transform: translateX(-50%);
   padding: 8px 14px; border-radius: 999px; background: rgba(245, 154, 11, .16);
@@ -1348,7 +1363,7 @@ i[style^="border-color:#d84a3e"] { border-color: var(--fb-r, #d84a3e) !important
 i[style^="border-color:#3f8f5a"] { border-color: var(--fb-3, #3f8f5a) !important; }
 i[style^="border-color:#df812f"] { border-color: var(--fb-active, #df812f) !important; }
 i[style^="border-color:#3b73c9"] { border-color: var(--fb-7, #3b73c9) !important; }
-.theme-pop { max-height: min(78vh, 640px); overflow-y: auto; }
+.theme-pop { max-height: min(calc(78vh / var(--ui-zoom)), 640px); overflow-y: auto; }
 
 /* 1 · Synthwave: atardecer magenta-cian con marco degradado */
 :root[data-diagram="synth"] {

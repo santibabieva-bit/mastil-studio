@@ -32,6 +32,7 @@ const PLAYER_TEXTURE = `
 const LOOKS = [['neon', 'Neón'], ['wood', 'Madera'], ['studio', 'Estudio'], ['flat', 'Plano'], ['cinema', 'Cine']];
 const LOOK_KEY = 'lab:stage-look';
 const LOOK3D_KEY = 'lab:stage-look3d-v6';
+const SCORE_KEY = 'lab:stage-score';
 const savedLook = () => {
   try {
     const v = localStorage.getItem(LOOK_KEY);
@@ -115,10 +116,30 @@ export function openStage(board, meta = {}) {
   let look = savedLook();
   const lookBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide stage-look', title: 'Cambiar el aspecto del 3D' }, '');
   const qualityBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--wide stage-quality', title: 'Calidad del 3D: Auto baja sola si va lento' }, '');
-  const playSrc = document.querySelector('[data-stage-play]');
+  // Piezas de la herramienta que viajan al Foco (barra de reproducción y partitura):
+  // se mueven debajo del mástil y vuelven a su sitio al cerrar.
+  const scope = board.closest('#main') || document;
+  const docked = [...scope.querySelectorAll('[data-stage-dock]')]
+    .filter((el) => !board.contains(el) && el.getClientRects().length)
+    .sort((a, b) => (a.dataset.stageDock === 'controls' ? 0 : 1) - (b.dataset.stageDock === 'controls' ? 0 : 1))
+    .map((el) => {
+      const mark = document.createComment('stage-dock');
+      el.parentNode.insertBefore(mark, el);
+      return { el, mark };
+    });
+  const dockScores = docked.filter((d) => d.el.dataset.stageDock === 'score').map((d) => d.el);
+  const dockScore = dockScores[0] ?? null;
+  const playSrc = scope.querySelector('[data-stage-play]') ?? document.querySelector('[data-stage-play]');
+  // El botón de la cabecera sobra sólo si el de la herramienta viaja en el dock.
+  const playDocked = Boolean(playSrc && docked.some((d) => d.el.contains(playSrc)));
   const playBtn = h('button', {
-    type: 'button', class: 'stage-btn stage-btn--wide stage-play', hidden: !playSrc, title: 'Reproducir / parar (espacio)',
+    type: 'button', class: 'stage-btn stage-btn--wide stage-play', hidden: !playSrc || playDocked, title: 'Reproducir / parar (espacio)',
   }, playSrc?.textContent?.trim() || '▶ Reproducir');
+  let showScore = (() => { try { return localStorage.getItem(SCORE_KEY) !== '0'; } catch { return true; } })();
+  const scoreBtn = h('button', {
+    type: 'button', class: 'stage-btn stage-btn--wide', hidden: !dockScore, 'aria-pressed': String(showScore), 'aria-label': 'Partitura', 'aria-controls': 'stage-dock', 'aria-keyshortcuts': 'P', title: 'Mostrar u ocultar la partitura (P)',
+  }, h('span', { 'aria-hidden': 'true' }, '𝄞'), ' Partitura');
+  const dock = docked.length ? h('section', { class: 'stage-dock', id: 'stage-dock', 'aria-label': 'Reproducción y partitura' }, ...docked.map((d) => d.el)) : null;
   const fullBtn = h('button', { type: 'button', class: 'stage-btn', 'aria-label': 'Pantalla completa', title: 'Pantalla completa (F)' }, '⛶');
   const closeBtn = h('button', { type: 'button', class: 'stage-btn stage-btn--close', 'aria-label': 'Cerrar modo foco', title: 'Cerrar (Esc)' }, '✕');
 
@@ -135,8 +156,9 @@ export function openStage(board, meta = {}) {
       h('span', { class: 'stage-kicker' }, 'Modo foco'),
       h('strong', { class: 'stage-title' }, title),
       subtitle ? h('span', { class: 'stage-subtitle' }, subtitle) : null),
-    h('div', { class: 'stage-actions' }, playBtn, fullBtn, closeBtn)),
+    h('div', { class: 'stage-actions' }, playBtn, scoreBtn, fullBtn, closeBtn)),
   viewport,
+  dock,
   h('footer', { class: 'stage-foot' },
     hud,
     h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn, lookBtn, qualityBtn, tiltBtn)),
@@ -149,6 +171,23 @@ export function openStage(board, meta = {}) {
   board.classList.add('is-stage-board');
   svg.setAttribute('role', 'img');
   overlay.focus?.();
+  setScore(showScore);
+
+  /** Muestra u oculta la partitura del Foco; alphaTab se recoloca al nuevo tamaño. */
+  function setScore(on) {
+    showScore = on;
+    for (const el of dockScores) el.hidden = !on;
+    scoreBtn.setAttribute('aria-pressed', String(on));
+    scoreBtn.classList.toggle('is-on', on);
+    try { localStorage.setItem(SCORE_KEY, on ? '1' : '0'); } catch { /* sin almacenamiento */ }
+    if (dockScore) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+
+  // Centro del visor en coordenadas de pantalla (con el zoom de la página, clientWidth no vale).
+  function viewportCenter() {
+    const r = viewport.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }
 
   function apply() {
     svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
@@ -310,7 +349,13 @@ export function openStage(board, meta = {}) {
     if (nextSibling?.parentNode === parent) parent.insertBefore(board, nextSibling);
     else parent.append(board);
     placeholder.remove();
+    for (const { el, mark } of docked) {
+      if (dockScores.includes(el)) el.hidden = false;
+      if (mark.parentNode) mark.replaceWith(el);
+      else mark.remove();
+    }
     overlay.remove();
+    if (docked.length) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     document.body.classList.remove('stage-open');
     inertTargets.forEach((el) => { el.inert = false; });
     document.querySelector('.stage-launch')?.focus?.();
@@ -321,12 +366,13 @@ export function openStage(board, meta = {}) {
     if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
     const key = e.key;
     if (key === 'Escape') { e.preventDefault(); close(); return; }
-    if (key === '+' || key === '=') { e.preventDefault(); zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1.35); return; }
-    if (key === '-' || key === '_') { e.preventDefault(); zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1 / 1.35); return; }
+    if (key === '+' || key === '=') { e.preventDefault(); zoomAt(...viewportCenter(), 1.35); return; }
+    if (key === '-' || key === '_') { e.preventDefault(); zoomAt(...viewportCenter(), 1 / 1.35); return; }
     if (key === '0') { e.preventDefault(); animateTo({ ...full }); return; }
     if (key === ' ' && playSrc) { e.preventDefault(); playSrc.click(); setTimeout(syncHud, 60); return; }
     if (key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreen(); return; }
     if (key === '3') { e.preventDefault(); toggleTilt(); return; }
+    if (key.toLowerCase() === 'p' && dockScore) { e.preventDefault(); setScore(!showScore); return; }
     const step = Math.max(12, view.w * 0.06);
     if (key === 'ArrowLeft') { e.preventDefault(); view = inside({ ...view, x: view.x - step }, full); apply(); }
     if (key === 'ArrowRight') { e.preventDefault(); view = inside({ ...view, x: view.x + step }, full); apply(); }
@@ -426,13 +472,14 @@ export function openStage(board, meta = {}) {
     }
   }
 
-  zoomOut.addEventListener('click', () => zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1 / 1.3));
-  zoomIn.addEventListener('click', () => zoomAt(viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2, 1.3));
+  zoomOut.addEventListener('click', () => zoomAt(...viewportCenter(), 1 / 1.3));
+  zoomIn.addEventListener('click', () => zoomAt(...viewportCenter(), 1.3));
   recenter.addEventListener('click', () => { setFollow(false); focusNotes(true); });
   followBtn.addEventListener('click', () => setFollow(!follow));
   tiltBtn.addEventListener('click', toggleTilt);
   closeBtn.addEventListener('click', close);
   fullBtn.addEventListener('click', toggleFullscreen);
+  scoreBtn.addEventListener('click', () => setScore(!showScore));
   playBtn.addEventListener('click', () => { playSrc?.click(); setTimeout(syncHud, 80); });
 
   viewport.addEventListener('wheel', (e) => {

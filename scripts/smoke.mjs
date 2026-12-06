@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TAB_TOPICS } from '../lab/js/core/tabcatalog.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BASE = (process.env.BASE_URL ?? 'http://127.0.0.1:4173').replace(/\/$/, '');
@@ -27,6 +28,9 @@ const KEY_SHOTS = new Set(['home', 'navigator', 'triadmotion', 'reading', 'chord
 const STEP_TIMEOUT = Number(process.env.SMOKE_STEP_TIMEOUT ?? 20000);
 // Tope de todo el recorrido: si se pasa, sale con error en vez de esperar al límite de CI.
 const TOTAL_TIMEOUT = Number(process.env.SMOKE_TOTAL_TIMEOUT ?? 15 * 60 * 1000);
+// Las tablaturas de las secciones del catálogo son de pago y no están en git: en CI faltan y dan 404.
+// (Las carpetas son ids en kebab-case: no llevan caracteres especiales de expresión regular.)
+const OPTIONAL_ASSETS = new RegExp(`/assets/(${TAB_TOPICS.map((t) => t.folder).join('|') || '(?!)'})/`);
 const IGNORE = /AudioContext was not allowed|autoplay policy|The AudioContext was not allowed/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -164,8 +168,7 @@ function failuresFor(info, events) {
     }
     if (ev.method === 'Log.entryAdded' && ev.params.entry.level === 'error') {
       const text = ev.params.entry.text ?? '';
-      // Los .gpx de Economy picking son de pago y no están en git: en CI faltan y dan 404.
-      const optional = /\/assets\/economy\//.test(ev.params.entry.url ?? '');
+      const optional = OPTIONAL_ASSETS.test(ev.params.entry.url ?? '');
       if (!IGNORE.test(text) && !optional) failures.push(`consola: ${text}`);
     }
     if (ev.method === 'Runtime.consoleAPICalled' && ev.params.type === 'error') {

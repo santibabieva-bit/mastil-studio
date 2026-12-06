@@ -54,8 +54,10 @@ export function createTabNeck(host) {
       if (i === current) return;
       current = i ?? -1;
       const notes = current >= 0 ? beats[current] ?? [] : [];
+      // Clave por cuerda y traste: si fuera sólo por cuerda, el punto se deslizaría desde
+      // la nota anterior. Entra con fundido; score.js lo adelanta para que acabe al sonar.
       live.board.dots(notes.map((n) => ({
-        key: `now-${n.s}`,
+        key: `now-${n.s}-${n.f}`,
         s: n.s,
         f: n.f,
         label: NAMES[(tuning[n.s] + n.f) % 12],
@@ -78,7 +80,8 @@ export function createTabNeck(host) {
  * cuerda más aguda primero (s = 0), como el resto del Lab.
  */
 export function beatsToNeck(score, beats) {
-  const staff = score?.tracks?.[0]?.staves?.[0];
+  // Afinación de la pista a la que pertenecen los beats (la que se está pintando).
+  const staff = beats.find(Boolean)?.voice?.bar?.staff ?? score?.tracks?.[0]?.staves?.[0];
   const raw = staff?.tuning?.length ? [...staff.tuning] : null;
   if (!raw) return null;
   const tuning = raw[0] >= raw[raw.length - 1] ? raw : [...raw].reverse();

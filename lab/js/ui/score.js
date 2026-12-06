@@ -27,16 +27,47 @@ export const STAVES = [
 ];
 
 const PLAYING = 1;
+/** Ticks de alphaTab por negra. */
+const QUARTER_TICKS = 960;
+/**
+ * Adelanto del resaltado del mástil respecto al sonido: lo que tarda en entrar el
+ * punto (fundido de `.anim-board .ab-dot` en lab.css). Así el punto acaba de
+ * encenderse justo cuando suena la nota.
+ */
+export const NECK_LEAD_MS = 300;
+
+/**
+ * Milisegundos desde que empieza a sonar `beat` hasta encender en el mástil el
+ * siguiente (`next`): su separación en el tiempo menos NECK_LEAD_MS. En notas
+ * rápidas el adelanto se limita a media nota, para que el mástil no vaya una nota
+ * por delante del sonido.
+ */
+export function neckLeadDelay(beat, next, score, speed = 1) {
+  const ticks = next.absolutePlaybackStart - beat.absolutePlaybackStart;
+  const span = ticks > 0 ? ticks : beat.playbackDuration;
+  const ms = (span * 60000) / (QUARTER_TICKS * tempoAt(beat, score) * (speed || 1));
+  return ms - Math.min(NECK_LEAD_MS, ms / 2);
+}
+
+/** Tempo (negras por minuto) que rige el compás del beat. */
+export function tempoAt(beat, score) {
+  for (let mb = beat?.voice?.bar?.masterBar; mb; mb = mb.previousMasterBar) {
+    const auto = mb.tempoAutomations?.[mb.tempoAutomations.length - 1];
+    if (auto?.value > 0) return auto.value;
+  }
+  return score?.tempo || 120;
+}
 
 /**
  * @param {HTMLElement} host contenedor (se crea dentro el área de render)
  * @param {object} o { stave, layout, scale, fingers, onState, onError, onLoaded, onBeat, scroll, neck, backdrop }
  *   neck: false quita el mástil animado que acompaña a la tab (para vistas que ya tienen el suyo).
  *   backdrop: () => ({ rootPc, mode }) tónica conocida y tipo de fondo del mástil ('scale' o 'notes').
+ *   pickTrack: (score) => índice de la pista que se pinta al cargar (por defecto 0); las demás siguen sonando.
  */
 export function createScore(host, o = {}) {
   const neckHost = h('div', { class: 'tab-neck-host' });
-  const wrap = h('div', { class: 'score-scroll' });
+  const wrap = h('div', { class: 'score-scroll', 'data-stage-dock': 'score' });
   const surface = h('div', { class: 'at-host' });
   wrap.append(surface);
   if (o.neck !== false) host.append(neckHost);
@@ -46,6 +77,25 @@ export function createScore(host, o = {}) {
     if (!neck || !state.score) return;
     const data = beatsToNeck(state.score, state.beats);
     if (data) neck.load({ ...data, ...(o.backdrop?.() ?? {}) });
+  };
+  // Resaltado anticipado: al empezar un beat se programa el siguiente NECK_LEAD_MS antes.
+  let leadTimer = 0;
+  let anticipated = -1;
+  const cancelLead = () => { clearTimeout(leadTimer); leadTimer = 0; anticipated = -1; };
+  const scheduleNext = (i) => {
+    const beat = state.beats[i];
+    const next = state.beats[i + 1];
+    if (!neck || !beat || !next || !state.playing) return;
+    // En el último beat de una repetición o antes de un final alternativo, lo que suena
+    // después no es necesariamente el siguiente de la lista: mejor no adelantarlo.
+    const here = beat.voice?.bar?.masterBar;
+    const there = next.voice?.bar?.masterBar;
+    if (here !== there && (here?.isRepeatEnd || there?.alternateEndings)) return;
+    leadTimer = setTimeout(() => {
+      leadTimer = 0;
+      anticipated = i + 1;
+      neck.show(i + 1);
+    }, neckLeadDelay(beat, next, state.score, state.speed));
   };
   const follow = h('div', { class: 'at-follow', hidden: true });
   const marks = h('div', { class: 'at-note-marks' });
@@ -67,6 +117,7 @@ export function createScore(host, o = {}) {
     destroyed: false,
     lastTex: null,
     score: null,
+    track: 0,
     error: null,
     beats: [],
     bounds: null,
@@ -123,9 +174,15 @@ export function createScore(host, o = {}) {
       emit();
     });
     api.scoreLoaded.on((score) => {
-      state.score = score;
+      if (state.score !== score) {
+        // Partitura nueva: elige la pista que se pinta (renderTracks puede volver a lanzar este evento).
+        const want = clampTrack(score, o.pickTrack?.(score) ?? 0);
+        state.score = score;
+        state.track = want;
+        if (want !== (api.tracks?.[0]?.index ?? 0)) api.renderTracks([score.tracks[want]]);
+      }
       state.error = null;
-      state.beats = collectBeats(score);
+      state.beats = collectBeats(score, state.track);
       loadNeck();
       o.onLoaded?.(score);
       emit();
@@ -147,13 +204,18 @@ export function createScore(host, o = {}) {
       const playing = e.state === PLAYING;
       if (playing !== state.playing) {
         state.playing = playing;
-        if (!playing) neck?.clear();
+        if (!playing) { cancelLead(); neck?.clear(); }
         o.onPlaying?.(playing);
       }
       emit();
     });
     api.playedBeatChanged?.on((beat) => {
-      neck?.show(state.beats.indexOf(beat));
+      const i = state.beats.indexOf(beat);
+      const early = i >= 0 && i === anticipated;
+      cancelLead();
+      // Si ya se adelantó este beat no se repite; si no (repetición, salto, bucle), se pinta ya.
+      if (!early) neck?.show(i);
+      scheduleNext(i);
       o.onBeat?.(beat);
     });
     api.metronomeVolume = 0;
@@ -184,6 +246,21 @@ export function createScore(host, o = {}) {
     loadFile(buffer) {
       state.lastTex = null;
       return withApi((api) => api.load(new Uint8Array(buffer)));
+    },
+    /** Pinta otra pista de la partitura cargada (el resto sigue sonando). */
+    setTrack(index) {
+      return withApi((api) => {
+        if (!state.score) return;
+        const i = clampTrack(state.score, index);
+        if (i === state.track) return;
+        state.track = i;
+        api.renderTracks([state.score.tracks[i]]);
+        state.beats = collectBeats(state.score, i);
+        cancelLead();
+        neck?.clear();
+        loadNeck();
+        emit();
+      });
     },
     playPause: () => withApi((api) => api.playPause()),
     play: () => withApi((api) => api.play()),
@@ -306,6 +383,7 @@ export function createScore(host, o = {}) {
     downloadMidi: () => withApi((api) => api.downloadMidi()),
     destroy() {
       state.destroyed = true;
+      cancelLead();
       listeners.clear();
       try {
         state.api?.stop();
@@ -319,8 +397,13 @@ export function createScore(host, o = {}) {
   return controller;
 }
 
-function collectBeats(score) {
-  const bars = score?.tracks?.[0]?.staves?.[0]?.bars ?? [];
+function clampTrack(score, index) {
+  const n = score?.tracks?.length ?? 0;
+  return n ? Math.min(n - 1, Math.max(0, Number(index) || 0)) : 0;
+}
+
+function collectBeats(score, track = 0) {
+  const bars = score?.tracks?.[track]?.staves?.[0]?.bars ?? [];
   const beats = [];
   for (const bar of bars) {
     for (const beat of bar.voices?.[0]?.beats ?? []) beats.push(beat);
@@ -334,7 +417,7 @@ function collectBeats(score) {
  * lo pone el motor del Lab) y deja sólo zoom y tipo de pentagrama.
  */
 export function scoreToolbar(controller, { stave = true, layout = false, zoom = true, playback = true, extra = [] } = {}) {
-  const playBtn = button('▶ Reproducir', { variant: 'accent', onClick: () => controller.playPause() });
+  const playBtn = button('▶ Reproducir', { variant: 'accent', attrs: { 'data-stage-play': '' }, onClick: () => controller.playPause() });
   playBtn.disabled = true;
   const stopBtn = button('■', { variant: 'outline', title: 'Parar y volver al principio', onClick: () => controller.stop() });
   const status = h('span', { class: 'hint score-status' }, 'Cargando alphaTab…');
@@ -364,7 +447,8 @@ export function scoreToolbar(controller, { stave = true, layout = false, zoom = 
 
   return h(
     'div',
-    { class: 'stack score-toolbar no-print' },
+    // data-stage-dock: el modo Foco se lleva la barra y la partitura bajo el mástil.
+    { class: 'stack score-toolbar no-print', 'data-stage-dock': 'controls' },
     h('div', { class: 'row' },
       ...(playback ? [
         playBtn, stopBtn,
