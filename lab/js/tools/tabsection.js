@@ -118,7 +118,8 @@ function mountTopic(topic, root, ctx) {
   root.append(
     intro,
     h('section', { class: 'panel stack' },
-      h('div', { class: 'row' }, prev, picker, next),
+      // La fila del ejercicio viaja también al modo Foco.
+      h('div', { class: 'row', 'data-stage-dock': 'controls' }, prev, picker, next),
       info,
       trackRow,
       scoreToolbar(score, { layout: true }),

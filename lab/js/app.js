@@ -156,21 +156,26 @@ function makeContext(id, params) {
   };
 }
 
-/** Botón «Foco» en la cabecera de cualquier herramienta que tenga un mástil. */
-function addStageButton(main, title, id, attempt = 0) {
-  if (!main.isConnected || current.id !== id) return;
-  // Algunas herramientas envuelven el mástil en otro `.fb-wrap` (tab + mástil):
-  // nos quedamos con el tablero real, no con el contenedor.
+/**
+ * Mástil más grande de la herramienta. Algunas envuelven el mástil en otro
+ * `.fb-wrap` (tab + mástil): nos quedamos con el tablero real, no con el contenedor.
+ */
+function findStageBoard(main) {
   const boards = [...main.querySelectorAll('.fb-wrap')]
     .filter((b) => !b.querySelector('.fb-wrap') && !b.closest('.voicing-card'))
     .map((b) => ({ b, r: b.getBoundingClientRect() }))
     .filter(({ r }) => r.width >= 260 && r.height >= 100);
-  if (!boards.length) {
+  return boards.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0]?.b ?? null;
+}
+
+/** Botón «Foco» en la cabecera de cualquier herramienta que tenga un mástil. */
+function addStageButton(main, title, id, attempt = 0) {
+  if (!main.isConnected || current.id !== id) return;
+  if (!findStageBoard(main)) {
     // Hay herramientas que pintan el mástil después del primer frame.
     if (attempt < 4) setTimeout(() => addStageButton(main, title, id, attempt + 1), 300);
     return;
   }
-  const board = boards.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0].b;
   const head = main.querySelector('.tool-head');
   if (!head) return;
   let row = head.querySelector(':scope > .row');
@@ -185,7 +190,9 @@ function addStageButton(main, title, id, attempt = 0) {
     'aria-haspopup': 'dialog',
     'aria-keyshortcuts': 'F',
   }, '⤢ Foco');
-  btn.addEventListener('click', () => openStage(board, {
+  // El tablero se busca al pulsar: hay herramientas que lo cambian por otro
+  // (p. ej. al cargar una tab con otro rango de trastes).
+  btn.addEventListener('click', () => openStage(findStageBoard(main), {
     title: head.querySelector('h1')?.textContent || title,
     subtitle: head.querySelector('p')?.textContent || '',
   }));

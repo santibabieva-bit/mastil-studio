@@ -76,10 +76,18 @@ export function closeStage() {
  * @param {HTMLElement} board elemento `.fb-wrap` que se quiere ampliar
  * @param {{title?:string, subtitle?:string}} [meta]
  */
+/**
+ * Cambia el tablero que está en el escenario por `newEl` si `oldEl` es el que
+ * se está mostrando. Devuelve false si no hay Foco abierto con ese tablero.
+ */
+export function replaceStagedBoard(oldEl, newEl) {
+  return stage?.swap?.(oldEl, newEl) ?? false;
+}
+
 export function openStage(board, meta = {}) {
   if (!board || !board.isConnected) return null;
   if (stage) stage.close();
-  const svg = board.querySelector('svg');
+  let svg = board.querySelector('svg');
   if (!svg) return null;
 
   const parent = board.parentNode;
@@ -87,10 +95,10 @@ export function openStage(board, meta = {}) {
   const placeholder = document.createComment('stage-placeholder');
   parent.insertBefore(placeholder, board);
 
-  const originalView = svg.getAttribute('viewBox');
-  const originalRole = svg.getAttribute('role');
-  const originalLabel = svg.getAttribute('aria-label');
-  const full = readViewBox(svg);
+  let originalView = svg.getAttribute('viewBox');
+  let originalRole = svg.getAttribute('role');
+  let originalLabel = svg.getAttribute('aria-label');
+  let full = readViewBox(svg);
   let view = { ...full };
   let follow = false;
   let drag = null;
@@ -519,7 +527,40 @@ export function openStage(board, meta = {}) {
   setFollow(autoFollow);
   requestAnimationFrame(() => { focusNotes(false); });
   overlay.focus?.();
-  stage = { overlay, close };
+
+  /**
+   * La herramienta ha cambiado su tablero por otro (p. ej. otra tab con otro
+   * rango de trastes): el nuevo ocupa el sitio del viejo en el escenario y el
+   * 3D, si estaba activo, se rehace sobre él.
+   */
+  function swap(oldEl, newEl) {
+    const nextSvg = oldEl === board ? newEl?.querySelector('svg') : null;
+    if (!nextSvg) return false;
+    const tilted = overlay.classList.contains('is-3d');
+    disableGL();
+    board.classList.remove('is-stage-board');
+    board.replaceWith(newEl);
+    board = newEl;
+    svg = nextSvg;
+    originalView = svg.getAttribute('viewBox');
+    originalRole = svg.getAttribute('role');
+    originalLabel = svg.getAttribute('aria-label');
+    full = readViewBox(svg);
+    view = { ...full };
+    board.classList.add('is-stage-board');
+    svg.setAttribute('role', 'img');
+    if (tilted) {
+      svg.classList.add('is-player');
+      ensurePlayerTexture(svg);
+      overlay.classList.toggle('is-gl-loading', hasWebGL());
+      enableGL();
+    }
+    apply();
+    requestAnimationFrame(() => focusNotes(false));
+    return true;
+  }
+
+  stage = { overlay, close, swap };
 
   return { close, focus: () => focusNotes(true) };
 }

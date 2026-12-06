@@ -7,6 +7,7 @@
  */
 
 import { COLORS, createAnimBoard } from './animboard.js';
+import { replaceStagedBoard } from './stage.js';
 import { ROLE_COLORS } from './fretboard.js';
 import { autoFingers, labelFor } from './labels.js';
 
@@ -69,10 +70,17 @@ export function createLiveBoard(container, { morph = true } = {}) {
     render(o) {
       const { notes = [], title, labels: _labels, ...geo } = o;
       const key = JSON.stringify([geo.tuning, geo.from ?? 0, geo.to ?? 15, !!geo.lefty, geo.stringNames !== false, geo.width ?? 1200, geo.gap ?? null]);
-      // El modo foco mueve el tablero a otro contenedor: no lo recrees mientras
-      // esté en el escenario, o el usuario vería un mástil congelado.
+      // El modo foco mueve el tablero a otro contenedor. Allí sólo se rehace si
+      // cambia la geometría, y el escenario cambia el viejo por el nuevo.
       const staged = Boolean(board?.el.closest('.stage'));
-      if (!board || (!staged && (key !== sig || !container.contains(board.el)))) {
+      if (staged && key !== sig) {
+        const next = createAnimBoard({ ...geo, title: title ?? 'Mástil de guitarra' });
+        if (replaceStagedBoard(board.el, next.el)) {
+          board = next;
+          sig = key;
+          cursorOn = new Map();
+        }
+      } else if (!board || (!staged && (key !== sig || !container.contains(board.el)))) {
         board = createAnimBoard({ ...geo, title: title ?? 'Mástil de guitarra' });
         container.replaceChildren(board.el);
         sig = key;
