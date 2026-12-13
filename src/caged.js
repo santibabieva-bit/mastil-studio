@@ -252,8 +252,8 @@ export function getCagedShape(shapeId, rootPc, quality = 'major') {
     windowEndFret = 4;
   }
 
-  // Forma menor al aire: el traste que no cabe bajo la cejuela se gana por arriba.
-  if (windowStartFret < 0 && quality === 'minor') {
+  // Forma menor o disminuida al aire: el traste que no cabe bajo la cejuela se gana por arriba.
+  if (windowStartFret < 0 && (quality === 'minor' || quality === 'diminished')) {
     windowEndFret -= windowStartFret;
     windowStartFret = 0;
   }

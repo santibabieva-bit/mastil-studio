@@ -334,7 +334,7 @@ function applyQuery(rawQuery) {
   state.rootValue = rootOptionValue(parsed.root);
   state.family = parsed.family;
   state.quality = parsed.quality;
-  state.shapeId = 'all';
+  state.shapeId = parsed.shapeId;
   syncControls();
   render({ announce: true });
 }

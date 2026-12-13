@@ -228,3 +228,10 @@ test('inactive strings generate no notes', () => {
   assert.ok(fretboard[0].notes.length > 0);
   assert.ok(fretboard[2].notes.length > 0);
 });
+
+test('open diminished positions gain upward the fret lost below the nut', () => {
+  for (const [shapeId, rootPc] of [['C', 0], ['D', 2], ['G', 7]]) {
+    const { window } = getCagedShape(shapeId, rootPc, 'diminished');
+    assert.deepEqual([window.start, window.end], [0, 4], shapeId);
+  }
+});
