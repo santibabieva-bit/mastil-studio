@@ -89,6 +89,7 @@ function swatchSvg(c) {
 
 /** Botón «Tema» con el menú desplegable (página + diagramas). */
 export function themeMenu() {
+  const looks = { Studio:['dark','neon'], Minimal:['light','minimal'], Realistic:['dark','wood'] };
   const menu = document.createElement('details');
   menu.className = 'theme-menu';
   menu.innerHTML = '<summary class="btn btn-outline btn-sm" title="Tema de la página y de los diagramas">🎨 Tema</summary><div class="theme-pop" role="group" aria-label="Tema"></div>';
@@ -97,6 +98,9 @@ export function themeMenu() {
     const page = getPageTheme();
     const diagram = getDiagramTheme();
     pop.innerHTML = `
+      <div class="field"><span class="legend">Aspecto del estudio</span>
+        <div class="segmented">${Object.keys(looks).map(name=>`<button type="button" data-look="${name}">${name}</button>`).join('')}</div>
+      </div>
       <div class="field"><span class="legend">Página</span>
         <div class="segmented" role="radiogroup">${PAGE_THEMES.map((t) => `<button type="button" role="radio" aria-checked="${t.value === page}" class="${t.value === page ? 'is-active' : ''}" data-page="${t.value}">${t.label}</button>`).join('')}</div>
       </div>
@@ -107,6 +111,13 @@ export function themeMenu() {
   pop.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.look) {
+      const [page,diagram] = looks[b.dataset.look];
+      setPageTheme(page);
+      setDiagramTheme(diagram);
+      write('lab:studio-look',b.dataset.look);
+      document.dispatchEvent(new CustomEvent('studio-look',{detail:b.dataset.look}));
+    }
     if (b.dataset.page) setPageTheme(b.dataset.page);
     if (b.dataset.diagram) setDiagramTheme(b.dataset.diagram);
     draw();

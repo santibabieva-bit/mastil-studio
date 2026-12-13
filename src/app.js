@@ -663,6 +663,9 @@ function bindEvents() {
 /** Botón «Tema» (página y diagramas, compartido con el Lab) y redibujo al cambiarlo. */
 function bindTheme() {
   applyTheme();
+  window.addEventListener('storage',event=>{
+    if (['lab:page-theme','lab:diagram-theme'].includes(event.key)) applyTheme();
+  });
   watchSystemTheme();
   document.querySelector('.topbar-meta')?.prepend(themeMenu());
   let last = `${document.documentElement.dataset.theme}|${document.documentElement.dataset.diagram}`;

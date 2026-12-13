@@ -3,7 +3,8 @@
 import { dateKey, currentStreak, formatMinutes, minutesOn } from '../core/practice.js';
 import { curriculumStatus, todayObjectives } from '../core/curriculum.js';
 import { buildHash } from '../core/state.js';
-import { GROUPS, TOOLS } from './index.js';
+import { GROUPS, TOOLS, TOOL_BY_ID } from './index.js';
+import { lessons } from '../../../src/course.js';
 import { collectProgress } from '../core/profile.js';
 import { h } from '../ui/dom.js';
 
@@ -62,6 +63,11 @@ function thumbSvg(id) {
 }
 
 export function renderHome(root, ctx) {
+  let course = {};
+  try { course = JSON.parse(localStorage.getItem('studio:course:1')) || {}; } catch {}
+  const completed = lessons.filter((_,i)=>course.stats?.[i]?.done).length;
+  const lesson = lessons[course.index] || lessons[0];
+  const favorites = ctx.storage.get('favorites', []).map(id=>TOOL_BY_ID[id]).filter(Boolean);
   const today = minutesOn(ctx.practice.state, dateKey());
   const goal = ctx.practice.state.goal ?? 15;
   const streak = currentStreak(ctx.practice.state);
@@ -85,29 +91,35 @@ export function renderHome(root, ctx) {
     { id: 'ear', title: 'Oído', tool: 'earplay', params: { level: next?.tool === 'earplay' ? 2 : 1 }, minutes: 3, why: 'Tres minutos de oído al final, con la guitarra todavía en la mano.' },
   ];
 
+  const shortcuts = [
+    ['triadmotion','Tríadas en movimiento','32 ejercicios'],
+    ['songanalysis','Análisis de canción','Vídeo y tablatura'],
+    ['score','Tablaturas','Abrir partitura'],
+    ['navigator?view=3d','Mástil 3D','Vista de guitarrista'],
+  ];
   root.append(
+    h('div',{class:'launch-grid'},shortcuts.map(([id,label,sub],i)=>
+      h('a',{href:'#/'+id},h('small',{},sub),h('strong',{},label),h('span',{'aria-hidden':'true'},['△','▷','♬','◇'][i])))),
+    ...(favorites.length ? [h('div',{class:'row'},h('strong',{},'Favoritas'),
+      favorites.map(t=>h('a',{class:'btn btn-outline btn-sm',href:'#/'+t.id},t.title)))] : []),
     h(
       'div',
       { class: 'hero' },
       h(
         'div',
         { class: 'hero-copy' },
-        h('div', { class: 'kicker' }, 'Practica · repite · mejora'),
-        h('h1', {}, 'Todo para estudiar guitarra, ', h('span', { class: 'accent' }, 'en una sola pestaña.')),
-        h('p', {}, 'Mástil interactivo, drills con medición de pulso, armonía, oído y registro de práctica. Sin cuentas y sin conexión: todo se queda en tu navegador.'),
-        h('div', { class: 'hero-feats' }, ['Mástil', 'Metrónomo', 'Drills', 'Rutinas', 'Escalas', 'Acordes'].map((t) => h('span', {}, t))),
-        next
-          ? h('p', { class: 'hint', style: 'margin-top:14px' }, `Tu siguiente paso en la ruta: ${next.label}.`)
-          : null,
+        h('div', { class: 'kicker' }, 'Lecciones guiadas  ·  '+completed+' de '+lessons.length+' superadas'),
+        h('h1', {}, lesson.title),
+        h('p', {}, lesson.guide),
         h(
           'div',
           { class: 'row', style: 'margin-top:20px' },
+          h('a',{class:'btn btn-accent btn-lg',href:'#/studio'},completed?'Retomar lección →':'Empezar lección →'),
           h('button', {
             type: 'button',
-            class: 'btn btn-accent btn-lg',
+            class: 'btn btn-outline btn-lg',
             onClick: () => ctx.editSession(sessionBlocks, 'Sesión de hoy'),
-          }, '▶ Empezar sesión'),
-          h('a', { class: 'btn btn-outline btn-lg', href: nextHref }, next ? `Ir al paso: ${next.label}` : 'Explorar el mástil'),
+          }, 'Organizar sesión'),
         ),
       ),
       h(
@@ -142,6 +154,12 @@ export function renderHome(root, ctx) {
     ),
   );
 
+  const search = h('input',{type:'search',placeholder:'Busca por nombre o técnica…','aria-label':'Filtrar herramientas'});
+  const categories = h('select',{'aria-label':'Categoría'},h('option',{value:''},'Todas las categorías'),
+    GROUPS.map(g=>h('option',{value:g.id},g.label)));
+  const count = h('h2',{'aria-live':'polite'});
+  root.append(h('div',{class:'catalog-filter'},count,search,categories));
+  const groups = [];
   for (const group of GROUPS) {
     const g = GROUP_COLORS[group.id] ?? '#ffa41b';
     root.append(
@@ -157,5 +175,23 @@ export function renderHome(root, ctx) {
         )),
       ),
     );
+    groups.push({id:group.id,grid:root.lastElementChild});
   }
+  const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function filter() {
+    let total=0;
+    const query=normalize(search.value.trim());
+    for (const {id,grid} of groups) {
+      let found=0;
+      for (const card of grid.children) {
+        card.hidden = Boolean(categories.value && categories.value!==id) || !normalize(card.textContent).includes(query);
+        if (!card.hidden) found++;
+      }
+      grid.hidden=grid.previousElementSibling.hidden=!found;
+      total+=found;
+    }
+    count.textContent=total===1?'1 herramienta':total+' herramientas';
+  }
+  search.oninput=categories.onchange=filter;
+  filter();
 }

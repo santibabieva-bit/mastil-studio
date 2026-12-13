@@ -7,6 +7,7 @@ import { createStorage, parseHash, buildHash } from './core/state.js';
 import { addMinutes, currentStreak, dateKey, emptyPractice } from './core/practice.js';
 import { GROUPS, TOOLS, TOOL_BY_ID } from './tools/index.js';
 import { renderHome } from './tools/home.js';
+import { attachCoach } from './ui/coach.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
 import { openStage, closeStage } from './ui/stage.js';
 import { closePalette, openPalette, rememberTool } from './ui/palette.js';
@@ -91,6 +92,11 @@ function buildNav() {
   nav.append(
     h('div', { class: 'nav-group' }, h('a', { class: 'nav-link', href: '#/', dataset: { tool: 'home' } }, h('span', { class: 'nav-ico' }, '⌂'), 'Inicio')),
   );
+  nav.firstChild.append(
+    h('a', { class:'nav-link', href:'#/studio', dataset:{tool:'studio'} }, '▤　Lecciones guiadas'),
+    h('a', { class:'nav-link', href:'#/studio?mode=3', dataset:{tool:'editor'} }, '✎　Plantillas CAGED'),
+    h('a', { class:'nav-link', href:'#/navigator?view=3d', dataset:{tool:'3d'} }, '◇　Mástil 3D'),
+  );
   for (const group of GROUPS) {
     const items = TOOLS.filter((t) => t.group === group.id);
     nav.append(
@@ -110,7 +116,14 @@ function buildNav() {
 }
 
 function setActive(id) {
-  nav.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('is-active', a.dataset.tool === id));
+  const active = id==='studio' && +current.params.mode===3 ? 'editor'
+    : id==='navigator' && current.params.view==='3d' ? '3d' : id;
+  nav.querySelectorAll('.nav-link').forEach(a=>{
+    const selected = a.dataset.tool === active;
+    a.classList.toggle('is-active',selected);
+    if (selected) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
 }
 
 function runCleanups() {
@@ -197,6 +210,42 @@ function addStageButton(main, title, id, attempt = 0) {
     subtitle: head.querySelector('p')?.textContent || '',
   }));
   row.append(btn);
+  if (id === 'navigator' && current.params.view === '3d') {
+    openStage(findStageBoard(main), {title, start3D:true});
+  }
+}
+
+function mountStudio(ctx) {
+  const mode = [0,1,2,3].includes(Number(ctx.params.mode)) ? Number(ctx.params.mode) : 0;
+  const frame = h('iframe', {
+    class:'studio-frame', title:'Mástil Studio · Lecciones y diagramas',
+    src:'../index.html?studio=1&mode='+mode, allow:'microphone; fullscreen',
+  });
+  let resize;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    if (!doc || !frame.isConnected) return;
+    resize = new ResizeObserver(()=>{
+      if (!doc.fullscreenElement) frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height)+2+'px';
+    });
+    resize.observe(doc.body);
+    doc.addEventListener('studio-mode',e=>{
+      ctx.setParams({mode:e.detail});
+      setActive('studio');
+    });
+    doc.addEventListener('studio-audio',e=>engine.notePlaying('studio',e.detail));
+    doc.addEventListener('keydown',e=>{
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
+        e.preventDefault();
+        openPalette();
+      }
+    });
+  };
+  ctx.onCleanup(()=>{
+    resize?.disconnect();
+    engine.notePlaying('studio',false);
+  });
+  main.append(frame);
 }
 
 let routeSeq = 0;
@@ -207,7 +256,7 @@ async function route() {
   const id = tool || 'home';
   closePalette();
   closeStage();
-  rememberTool(id);
+  if (id !== 'studio') rememberTool(id);
   runCleanups();
   engine.clearQueue();
   clear(main);
@@ -219,6 +268,9 @@ async function route() {
     if (id === 'home') {
       document.title = 'Mástil Lab · Estudio de guitarra';
       renderHome(main, ctx);
+    } else if (id === 'studio') {
+      document.title = 'Lecciones y diagramas · Mástil Lab';
+      mountStudio(ctx);
     } else {
       const def = TOOL_BY_ID[id];
       if (!def) {
@@ -234,6 +286,7 @@ async function route() {
       if (!toolDef?.mount) throw new Error(`La herramienta ${id} no exporta mount`);
       clear(main);
       toolDef.mount(main, ctx);
+      attachCoach(main,def,ctx);
       requestAnimationFrame(() => { if (main.isConnected && current.id === id) addStageButton(main, def.title, id); });
     }
   } catch (error) {

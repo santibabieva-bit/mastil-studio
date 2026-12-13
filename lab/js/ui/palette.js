@@ -41,6 +41,9 @@ function allEntries() {
     icon: t.icon ?? '•',
   }));
   const commands = [
+    { kind:'action', id:'studio', title:'Lecciones guiadas', hint:'Studio', summary:'Aprender, explorar y practicar con la guitarra', icon:'▤' },
+    { kind:'action', id:'studio?mode=3', title:'Plantillas CAGED', hint:'Studio', summary:'Crear y exportar diagramas PNG o SVG', icon:'✎' },
+    { kind:'action', id:'navigator?view=3d', title:'Mástil 3D', hint:'Foco', summary:'Vista de guitarrista', icon:'◇' },
     { kind: 'action', id: 'stage', title: 'Modo Foco del mástil', hint: 'Ver', summary: 'Pantalla completa con cámara y zoom (F)', icon: '⤢' },
     { kind: 'action', id: 'routine', title: 'Rutina de hoy', hint: 'Practicar', summary: 'Genera una sesión con bloques cronometrados', icon: '☰' },
     { kind: 'action', id: 'curriculum', title: 'Test de nivel', hint: 'Ruta', summary: 'Abre niveles si ya sabes lo básico', icon: '🧭' },

@@ -561,6 +561,7 @@ export function openStage(board, meta = {}) {
   }
 
   stage = { overlay, close, swap };
+  if (meta.start3D) toggleTilt();
 
   return { close, focus: () => focusNotes(true) };
 }

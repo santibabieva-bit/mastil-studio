@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <script>
+      if (window === window.top && location.protocol !== 'file:' && !new URLSearchParams(location.search).has('studio')) {
+        location.replace('./lab/' + location.search + location.hash);
+      }
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Generador de plantillas SVG de diapasón con posiciones CAGED, triadas, escalas y arpegios."
+      content="Aprende guitarra con un mástil interactivo, lecciones, práctica de oído y diagramas CAGED."
     />
     <title>Mástil Studio · Plantillas CAGED</title>
     <link
@@ -14,6 +19,7 @@
     />
     <link rel="preload" href="./lab/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./studio.css" />
     <script>
       // Mismo tema que Mástil Lab (claro, oscuro o el del sistema), antes de pintar.
       (function () {
@@ -43,16 +49,73 @@
           </span>
           <span class="brand-copy">
             <span class="brand-name">Mástil <em>Studio</em></span>
-            <span class="brand-tagline">Plantillas CAGED de alta precisión</span>
           </span>
         </a>
+        <nav id="modes" aria-label="Modo">
+          <button>Aprender</button><button>Explorar</button><button>Practicar</button><button>Crear</button>
+        </nav>
         <div class="topbar-meta">
-          <a class="status-pill" href="./lab/index.html" style="text-decoration:none" title="Metrónomo, quizzes, backing tracks, tabs y más"><span class="status-dot"></span> Abrir Mástil Lab →</a>
-          <span class="topbar-note">SVG vectorial · 15 trastes · afinación estándar</span>
+          <select id="skin" aria-label="Aspecto del estudio"><option>Studio</option><option>Minimal</option><option>Realistic</option></select>
+          <a class="status-pill" href="./lab/index.html" target="_top" style="text-decoration:none"><span class="status-dot"></span> Todas las herramientas →</a>
         </div>
       </header>
 
-      <main class="workspace">
+      <main id="school">
+        <div class="headline">
+          <div><small id="eyebrow"></small><h1 id="subject"></h1></div>
+          <div class="row"><select id="chapter" aria-label="Lección"></select><button id="focusMode">⛶ Concentración</button></div>
+        </div>
+        <div class="row" id="explore" hidden>
+          <select id="key" aria-label="Tónica"></select><select id="scale" aria-label="Escala"></select>
+          <select id="layer" aria-label="Capa"><option>Escala completa</option><option>Tónica</option><option>Tónica y quinta</option><option>Tríada</option><option>Pentatónica</option></select>
+          <select id="zone" aria-label="Trastes"></select>
+          <select id="compare" aria-label="Comparar con otra escala"></select>
+          <button id="savePreset">Guardar vista</button><select id="presets" aria-label="Vistas guardadas"></select>
+          <button id="editScale">Crear diagrama ↗</button>
+        </div>
+        <section class="instrument">
+          <p id="guide"></p>
+          <p id="result" role="status"></p>
+          <div class="row controls">
+            <div class="row" id="tones"></div>
+            <select id="labels" aria-label="Etiquetas"><option>Do Re Mi</option><option>A B C</option><option>Grados</option><option>Dedos</option><option>Trastes</option><option>Sin texto</option></select>
+            <button id="hideNotes" aria-pressed="false">Ocultar pistas</button>
+          </div>
+          <div id="scrollneck"><div id="neck" role="group" aria-label="Diapasón interactivo"></div></div>
+          <div id="readout" role="status"></div>
+          <div class="row player">
+            <button id="play" class="primary">▶ Escuchar</button>
+            <select id="direction" aria-label="Recorrido"><option>Ida</option><option>Vuelta</option><option>Ida y vuelta</option></select>
+            <label><input id="tempo" type="range" min="35" max="140" value="60" aria-label="Tempo"> <output id="speed">60</output> BPM</label>
+            <label><input id="loop" type="checkbox"> Bucle</label>
+            <label><input id="clickTrack" type="checkbox"> Metrónomo</label>
+            <label><input id="base" type="checkbox"> Base</label>
+            <button id="tabs" aria-expanded="false">TAB</button>
+          </div>
+          <div id="tabline" hidden></div>
+        </section>
+        <div class="coach">
+          <section>
+            <div class="row"><small id="step"></small><select id="exercise" hidden aria-label="Ejercicio"><option>Sigue la frase</option><option>De oído</option><option>De memoria</option><option>Repasa errores</option></select></div>
+            <div class="row" id="actions"></div>
+          </section>
+          <section>
+            <small>¿Por qué funciona?</small><p id="why"></p>
+            <details><summary>Llévalo a la guitarra</summary><p id="apply"></p></details>
+            <a id="transfer" target="_top"></a>
+          </section>
+        </div>
+        <details id="route"><summary id="progress"></summary><div id="steps"></div></details>
+        <details id="daily"><summary>Rutina de hoy · 15 minutos</summary>
+          <p>2 min · Recupera de memoria una frase anterior.</p>
+          <p>3 min · Lee la explicación y canta las notas con el ejemplo.</p>
+          <p>5 min · Activa el bucle y el metrónomo. Sube 5 BPM después de tres vueltas limpias.</p>
+          <p>3 min · Abre «Llévalo a la guitarra» y prueba la variación con la base.</p>
+          <p>2 min · En Practicar, selecciona «De memoria» y repasa los errores.</p>
+          <button id="today">Empezar</button>
+        </details>
+      </main>
+      <main class="workspace" hidden>
         <aside class="sidebar" aria-label="Controles de la plantilla">
           <section class="panel query-panel">
             <div class="panel-kicker">Entrada rápida</div>
@@ -305,5 +368,6 @@
       <p class="noscript">Mástil Studio necesita JavaScript para generar la plantilla.</p>
     </noscript>
     <script type="module" src="./src/app.js"></script>
+    <script type="module" src="./src/studio.js"></script>
   </body>
 </html>
