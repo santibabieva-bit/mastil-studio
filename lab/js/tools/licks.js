@@ -74,7 +74,7 @@ function mount(root, ctx) {
       boardHost.replaceChildren(board.el);
       boardSig = sig;
     }
-    player.load(lickSteps(lick), { trail: 4, hand: true, arrows: true, labels: 'name', colorOf: (n) => (bendPoints(n.bend) ? COLORS.root : COLORS.accent) });
+    player.load(lickSteps(lick), { barWindow:true, trail: 4, hand: true, arrows: true, labels: 'name', colorOf: (n) => (bendPoints(n.bend) ? COLORS.root : COLORS.accent) });
     const first = lick.notes.findIndex((n) => n[3]?.bend);
     player.show(Math.max(0, first));
   }

@@ -29,9 +29,12 @@ export function analyzeBend(track, { startFreq, targetFreq }) {
   const mean = settled.reduce((a, b) => a + b, 0) / settled.length;
   const stability = Math.sqrt(settled.reduce((a, b) => a + (b - mean) ** 2, 0) / settled.length);
   const overshoot = Math.max(0, Math.max(...cents.map((p) => p.c)));
-  const reached = Boolean(hit) && Math.abs(finalCents) <= 30;
+  const started = Math.abs(cents[0].c - startC) <= Math.min(35, Math.abs(startC) / 2);
+  const reached = started && Boolean(hit) && Math.abs(finalCents) <= 30;
   let verdict;
-  if (!hit) {
+  if (!started && finalCents > 30) verdict = 'Te pasas de la nota de destino. Comprueba el inicio.';
+  else if (!started) verdict = 'Comprueba la nota inicial antes de cambiar la altura.';
+  else if (!hit) {
     if (finalCents < 0) verdict = `Te has quedado corto: ${Math.round(-finalCents)} cents por debajo.`;
     else if (finalCents > 30) verdict = `Te pasas ${Math.round(finalCents)} cents.`;
     else verdict = 'No llegas a la nota de destino.';
@@ -42,7 +45,7 @@ export function analyzeBend(track, { startFreq, targetFreq }) {
   else if (stability >= 12) verdict = 'Llegas, pero la nota tiembla: sostén con la presión constante.';
   else verdict = 'Casi: pequeño ajuste de afinación.';
   return {
-    reached, timeToTarget: hit ? hit.t : null, finalCents: Math.round(finalCents), peakCents: Math.round(peak), overshoot: Math.round(overshoot), stability: Math.round(stability), startCents: Math.round(startC), verdict,
+    started, reached, timeToTarget: hit ? hit.t : null, finalCents: Math.round(finalCents), peakCents: Math.round(peak), overshoot: Math.round(overshoot), stability: Math.round(stability), startCents: Math.round(startC), verdict,
   };
 }
 
@@ -106,7 +109,7 @@ const clamp100 = (v) => Math.max(0, Math.min(100, Math.round(v)));
 
 /** Nota 0-100 de un bend: precisión final y estabilidad. */
 export function bendScore(a) {
-  if (a.finalCents == null) return 0;
+  if (a.started === false || a.finalCents == null) return 0;
   const base = 100 - Math.abs(a.finalCents) * 1.6 - (a.stability ?? 0) * 1.2;
   return clamp100(a.reached ? base : Math.min(base, 45));
 }

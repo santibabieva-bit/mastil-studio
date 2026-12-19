@@ -29,6 +29,7 @@ import {
 import { header } from './common.js';
 import { availableModes, labelPicker } from '../ui/labels.js';
 
+import { bendFromTech } from '../core/bends.js';
 import { logSpot } from './neckmap.js';
 
 const SOURCES = [
@@ -64,7 +65,7 @@ function mount(root, ctx) {
     prog: load('prog', 'twofiveone'),
     triad: load('triad', 'maj'),
     set: load('set', 0),
-    root: load('root', 'A'),
+    root: ctx.params.root ?? load('root', 'A'),
     cagedMode: load('cagedMode', 'major') === 'minor' ? 'minor' : 'major',
     mode: load('mode', 'watch'),
     bpm: load('bpm', 70),
@@ -75,6 +76,7 @@ function mount(root, ctx) {
       next: true, trail: true, hand: true, fingers: false, pick: false, arrows: true, preview: false, click: false, labels: 'name', ...load('opts', {}),
     },
   };
+  if (ctx.params.source === 'drill') cfg.opts.pick = true;
   let steps = [];
   let title = '';
   let board = null;
@@ -105,9 +107,10 @@ function mount(root, ctx) {
       title = built.exercise.title;
       list = withPicking(built.beats.map((b) => ({ notes: b.notes.map((n) => ({ s: n.s, f: n.f, midi: n.midi ?? tuning[n.s] + n.f, finger: n.finger })), d: 0.5 })));
     } else if (cfg.source === 'drill') {
-      const built = buildDrill(cfg.drill, { tuning, root: rootPc, startFret: 5, variant: 0, quality: 'm' });
+      const variant = cfg.drill === ctx.params.drill ? Number(ctx.params.variant) || 0 : 0;
+      const built = buildDrill(cfg.drill, { tuning, root: rootPc, startFret: Math.min(12, Math.max(1, Number(ctx.params.fret) || 5)), variant, quality: 'm' });
       title = built.drill.title;
-      const grid = built.drill.grid ?? 2;
+      const grid = built.drill.grid ?? ([1, 2, 3, 4].includes(+ctx.params.sub) ? +ctx.params.sub : 2);
       list = built.events.map((e) => ({ notes: eventNotes(e).map((n) => ({ s: n.s, f: n.f, midi: tuning[n.s] + n.f, finger: n.finger, pick: n.pick, art: n.art })), d: (e.dur ?? 1) / grid }));
     } else if (cfg.source === 'lick') {
       const custom = ctx.storage.get('licks-custom', []);
@@ -169,7 +172,7 @@ function mount(root, ctx) {
       title = tab ? tab.title : '';
       if (tab) {
         const sub = tab.subdivision ?? 2;
-        list = tabEvents(tab).map((ev) => ({ notes: ev.notes.filter((n) => n.fret != null || n.f != null).map((n) => { const f = n.fret ?? n.f; return { s: n.s, f, midi: tuning[n.s] + f, art: n.legato ? 'H' : null, bend: n.bend ? (n.tech.includes('r') ? [0, 2, 0] : [0, 2]) : null, vib: !!n.vibrato }; }), d: 1 / sub }));
+        list = tabEvents(tab).map((ev) => ({ notes: ev.notes.filter((n) => n.fret != null || n.f != null).map((n) => { const f = n.fret ?? n.f; return { s: n.s, f, midi: tuning[n.s] + f, art: n.legato ? 'H' : null, bend: n.bend ? bendFromTech(n.tech) : null, vib: !!n.vibrato }; }), d: 1 / sub }));
         // Quita los silencios del final.
         while (list.length && !list[list.length - 1].notes.length) list.pop();
         list = withPicking(list);
@@ -207,7 +210,7 @@ function mount(root, ctx) {
     steps = buildSteps();
     const maxF = Math.max(12, ...steps.flatMap((s) => s.notes.map((n) => n.f + 1)));
     clear(boardBox);
-    board = createAnimBoard({ tuning, from: 0, to: Math.min(17, maxF), title: title || 'Mástil animado' });
+    board = createAnimBoard({ tuning, from: 0, to: Math.min(24, maxF), title: title || 'Mástil animado' });
     boardBox.append(board.el);
     board.el.classList.toggle('is-clickable', cfg.mode === 'follow' || cfg.mode === 'echo');
     board.onClick(onBoardClick);
@@ -227,6 +230,7 @@ function mount(root, ctx) {
     const shapes = cfg.source === 'caged' || cfg.source === 'triads';
     player.load(steps, {
       ...cfg.opts,
+      barWindow:cfg.mode==='watch'||cfg.mode==='follow',
       ...(shapes ? { hand: false, fingers: false, arrows: false, pick: false, next: cfg.source === 'triads' && cfg.opts.next, trail: false } : {}),
       pickView: cfg.opts.pick && !shapes ? pickView : null,
       labels: labels(),
@@ -374,7 +378,7 @@ function mount(root, ctx) {
 
   function afterRevealRound() {
     if (game.round >= ROUNDS - 1) {
-      msg('🎉 Lo has tocado de memoria. Repite la última ronda hasta que salga sin dudas.', 'ok');
+      msg('Fin de la ronda sin ayudas. Comprueba tu interpretación y repite hasta que salga sin dudas.', 'ok');
       game.round = ROUNDS - 1;
     } else {
       game.round += 1;
@@ -457,7 +461,7 @@ function mount(root, ctx) {
       parts.push(h('div', { class: 'grid-2' }, rootSel,
         h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Modo'), segmented([{ value: 'major', label: 'Mayor' }, { value: 'minor', label: 'Menor' }], cfg.cagedMode, (v) => { cfg.cagedMode = v; store('cagedMode', v); rebuild(); }))));
     } else if (cfg.source === 'tab') {
-      parts.push(h('p', { class: 'hint' }, 'Usa la tab abierta en el Tab Creator. Con «Película» activada verás la forma del compás siguiente antes de llegar.'), button('Abrir el Tab Creator', { variant: 'ghost', onClick: () => ctx.go('tab') }));
+      parts.push(h('p', { class: 'hint' }, 'Usa la tab abierta en el Tab Creator. Elige junto al mástil cuántos compases anticipar.'), button('Abrir el Tab Creator', { variant: 'ghost', onClick: () => ctx.go('tab') }));
     }
     sourceBox.append(...parts);
   }
@@ -501,6 +505,7 @@ function mount(root, ctx) {
 
   const optionsPanel = h('section', { class: 'panel stack' },
     h('h2', {}, 'Qué se ve'),
+    h('p',{class:'hint'},'En «Vista anterior» puedes combinar la siguiente nota, la estela y la película.'),
     opt('Siguiente nota (en fantasma)', 'next'),
     opt('Estela de las notas tocadas', 'trail'),
     opt('Posición de la mano', 'hand'),

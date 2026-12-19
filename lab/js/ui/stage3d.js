@@ -43,6 +43,7 @@ async function loadLib() {
 
 /** Aspectos del 3D real. */
 export const LOOKS_3D = [
+  ['neon','Neon · Cian y magenta'],
   ['cyberpunk', 'B1 · Cyberpunk'], ['tron', 'B2 · Tron'], ['obsidian', 'B3 · Obsidian'],
   ['aurora', 'B4 · Aurora'], ['amber', 'B5 · Amber Luxury'], ['holographic', 'B6 · Holographic'],
   ['rosewood', 'Madera premium'], ['ebony', 'Estudio'], ['galaxy', 'Neón'], ['flat', 'Plano claro'], ['cinema', 'Cine'],
@@ -113,6 +114,9 @@ function neonLook(a, b, dark, light, options = {}) {
 }
 Object.assign(LOOK, {
   cyberpunk: neonLook('#12d9ff', '#e338ff', '#090b14', '#242038', { glow: 0.50, emission: 0.32 }),
+  neon: {...neonLook('#24f7ff','#ff31cd','#06081b','#152341',{glow:1,emission:.63}),
+    glassNotes:true,bloom:.52,cam:{elev:66,yaw:0,fov:33,fit:1.11},
+    roles:{'#d84a3e':'#ff48ce','#3f8f5a':'#42ffca','#df812f':'#26dfff','#3b73c9':'#bc98ff','#2b2a26':'#44e9ff','#12120f':'#44e9ff'}},
   tron: neonLook('#00afff', '#b9ecff', '#060d17', '#172b40', { glow: 0.36, emission: 0.30 }),
   obsidian: neonLook('#17c8c0', '#7da8b5', '#080d10', '#202c30', { glow: 0.24, emission: 0.15 }),
   aurora: neonLook('#7259ff', '#24f5bc', '#0a0c1a', '#25243b', { glow: 0.46, emission: 0.27 }),
@@ -218,6 +222,26 @@ function woodCanvas(w) {
   const r = rng(7);
   g.fillStyle = w.base;
   g.fillRect(0, 0, W, H);
+  if(w.weave) {
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=32;
+    const ctx=tile.getContext('2d');
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++){
+      const across=(i+j)%4<2;
+      const grad=ctx.createLinearGradient(0,0,across?0:8,across?8:0);
+      grad.addColorStop(0,'#080d13'); grad.addColorStop(.4,across?'#333d4b':'#1c2330'); grad.addColorStop(1,'#0c1016');
+      ctx.save();ctx.translate(i*8,j*8);ctx.fillStyle=grad;ctx.fillRect(0,0,8,8);ctx.restore();
+    }
+    g.rotate(Math.PI/4);g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(-W,-W,W*3,W*3);
+    return c;
+  }
+  if(w.flame) {
+    for(let y=0;y<H;y+=2) for(let x=0;x<W;x+=6) {
+      const wave=Math.sin(x*.053+Math.sin(y*.009+x*.004)*2+Math.sin(y*.028)*.35);
+      g.fillStyle=wave>0?'#fff5cd':'#5f2d10';g.globalAlpha=Math.abs(wave)*.22;g.fillRect(x,y,6,2);
+    }
+    g.globalAlpha=1;
+  }
   // Bandas anchas de tono.
   for (let i = 0; i < 60; i += 1) {
     const y = r() * H;
@@ -303,12 +327,14 @@ function coilCanvas() {
   const c = document.createElement('canvas');
   c.width = 8; c.height = 16;
   const g = c.getContext('2d');
-  const grad = g.createLinearGradient(0, 0, 0, 16);
-  grad.addColorStop(0, '#222');
-  grad.addColorStop(0.5, '#fff');
-  grad.addColorStop(1, '#222');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 8, 16);
+  // Una vuelta de hilo por circunferencia, continua en la costura UV.
+  c.width=64;c.height=64;
+  for(let y=0;y<64;y++) for(let x=0;x<64;x++){
+    const phase=((x+y)%64)/32-1;
+    const shade=Math.round(24+226*Math.sqrt(1-phase*phase));
+    g.fillStyle='rgb('+shade+','+shade+','+shade+')';
+    g.fillRect(x,y,1,1);
+  }
   return c;
 }
 
@@ -443,7 +469,12 @@ function readGeometry(svg) {
 
 /* ───────────── escena ───────────── */
 
-export async function createStage3D({ svg, host, look = 'minimal', quality = 'auto', onQuality = null }) {
+import { settings } from './stageDesign.js';
+import { roleColors } from './appearance.js';
+import { voiceOverlay } from './voiceOverlay.js';
+export async function createStage3D({ svg, host, look = 'minimal', quality = 'auto', onQuality = null, design }) {
+  let opts=settings(design);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const { THREE, RoomEnvironment, post: P, parseHDR } = await loadLib();
   const geo = readGeometry(svg);
   if (!geo || geo.strings.length !== 6) throw new Error('El mástil 3D requiere seis cuerdas SVG válidas.');
@@ -456,7 +487,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setClearColor(0x000000, 0);
 
@@ -507,7 +538,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       const done = () => {
         entry.loaded += 1;
         if (entry.loaded === 3) settle();
-        if (entry.loaded === 3 && !disposed && PBR_WOOD[look]?.set === name) applyLook(look);
+        if (entry.loaded === 3 && !disposed && (opts.material==='Original'?PBR_WOOD[look]:materials[opts.material])?.set === name) applyLook(look);
       };
       const fail = (err) => { entry.failed = true; settle(); console.warn(`Madera ${name} no disponible; uso la procedural.`, err); };
       const load = (map, srgb) => {
@@ -673,7 +704,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
   /* ── trastes ── */
   const fretMeshes = [];
   const fretLen = geo.d + 6;
-  const fretGeo = track(new THREE.CylinderGeometry(2.15, 2.15, fretLen, 32, 56));
+  const fretGeo = track(new THREE.CapsuleGeometry(2.15, fretLen-4.3, 6, 24, 56));
   fretGeo.rotateX(Math.PI / 2);
   {
     const p = fretGeo.attributes.position;
@@ -703,7 +734,13 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
 
   /* ── marcas de nácar ── */
   const pearlMat = new THREE.MeshPhysicalMaterial({ roughness: 0.22, clearcoat: 1, iridescence: 0.55, iridescenceIOR: 1.4 });
+  const sideMarker=track(new THREE.CylinderGeometry(2.3,2.3,1.2,24));
+  const sideZ=geo.z0+geo.d+4;
   for (const m of geo.markers) {
+    const sideDot=new THREE.Mesh(sideMarker,pearlMat);
+    sideDot.rotation.x=Math.PI/2;
+    sideDot.position.set(m.x+Math.sign(m.z-cz)*5,sag(sideZ)-13,sideZ);
+    world.add(sideDot);
     const disc = new THREE.Mesh(track(new THREE.CylinderGeometry(m.r * 0.62, m.r * 0.62, 1.1, 40)), pearlMat);
     disc.position.set(m.x, sag(m.z) + 0.05, m.z);
     disc.receiveShadow = true;
@@ -719,13 +756,14 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     const radius = 0.85 + s.sw * 0.38;
     const x1 = Math.min(s.x1, geo.x0);
     const len = s.x2 + 24 - x1;
-    const gm = track(new THREE.CylinderGeometry(radius, radius, len, 24, 1));
+    const gm = track(new THREE.CylinderGeometry(radius, radius, len, 16, 48));
     gm.rotateZ(Math.PI / 2);
     const mesh = new THREE.Mesh(gm, wound ? woundMat : plainMat);
     mesh.position.set(x1 + len / 2, sag(s.z) + 3.1 + radius * 0.2, s.z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.userData = { wound, len, radius, s, original: gm, signature: s.path.getAttribute('d'), bent: false };
+    mesh.userData = { wound, len, radius, s, original: gm, signature: null, bent: false };
+    mesh.userData.rest=gm.attributes.position.array.slice();
     world.add(mesh);
     stringMeshes.push(mesh);
   }
@@ -745,9 +783,63 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     }
     return path.getPointAtLength((lo + hi) / 2).y;
   }
+  function attack({detail:{s,x}}) {
+    const mesh=stringMeshes.find(m=>m.userData.s.i===s);
+    if(mesh && opts.vibration && !reduced.matches) mesh.userData.attack={x,time:performance.now()};
+  }
+  svg.addEventListener('string-attack',attack);
+  // Púa de demostración en la cuerda activa. El arco representa el escape
+  // necesario al cruzar, sin atribuir esa trayectoria a la mano del alumno.
+  const pickShape = new THREE.Shape();
+  pickShape.moveTo(0,0);
+  pickShape.bezierCurveTo(-.12,.03,-.52,.68,-.34,.83);
+  pickShape.quadraticCurveTo(0,1.05,.34,.83);
+  pickShape.bezierCurveTo(.52,.68,.12,.03,0,0);
+  const pick = new THREE.Mesh(track(new THREE.ExtrudeGeometry(pickShape, {
+    depth:.052,bevelThickness:.018,bevelSize:.02,bevelSegments:3,
+  })), track(new THREE.MeshPhysicalMaterial({color:0xf38b26,roughness:.27,clearcoat:.65})));
+  pick.visible=false;
+  pick.castShadow=true;
+  world.add(pick);
+  let stroke=null;
+  function showStroke({detail}) {
+    stroke=detail && ['D','U'].includes(detail.pick) ? {...detail,time:performance.now()} : null;
+  }
+  svg.addEventListener('academy-stroke',showStroke);
+  function syncStroke(now) {
+    const str=stroke && geo.strings[stroke.s];
+    if (!str || now-stroke.time>stroke.ms+140) {pick.visible=false;return;}
+    const u=reduced.matches ? .5 : Math.min(1,Math.max(0,(now-stroke.time)/stroke.ms));
+    const dir=stroke.pick==='D'?-1:1;
+    const crossing=stroke.nextString!=null && stroke.nextString!==stroke.s;
+    const escape=crossing && stroke.nextPick && stroke.pick!==stroke.nextPick;
+    const z=str.z+dir*spacing*(u-.3)*.84;
+    const lift=escape?Math.max(0,(u-.32)/.68)*spacing*.4:0;
+    const x=Math.min(right-12,Math.max(left+24,(stroke.x??cx)+spacing*1.7));
+    pick.position.set(x,sag(z)+2.4+lift,z);
+    pick.rotation.set(-dir*.26,.4,dir*(.18-u*.26));
+    pick.visible=true;
+  }
+  const paths=voiceOverlay(svg,host,camera,THREE,sag);
+  function vibrate(mesh,d) {
+    const age=(performance.now()-d.attack.time)/1000;
+    const attr=d.original.attributes.position;
+    attr.array.set(d.rest);
+    if(age>.65 || !opts.vibration || reduced.matches) d.attack=null;
+    else {
+      const amp=2.6*Math.exp(-6*age)*Math.sin(2*Math.PI*age*10);
+      const start=d.attack.x, end=mesh.position.x+d.len/2;
+      for(let i=0;i<attr.count;i++) {
+        const u=(mesh.position.x+attr.getX(i)-start)/Math.max(1,end-start);
+        if(u>0) attr.setZ(i,attr.getZ(i)+amp*Math.sin(Math.PI*u));
+      }
+    }
+    attr.needsUpdate=true;
+  }
   function syncStrings() {
     for (const mesh of stringMeshes) {
       const d = mesh.userData;
+      if(d.attack) vibrate(mesh,d);
       const signature = d.s.path.getAttribute('d');
       if (signature === d.signature) continue;
       d.signature = signature;
@@ -825,6 +917,78 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
 
   /* ── notas: esferas brillantes apoyadas en la cuerda, con la letra siempre de frente ── */
   const spacing = geo.strings.length > 1 ? Math.abs(geo.strings[1].z - geo.strings[0].z) : 24;
+  pick.scale.setScalar(spacing*1.35);
+  // Mano fantasma opcional. Tres falanges por dedo, con el apoyo sobre la
+  // curva de la cuerda y las articulaciones orientadas hacia el borde agudo.
+  const handMaterial=track(new THREE.MeshPhysicalMaterial({
+    color:0x97baff,roughness:.36,transparent:true,opacity:.43,depthWrite:false,
+  }));
+  const activeMaterial=track(handMaterial.clone());
+  activeMaterial.color.set(0xffbb60);
+  activeMaterial.opacity=.64;
+  const phalanx=track(new THREE.CapsuleGeometry(.29,.64,6,12));
+  const palmShape=track(new THREE.SphereGeometry(1,24,16));
+  const palm=new THREE.Mesh(palmShape,handMaterial);
+  palm.visible=false;
+  world.add(palm);
+  const axis=new THREE.Vector3(0,1,0);
+  const delta=new THREE.Vector3();
+  const fingers=Array.from({length:4},()=>({
+    tip:new THREE.Vector3(),target:new THREE.Vector3(),pressed:false,seen:false,
+    bones:Array.from({length:3},()=>{
+      const m=new THREE.Mesh(phalanx,handMaterial);
+      world.add(m);
+      m.visible=false;
+      return m;
+    }),
+  }));
+  let prevHand=0;
+  function syncHand(now) {
+    const points=svg.querySelectorAll('[data-layer="fingers"] [data-tip-x]:not(.is-leaving)');
+    const blend=reduced.matches?1:1-Math.exp(-Math.max(0,now-prevHand)/32);
+    prevHand=now;
+    for (const f of fingers) f.seen=false;
+    let mid=0,count=0;
+    for (const g of points) {
+      const index=Number(g.querySelector('text').textContent)-1;
+      const f=fingers[index], s=geo.strings[Number(g.dataset.s)];
+      if (!f || !s) continue;
+      const x=Number(g.dataset.tipX);
+      const z=stringZAt(s,x);
+      f.seen=true;
+      f.pressed=g.dataset.pressed==='1';
+      f.target.set(x-spacing*.16,sag(z)+3.5+spacing*(f.pressed ? .27 : .84),z);
+      if (!f.bones[0].visible) f.tip.copy(f.target);
+      else f.tip.lerp(f.target,blend);
+      mid+=f.tip.x-(index-1.5)*spacing*.88;
+      count++;
+    }
+    palm.visible=count>1;
+    mid/=Math.max(1,count);
+    const edge=geo.z0-spacing*.88;
+    palm.position.set(mid,-spacing*.38,edge-spacing*.53);
+    palm.scale.set(spacing*2.15,spacing*.67,spacing*1.2);
+    for (const [i,f] of fingers.entries()) {
+      for (const bone of f.bones) bone.visible=f.seen;
+      if(!f.seen) continue;
+      const base=mid+(i-1.5)*spacing*.9;
+      const reach=f.tip.z-edge;
+      const arch=spacing*(i===3 ? .9 : 1.15);
+      const joints=[f.tip,
+        new THREE.Vector3(f.tip.x, f.tip.y+arch, f.tip.z-reach*.12),
+        new THREE.Vector3((base+f.tip.x)*.5,arch*1.45,edge+reach*.49),
+        new THREE.Vector3(base,0,edge)];
+      f.bones.forEach((bone,j)=>{
+        const a=joints[j],b=joints[j+1];
+        delta.subVectors(b,a);
+        const diameter=spacing*(.8+j*.09)*(i===3 ? .85 : 1);
+        bone.scale.set(diameter,(delta.length()+diameter*.43)/1.22,diameter);
+        bone.position.copy(a).lerp(b,.5);
+        bone.quaternion.setFromUnitVectors(axis,delta.normalize());
+        bone.material=f.pressed&&j===0?activeMaterial:handMaterial;
+      });
+    }
+  }
   const dots = new Map();
   const glowMats = new Map();
   const contactGeo = track(new THREE.PlaneGeometry(1,1));
@@ -927,17 +1091,23 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       live.add(g);
       const rawFill = circle.getAttribute('fill');
       const svgFill = rawFill && rawFill !== 'none' ? rawFill : (g.querySelector('.ab-pie path')?.getAttribute('fill') || '#ffffff');
-      const fill = L.roles?.[svgFill.toLowerCase()] ?? svgFill;
+      const stroke=circle.getAttribute('stroke')?.toLowerCase();
+      const raw=svgFill.toLowerCase();
+      const role=intervalInk[raw]?raw:intervalInk[stroke]?stroke:raw;
+      const degreeColor=roleColors[Number(g.dataset.degree)-1];
+      const fill=(opts.intervals && (degreeColor||intervalInk[role])) || L.roles?.[role] || role;
       const dashed = (circle.getAttribute('stroke-dasharray') || 'none') !== 'none';
       const rAttr = Number.parseFloat(getComputedStyle(circle).r) || Number(circle.getAttribute('r')) || 12;
-      const kind = layer === 'backdrop' || layer === 'preview' ? 'ghost' : dashed ? 'next' : 'note';
+      const context=layer==='preview' && g.hasAttribute('data-ahead');
+      const kind = context?'next':layer === 'backdrop' || layer === 'preview' ? 'ghost' : dashed ? 'next' : 'note';
       const text = g.querySelector('text')?.textContent ?? '';
       // Los fantasmas de fondo no se dibujan en 3D (se amontonaban en
       // perspectiva). La forma siguiente sí, pero como aro plano sobre la
       // madera y con menos énfasis: se lee sin tapar las notas que suenan.
       if (kind === 'ghost') { hideDot(o); continue; }
+      if (kind==='next' && !opts.anticipate && !context) {hideDot(o);continue;}
       const key = `${fill}|${text}|${look}`;
-      const R = L.glassNotes ? (L.noteScale ?? 1) * Math.min(spacing*.44,Math.max(spacing*.36,rAttr*.88)) : Math.min(spacing * 0.34, Math.max(spacing * 0.25, rAttr * 0.68));
+      const R = opts.size/100*(L.glassNotes ? (L.noteScale ?? 1) * Math.min(spacing*.44,Math.max(spacing*.36,rAttr*.88)) : Math.min(spacing * 0.34, Math.max(spacing * 0.25, rAttr * 0.68)));
       const x = tr.m41;
       const string = stringMeshes.find(m => m.userData.s.i === Number(g.dataset.s));
       const z = string ? stringZAt(string.userData.s, x) : tr.m42;
@@ -945,17 +1115,18 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       if (kind === 'next') {
         o.group.visible = false; o.contact.visible = false; o.spill.visible = false;
         const rawStroke = (circle.getAttribute('stroke') || '#df812f').toLowerCase();
-        const color = L.roles?.[rawStroke] ?? (rawStroke === '#fffdf8' ? fill : rawStroke);
+        const color = context?(L.light?'#193461':'#e0efff'):L.roles?.[rawStroke] ?? (rawStroke === '#fffdf8' ? fill : rawStroke);
         const ringKey = `${color}|${text}`;
         if (o.ringKey !== ringKey) { o.ringKey = ringKey; o.ring.material.map = ringTex(text, color); o.ring.material.needsUpdate = true; }
         o.ring.visible = true;
         o.ring.position.set(x, sag(z) + radius + R * 0.9, z);
-        o.ring.scale.set(R * 2.7, R * 2.7, 1);
+        const diameter=R*(context && +g.dataset.ahead>0?2.05:2.7);
+        o.ring.scale.set(diameter, diameter, 1);
         o.ring.material.opacity = Math.min(1, opacity) * 0.92;
         continue;
       }
       o.ring.visible = false;
-      const pulse = 0.98 + 0.02 * Math.sin(t * 2.4);
+      const pulse = reduced.matches?1:0.98 + 0.02 * Math.sin(t * 2.4);
       o.group.visible = true;
       // La esfera descansa sobre su cuerda (no flota): así cae bajo su traste y su cuerda.
       o.group.position.set(x, sag(z) + 3.1 + radius * 1.2 + R * pulse, z);
@@ -968,7 +1139,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       o.spill.position.set(x,sag(z)+0.5,z);
       o.spill.scale.set(R*(L.glassNotes?5.6:5),R*(L.glassNotes?4.2:3.5),1);
       o.spill.material.color.set(fill);
-      o.spill.material.opacity=opacity*(L.glassNotes ? (L.light ? .12 : .42) : look==='cyberpunk' ? .26 : .16);
+      o.spill.material.opacity=opacity*(look==='neon'?.16:L.glassNotes ? (L.light ? .12 : .42) : look==='cyberpunk' ? .26 : .16);
       if (o.key !== key) {
         o.key = key;
         o.sphere.material=o.physical;
@@ -982,17 +1153,34 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
         o.sphere.material.emissiveIntensity = look==='cyberpunk' ? .19 : L.neon ? 0.065 : L.noteEm;
         if(look==='cyberpunk'){o.sphere.material.roughness=.16;o.sphere.material.metalness=.02;o.sphere.material.clearcoat=1;o.sphere.material.clearcoatRoughness=.19;o.sphere.material.envMapIntensity=1.1;}
         o.sphere.material.iridescence = L.iridescence ?? 0;
-        o.label.material.map = labelTex(text, '#ffffff', 800, L.glassNotes && !L.light ? fill : '');
+        if(opts.marker==='Metal') {o.physical.metalness=.83;o.physical.roughness=.24;}
+        if(opts.marker==='Perla') {o.physical.iridescence=.85;o.physical.color.lerp(new THREE.Color('#ffffff'),.32);}
+        if(opts.marker==='Holograma') o.physical.emissiveIntensity=.9;
+        o.physical.wireframe=opts.marker==='Holograma';
+        o.physical.transparent=opts.marker==='Holograma';
+        o.physical.opacity=opts.marker==='Holograma' ? .24 : 1;
+        o.physical.needsUpdate=true;
+        o.label.material.map = labelTex(text, '#ffffff', 800, L.glassNotes && !L.light && look!=='neon' ? fill : '');
         o.label.material.needsUpdate = true;
         o.glow.material = glowMat(fill);
         if(L.glassNotes){o.glass.uniforms.tint.value.set(fill);o.glass.uniforms.light.value=L.glassBody??(L.light?1:0);o.sphere.material=o.glass;}
       }
       
-      o.sphere.scale.setScalar(R * pulse);
-      o.label.scale.set(R * 1.45, R * 1.45, 1);
+      const flat=['Metal','Minimal','Halo','Dedo'].includes(opts.marker);
+      o.sphere.scale.set(R*pulse,R*(flat ? .24 : pulse),R*pulse);
+      o.group.position.y+=flat?-R*.68:opts.marker==='Holograma'?R*.5:0;
+      o.sphere.visible=opts.marker!=='Halo';
+      if(opts.marker==='Halo') {
+        o.ring.visible=true;
+        o.ring.material.map=ringTex('',fill);
+        o.ringKey='';
+        o.ring.position.copy(o.group.position);o.ring.scale.setScalar(R*2.7);o.ring.material.opacity=opacity;
+      }
+      if(opts.marker==='Dedo') o.sphere.scale.z*=1.24;
+      o.label.scale.set(R * 1.45*labelScale, R * 1.45*labelScale, 1);
       o.label.position.set(0, L.glassNotes ? 0 : R * 0.08, 0);
       o.label.material.opacity = opacity;
-      o.glow.material.opacity = L.glow * (L.glassNotes ? .26 : .43) * opacity * pulse;
+      o.glow.material.opacity = opts.marker==='Minimal'?0:L.glow * (L.glassNotes ? .26 : .43) * opacity * pulse * opts.bloom/100;
       const gs = R * 3.2 * pulse;
       o.glow.scale.set(gs, gs, 1);
     }
@@ -1011,15 +1199,28 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
   /* ── aplicar un aspecto ── */
   LOOK.cyberpunk.cam={elev:66,yaw:0,fov:32,fit:1.13};
   let L = LOOK[look] ?? LOOK.minimal;
+  const intervalInk={'#d84a3e':'#ffcf54','#3f8f5a':'#ff9156','#df812f':'#6eaaff','#3b73c9':'#ff85c6'};
+  const labelScale=Number(document.documentElement.style.getPropertyValue('--note-size'))||1;
+  const materials={
+    'Ébano':PBR_WOOD.ebony,'Palisandro':PBR_WOOD.rosewood,
+    'Nogal':{...PBR_WOOD.mocha,tint:0xd9a777},
+    'Arce tostado':{...PBR_WOOD.minimal,tint:0xffbc74,rough:.56},
+  };
+  const generated={
+    'Arce flameado':{base:'#d89755',light:'#fff0af',dark:'#653114',rough:.48,clear:.6,flame:true},
+    'Carbono':{base:'#0a1015',dark:'#040507',light:'#384255',rough:.33,clear:.71,weave:true},
+  };
   function applyLook(name) {
     look = LOOK[name] ? name : 'minimal';
-    L = LOOK[look];
+    L = {...LOOK[look]};
+    if(opts.marker!=='Original') L.glassNotes=opts.marker==='Cristal';
+    L.wood=generated[opts.material]??L.wood;
     woodTex?.dispose();
     woodTex = new THREE.CanvasTexture(woodCanvas(L.wood));
     woodTex.colorSpace = THREE.SRGBColorSpace;
     woodTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const fb = fingerboard.material;
-    const photo=look==='cyberpunk';
+    const photo=look==='cyberpunk' && opts.material==='Original';
     fb.map = photo ? ebonyTextures[0] : woodTex;
     fb.roughnessMap=photo ? ebonyTextures[2] : null;
     fb.bumpMap = photo ? ebonyTextures[1] : L.neon ? reliefTex : woodTex;
@@ -1032,7 +1233,7 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     if(photo){fb.roughness=.92;fb.clearcoat=.08;fb.envMapIntensity=.8;}
     ambient.intensity=photo ? .52 : 0;
     fb.normalMap = null;
-    const real = !photo && PBR_WOOD[look];
+    const real = !photo && (opts.material==='Original'?PBR_WOOD[look]:materials[opts.material]);
     const t = real ? pbrSet(real.set) : null;
     if (t) {
       // Veta a lo largo del mástil y texel cuadrado: largo/ancho del diapasón.
@@ -1066,7 +1267,9 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     scene.fog.density = L.neon ? 0.00006 : look === 'cinema' ? 0.0011 : L.light ? 0.00008 : 0.00022;
     nutMat.color.set(photo ? 0xe6d9bb : L.nut);
     nutMat.roughness=photo ? .31 : .4;
-    pearlMat.color.set(photo ? 0xa8aaa6 : L.pearl);
+    pearlMat.color.set(({'Nácar':0xe9e6d9,'Abulón':0x58dac2,'Marfil':0xffe6ba})[opts.inlay]??(photo ? 0xa8aaa6 : L.pearl));
+    pearlMat.iridescence=opts.inlay==='Abulón'?1:opts.inlay==='Marfil'?0:.55;
+    pearlMat.visible=opts.inlay!=='Sin marcas';
     plainMat.color.set(L.plain);
     woundMat.color.set(L.wound);
     if (look === 'galaxy' || L.neon) {
@@ -1126,10 +1329,18 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
       plainMat.envMapIntensity=1.3;woundMat.envMapIntensity=1.18;
       for(const edge of edges)edge.material.opacity=.35;
     }else for(const edge of edges)edge.material.opacity=.65;
-    renderer.toneMappingExposure = photo ? 1.02 : L.exposure;
+    for (const mat of fretMats) if(opts.frets!=='Original'){
+      mat.color.set({'Acero':0xe0e6f4,'Latón':0xe6b04f,'Titanio':0x788796}[opts.frets]);
+      mat.roughness=opts.frets==='Titanio'?.36:.15;
+      mat.emissiveIntensity=0;
+    }
     lights.key.color.set(photo ? 0xfff1de : L.key[0]); lights.key.intensity = photo ? 2.15 : L.key[1];
     lights.rim.color.set(L.rim[0]); lights.rim.intensity = photo ? 1.7 : L.rim[1];
     lights.fill.color.set(L.fill[0]); lights.fill.intensity = L.fill[1] * 9000;
+    if(opts.light==='Cálida') lights.key.color.set(0xffcb96);
+    if(opts.light==='Fría') lights.key.color.set(0xc3deff);
+    if(opts.light==='Contraluz') {lights.key.intensity*=.64;lights.rim.intensity*=1.9;}
+    adjustLight();
     // Etiquetas fijas con el color del aspecto.
     for (const s of staticLabels) {
       if (s.sprite) { world.remove(s.sprite); s.sprite.material.dispose(); }
@@ -1146,27 +1357,65 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     for (const o of dots.values()) o.key = '';
     zoneSig = '';
   }
+  function adjustLight() {
+    renderer.toneMappingExposure=(look==='cyberpunk'?1.02:L.exposure)*opts.brightness/100;
+    scene.environmentIntensity=L.env*opts.reflection/100;
+  }
+  function configure(values) {
+    const prev=opts;
+    opts=settings(values);
+    if(['material','marker','frets','inlay','light'].some(k=>prev[k]!==opts[k])) applyLook(look);
+    else adjustLight();
+  }
   applyLook(look);
 
   /* ── cámara: vista de guitarrista casi frontal y elevada (cejuela a la izquierda,
         cuerda aguda al fondo), con la perspectiva propia de cada aspecto ── */
   let focusDist = 500;
+  const views={
+    Guitarrista:{elev:49,yaw:-9,fov:37,fit:1.13},
+    Profesor:{elev:68,yaw:180,fov:32,fit:1.1},
+    Cenital:{elev:89.99,yaw:0,fov:24,fit:1.05},
+    Macro:{elev:57,yaw:12,fov:30,fit:1.12},
+    Cine:{elev:40,yaw:14,fov:34,fit:1.18},
+    Seguimiento:{elev:69,yaw:0,fov:32,fit:1.1},
+  };
+  let aim=cx, span=boardW, previousTime=0;
   function frame(t = 0) {
-    const C = L.cam ?? CAM;
+    const C = views[opts.camera] ?? L.cam ?? CAM;
     const vb = svg.viewBox.baseVal;
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     camera.aspect = w / h;
     camera.fov = C.fov;
     camera.updateProjectionMatrix();
-    const vx = vb?.width > 0 ? vb.x + vb.width / 2 : cx;
+    let vx = vb?.width > 0 ? vb.x + vb.width / 2 : cx;
     const vz = vb?.height > 0 ? vb.y + vb.height / 2 : cz;
     // Ancho a encuadrar: el mástil entero a zoom 100 %; el zoom del modo Foco lo acerca.
-    const vw = Math.min(boardW + 73, Math.max((vb?.width || geo.w) * 1.05, 330));
+    let vw = Math.min(boardW + 73, Math.max((vb?.width || geo.w) * 1.05, 330));
+    if(opts.camera==='Seguimiento'||opts.camera==='Macro'){
+      const xs=[];
+      for(const [g,o] of dots) {
+        if(!['notes','preview','fx'].includes(g.parentElement?.dataset.layer))continue;
+        if(o.group.visible) xs.push(o.group.position.x);
+        if(o.ring.visible && opts.anticipate && opts.camera==='Seguimiento') xs.push(o.ring.position.x);
+      }
+      if(xs.length) {
+        const lo=Math.min(...xs),hi=Math.max(...xs);
+        vx=(lo+hi)/2;
+        vw=opts.camera==='Macro'?Math.min(vw,490):Math.max(480,hi-lo+185);
+      } else if(opts.camera==='Macro') vw=Math.min(vw,490);
+      const blend=reduced.matches?1:1-Math.exp(-7*Math.max(0,t-previousTime));
+      aim+=(vx-aim)*blend;
+      span+=(vw-span)*blend;
+      vx=aim;
+      vw=Math.max(span,(geo.d+65)*camera.aspect);
+    }else{aim=vx;span=vw;}
+    previousTime=t;
     const tan = Math.tan((C.fov * Math.PI) / 360);
     const dist = (vw * C.fit) / (2 * camera.aspect * tan);
     const el = (C.elev * Math.PI) / 180;
-    const yaw = (C.yaw * Math.PI) / 180;
+    const yaw = ((C.yaw+(opts.camera==='Cine'&&!reduced.matches?Math.sin(t*.25)*10:0)) * Math.PI) / 180;
     const horiz = dist * Math.cos(el);
     camera.position.set(
       vx + horiz * Math.sin(yaw),
@@ -1213,9 +1462,9 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     }
     camera.layers.set(0);
     post.render(scene, camera, {
-      quality: level, time: t, focus: focusDist, range: focusDist * (L.dofRange ?? 0.45), maxBlur: 5,
+      quality: level, time: t, focus: focusDist, range: focusDist * (L.dofRange ?? 0.45), maxBlur: 5*opts.depth/100,
       // Sólo los brillos de verdad (notas, reflejos fuertes) sangran luz.
-      bloom: L.bloom ?? (L.light ? 0.08 : L.neon ? 0.35 : 0.22),
+      bloom: (L.bloom ?? (L.light ? 0.08 : L.neon ? 0.35 : 0.22))*opts.bloom/100,
       threshold: L.light ? 2.6 : L.neon ? 1.15 : 3.2,
       vignette: L.light ? 0.1 : 0.26,
       grain: L.light ? 0.012 : 0.02,
@@ -1246,11 +1495,14 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     if (quality === 'auto' && last && level !== 'low' && governor.sample(now - last)) setLevel(P.lowerQuality(level));
     last = now;
     const t = (now - t0) / 1000;
-    frame(t);
     syncZones();
     syncStrings();
+    syncStroke(now);
+    syncHand(now);
     syncDots(L, t);
+    frame(t);
     draw(t);
+    paths.draw(opts.voices);
   }
   function start() {
     if (running) return;
@@ -1262,6 +1514,9 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
     cancelAnimationFrame(raf);
   }
   function dispose() {
+    svg.removeEventListener('string-attack',attack);
+    svg.removeEventListener('academy-stroke',showStroke);
+    paths.dispose();
     stop();
     ro.disconnect();
     woodTex?.dispose();
@@ -1284,11 +1539,12 @@ export async function createStage3D({ svg, host, look = 'minimal', quality = 'au
   // No se enseña nada a medio hacer: se espera al HDRI, a la madera escaneada
   // del aspecto y a un par de fotogramas ya dibujados (shaders compilados).
   // Si algo tarda demasiado, se muestra igualmente con lo que haya.
-  const woodReady = PBR_WOOD[look] ? pbrCache.get(PBR_WOOD[look].set)?.ready : null;
+  const selectedWood=opts.material==='Original'?PBR_WOOD[look]:materials[opts.material];
+  const woodReady = pbrCache.get(selectedWood?.set)?.ready;
   await Promise.race([Promise.all([hdriReady, woodReady]), new Promise((r) => setTimeout(r, 4000))]);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return {
-    start, stop, dispose, setLook: applyLook, get look() { return look; }, canvas,
+    start, stop, dispose, configure, setLook: applyLook, get look() { return look; }, canvas,
     setQuality: applyQuality, get quality() { return quality; }, get level() { return level; },
   };
 }

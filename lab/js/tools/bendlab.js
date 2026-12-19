@@ -1,267 +1,210 @@
-/**
- * Bends y vibrato con micrófono: mide cuántos cents te quedas corto o te
- * pasas en un bend y la velocidad, amplitud y regularidad de tu vibrato.
- */
-
-import {
-  TUNINGS, midiName, midiToFreq, prettyNote,
-} from '../core/music.js';
-import { detectPitch } from '../core/pitch.js';
-import {
-  BEND_TARGETS, analyzeBend, analyzeVibrato, bendScore, centsBetween, vibratoScore,
-} from '../core/bend.js';
+import { TUNINGS, midiName, midiToFreq, prettyNote } from '../core/music.js';
 import { dateKey } from '../core/practice.js';
-import { openMic } from '../audio/mic.js';
-import {
-  button, clear, h, segmented, select, slider,
-} from '../ui/dom.js';
+import { recordAttempt } from '../core/learning.js';
+import { gestures, gesturePlan, evaluateGesture } from '../core/expression.js';
+import { practiceMic } from '../audio/academyMic.js';
+import { button, h, field, select, toggle } from '../ui/dom.js';
 import { header } from './common.js';
-import { COLORS, createAnimBoard } from '../ui/animboard.js';
+import { createAnimBoard } from '../ui/animboard.js';
 
-const STRINGS = ['1.ª (Mi agudo)', '2.ª (Si)', '3.ª (Sol)', '4.ª (Re)'];
+const tuning = TUNINGS.standard.midi;
+const note = midi => prettyNote(midiName(midi));
+const options = obj => Object.entries(obj).map(([value,label]) => ({value,label}));
+const range = (n, start = 1) => Array.from({length:n}, (_,i) => i + start);
+const knob = (v, min, max, fallback) => Number.isInteger(+v) && +v >= min && +v <= max ? +v : fallback;
+
+function graph(plan, points = []) {
+  const ref = range(801,0).map(i => ({ t: i * plan.duration / 800, c: plan.at(i * plan.duration / 800) }));
+  const low = Math.min(0,...ref.map(x=>x.c)) - 45;
+  const high = Math.max(0,...ref.map(x=>x.c)) + 45;
+  const x = t => 45 + t * 735 / plan.duration;
+  const y = c => 175 - 150 * (c-low)/(high-low);
+  const line = list => list.map(p => x(p.t).toFixed(1)+','+y(p.c).toFixed(1)).join(' ');
+  const el = h('div');
+  const grid = [];
+  for (let c = Math.ceil(low/50)*50; c<high; c+=50) {
+    if (high-low > 380 && c%100) continue;
+    grid.push(`<text x="0" y="${y(c)+4}" fill="currentColor" font-size="13">${c}</text><path d="M40 ${y(c)}H780" stroke="currentColor" opacity=".14"/>`);
+  }
+  el.innerHTML = `<svg style="width:100%;display:block" viewBox="0 0 800 200" role="img" aria-label="Altura en cents respecto al traste de partida">${grid.join('')}
+    ${plan.phases.map(p=>`<path d="M${x(p.start)} 12V180" stroke="currentColor" opacity=".25" stroke-dasharray="4 5"/>`).join('')}
+    <g fill="none" stroke-linejoin="round"><polyline stroke="#3389d9" stroke-width="4" points="${line(ref)}"/>
+    <polyline stroke="#ec8229" stroke-width="2.5" points="${line(points.filter(p=>p.t<=plan.duration))}"/></g>
+    <line y1="8" y2="183" x1="45" x2="45" stroke="currentColor" opacity=".6"/></svg>`;
+  const cursor = el.querySelector('line');
+  return {el, move(t) { cursor.setAttribute('transform', 'translate('+(x(t)-45)+' 0)'); }};
+}
 
 function mount(root, ctx) {
-  const { engine } = ctx;
-  const tuning = TUNINGS.standard.midi;
+  const { engine, storage, params:p } = ctx;
   const cfg = {
-    tab: 'bend',
-    string: ctx.storage.get('bend-string', 1),
-    fret: ctx.storage.get('bend-fret', 7),
-    target: ctx.storage.get('bend-target', 'whole'),
-    seconds: 3,
+    kind: Object.hasOwn(gestures,p.kind) ? p.kind : storage.get('gesture-kind','bend'),
+    string: knob(p.s,0,5,storage.get('bend-string',1)), fret: knob(p.f,1,17,storage.get('bend-fret',8)),
+    amount: [.25,.5,1,2,3,4].includes(+p.amount) ? +p.amount : 2,
+    width: knob(p.w,15,200,60), cycles: knob(p.r,1,4,2), bpm: knob(p.bpm,40,160,70),
+    profile: ['above','center','below'].includes(p.profile) ? p.profile : 'above',
+    beats: [.5,1,2].includes(+p.beats) ? +p.beats : 1,
   };
-  let mic = null;
-  let timer = 0;
-  let busy = false;
-  const buf = new Float32Array(2048);
-  const live = h('div', { class: 'tempo-name', style: 'text-align:center;min-height:1.4em' }, '');
-  const status = h('p', { class: 'hint', style: 'text-align:center;min-height:1.3em' }, 'Activa el micrófono y pulsa «Grabar intento».');
-  const stage = h('div', { class: 'stack' });
-  const results = h('div', { class: 'stack' });
-  ctx.onCleanup(() => {
-    clearInterval(timer);
-    mic?.close();
-  });
-
-  const startMidi = () => tuning[cfg.string] + cfg.fret;
-  const bendBox = h('div', { class: 'stack' });
-  let bendBoard = null;
-  let bendAnim = 0;
-
-  /** Mástil con la cuerda que se dobla: la nota objetivo en fantasma. */
-  function drawBendBoard() {
-    clear(bendBox);
-    cancelAnimationFrame(bendAnim);
-    if (cfg.tab !== 'bend') { bendBoard = null; return; }
-    bendBoard = createAnimBoard({ tuning, from: Math.max(1, cfg.fret - 3), to: Math.min(17, cfg.fret + 3), title: 'Bend' });
-    bendBoard.bend(cfg.string, cfg.fret, def().prebend ? def().semitones : 0, { target: def().semitones, label: prettyNote(midiName(startMidi())).replace(/-?\d+$/, '') });
-    bendBox.append(bendBoard.el, h('div', { class: 'row', style: 'justify-content:center' }, button('▶ Ver y oír el bend', { variant: 'outline', onClick: demoBend })));
+  const mic = practiceMic(ctx);
+  let frame, tone, disposed = false, generation = 0;
+  function silence() {
+    generation++;
+    cancelAnimationFrame(frame);
+    tone?.stop(engine.time);
+    tone = null;
   }
-
-  /** Animación de referencia: sube (o baja, si es pre-bend), aguanta y suelta. */
-  async function demoBend() {
-    if (!bendBoard) return;
-    await engine.ensure();
-    const semis = def().semitones;
-    const pre = !!def().prebend;
-    const from = pre ? semis : 0;
-    const to = pre ? 0 : semis;
-    // El sintetizador sube (o baja) la altura de verdad mientras la cuerda se dobla.
-    engine.pluck(pre ? targetMidi() : startMidi(), engine.time + 0.02, { dur: 1.8, vel: 0.85, bend: pre ? -semis : semis });
-    const t0 = performance.now();
-    const step = () => {
-      const k = Math.min(1, (performance.now() - t0) / 270);
-      const ease = 1 - (1 - k) ** 3;
-      const v = from + (to - from) * ease;
-      bendBoard.bend(cfg.string, cfg.fret, v, { target: semis, label: `${v.toFixed(1)}`, color: k >= 1 ? COLORS.ok : COLORS.accent });
-      if (k < 1) bendAnim = requestAnimationFrame(step);
-    };
-    step();
-  }
-  const def = () => BEND_TARGETS.find((t) => t.id === cfg.target) ?? BEND_TARGETS[1];
-  const targetMidi = () => startMidi() + def().semitones;
-
-  async function ensureMic() {
-    if (mic) return true;
-    try {
-      mic = await openMic(engine, { fftSize: 2048 });
-      return true;
-    } catch {
-      status.textContent = 'No he podido acceder al micrófono. Revisa los permisos (HTTPS o localhost).';
-      return false;
-    }
-  }
-
-  async function listen(seconds) {
-    const track = [];
-    const t0 = performance.now();
-    await new Promise((resolve) => {
-      timer = setInterval(() => {
-        mic.analyser.getFloatTimeDomainData(buf);
-        const freq = detectPitch(buf, engine.ctx.sampleRate, { minFreq: 70, maxFreq: 1400, threshold: 0.01 });
-        const t = (performance.now() - t0) / 1000;
-        track.push({ t, freq });
-        if (freq && cfg.tab === 'bend') {
-          const c = Math.round(centsBetween(freq, midiToFreq(targetMidi())));
-          live.textContent = `${c > 0 ? '+' : ''}${c} cents del objetivo`;
-          const semis = Math.max(0, 12 * Math.log2(freq / midiToFreq(startMidi())));
-          bendBoard?.bend(cfg.string, cfg.fret, semis, { target: def().semitones, label: semis.toFixed(1), color: Math.abs(c) <= 15 ? COLORS.ok : COLORS.accent });
-        }
-        if (t >= seconds) { clearInterval(timer); resolve(); }
-      }, 22);
-    });
-    live.textContent = '';
-    return track;
-  }
-
-  async function record() {
-    if (busy) return;
-    busy = true;
-    try {
-      if (!(await ensureMic())) return;
-      for (let n = 3; n > 0; n -= 1) {
-        status.textContent = `Prepárate… ${n}`;
-        await new Promise((r) => setTimeout(r, 700));
-      }
-      status.textContent = cfg.tab === 'bend' ? '¡Toca y hazle el bend!' : '¡Sostén la nota con vibrato!';
-      engine.notePlaying('bendlab', true);
-      const track = await listen(cfg.seconds);
-      engine.notePlaying('bendlab', false);
-      status.textContent = 'Listo.';
-      if (cfg.tab === 'bend') showBend(track);
-      else showVibrato(track);
-    } finally {
-      busy = false;
-    }
-  }
-
-  function save(kind, score) {
-    const list = ctx.storage.get('pitch-history', []);
-    list.push({ date: dateKey(), kind, score });
-    ctx.storage.set('pitch-history', list.slice(-80));
-    ctx.logSeconds(cfg.seconds + 3);
-  }
-
-  function curve(track, { targetFreq = null, base = null }) {
-    const w = 640;
-    const ht = 160;
-    const voiced = track.filter((p) => p.freq);
-    if (!voiced.length) return h('p', { class: 'hint' }, 'Sin nota detectada.');
-    const ref = targetFreq ?? base;
-    const cents = voiced.map((p) => centsBetween(p.freq, ref));
-    const range = Math.max(150, ...cents.map(Math.abs)) * 1.1;
-    const t1 = Math.max(0.1, track[track.length - 1].t);
-    const x = (t) => 10 + (t / t1) * (w - 20);
-    const y = (c) => ht / 2 - (c / range) * (ht / 2 - 8);
-    const pts = voiced.map((p, i) => `${x(p.t).toFixed(1)},${y(cents[i]).toFixed(1)}`).join(' ');
-    const el = h('div', { class: 'timeline' });
-    el.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" role="img" aria-label="Altura de tu nota en cents respecto a la referencia"><rect x="0" y="${y(25)}" width="${w}" height="${y(-25) - y(25)}" fill="var(--ok)" opacity=".15"/><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".4"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-    return el;
-  }
-
-  function showBend(track) {
-    clear(results);
-    const startFreq = midiToFreq(def().prebend ? targetMidi() : startMidi());
-    const targetFreq = midiToFreq(targetMidi());
-    const a = analyzeBend(track, { startFreq, targetFreq });
-    const score = bendScore(a);
-    if (a.finalCents != null) save('bend', score);
-    results.append(
-      h('section', { class: 'panel stack' },
-        h('h2', {}, 'Resultado del bend'),
-        h('div', { class: 'stat-row' },
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, String(score)), h('div', { class: 'hint' }, 'Nota')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, a.finalCents == null ? '–' : `${a.finalCents > 0 ? '+' : ''}${a.finalCents}`), h('div', { class: 'hint' }, 'Cents al final')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, a.timeToTarget == null ? '–' : `${a.timeToTarget.toFixed(2)} s`), h('div', { class: 'hint' }, 'Tiempo en llegar')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, a.stability == null ? '–' : `${a.stability}`), h('div', { class: 'hint' }, 'Temblor (cents)')),
-        ),
-        h('p', {}, a.verdict),
-        curve(track, { targetFreq }),
-        h('p', { class: 'hint' }, 'La banda verde es el objetivo (±25 cents). La línea central es la nota de destino.'),
-      ),
-    );
-  }
-
-  function showVibrato(track) {
-    clear(results);
-    const base = track.find((p) => p.freq)?.freq ?? 440;
-    const v = analyzeVibrato(track);
-    const score = vibratoScore(v);
-    if (v.ok) save('vibrato', score);
-    results.append(
-      h('section', { class: 'panel stack' },
-        h('h2', {}, 'Resultado del vibrato'),
-        v.ok ? h('div', { class: 'stat-row' },
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, String(score)), h('div', { class: 'hint' }, 'Nota')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, `${v.rate} Hz`), h('div', { class: 'hint' }, 'Velocidad (ideal 5–7,5)')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, `±${v.width}`), h('div', { class: 'hint' }, 'Amplitud en cents (ideal 20–70)')),
-          h('div', { class: 'stat' }, h('div', { class: 'big-number' }, `${v.regularity} %`), h('div', { class: 'hint' }, 'Regularidad')),
-        ) : null,
-        h('p', {}, v.verdict),
-        curve(track, { base }),
-      ),
-    );
-  }
-
-  async function playRef(midi) {
-    await engine.ensure();
-    engine.pluck(midi, engine.time + 0.02, { dur: 1.6, vel: 0.85 });
-  }
-
+  ctx.onCleanup(()=>{ disposed = true; silence(); });
+  const stage = h('div',{class:'stack'});
+  root.append(header('Expresión', 'Bends y vibrato', 'Imita la curva azul. El micrófono dibuja tu toma en naranja y compara cada fase. Usa una cuerda, sonido limpio y auriculares.'), stage);
   function draw() {
-    clear(stage);
-    clear(results);
-    const tabs = segmented([{ value: 'bend', label: 'Bends' }, { value: 'vibrato', label: 'Vibrato' }], cfg.tab, (v) => { cfg.tab = v; draw(); });
-    const common = [
-      h('div', { class: 'grid-2' },
-        h('div', { class: 'field' }, h('label', {}, 'Cuerda'), select(STRINGS.map((l, i) => ({ value: i, label: l })), cfg.string, (v) => { cfg.string = Number(v); ctx.storage.set('bend-string', cfg.string); draw(); })),
-        slider({ min: 1, max: 15, value: cfg.fret, label: 'Traste', format: (v) => `${v}`, onInput: (v) => { cfg.fret = v; ctx.storage.set('bend-fret', v); refreshNames(); } }),
-      ),
-    ];
-    const names = h('p', { class: 'hint', style: 'text-align:center' }, '');
-    function refreshNames() {
-      drawBendBoard();
-      names.textContent = cfg.tab === 'bend'
-        ? `Parte de ${prettyNote(midiName(startMidi()))} y sube a ${prettyNote(midiName(targetMidi()))}${def().prebend ? ' (pre-bend: dobla antes de picar y suelta)' : ''}.`
-        : `Sostén ${prettyNote(midiName(startMidi()))} con vibrato durante unos segundos.`;
+    silence();
+    mic.stop();
+    const {kind} = cfg;
+    const finger = ['hammer','hammerOpen','pull','legato','trill','slide','slideDown','slideVib','slideBend','grace','chain','double'].includes(kind);
+    const plain = ['vibrato','delayed','grow','swell','dynamics','accent'].includes(kind);
+    if (finger && cfg.amount < 1) cfg.amount = 1;
+    if (kind === 'phrase'||kind==='bendPull') cfg.fret = Math.max(3,cfg.fret);
+    if (kind==='hammerOpen') cfg.fret=0;
+    else if (!cfg.fret) cfg.fret=5;
+    if (plain || kind==='slideVib') cfg.profile='above';
+    const plan = gesturePlan(cfg);
+    const wave = plan.phases.some(p=>p.wave);
+    const start = tuning[cfg.string]+cfg.fret;
+    const base = midiToFreq(start);
+    const toHz = c => base*2**(c/1200);
+    const params = {kind,s:cfg.string,f:cfg.fret,bpm:cfg.bpm,beats:cfg.beats,...(!plain && {amount:cfg.amount}),...(wave && {w:cfg.width,r:cfg.cycles,profile:cfg.profile})};
+    const controls = h('fieldset',{class:'grid-2',style:'border:none;padding:0;margin:0;min-width:0'});
+    function control(key,label,list) {
+      controls.append(field(label,select(list,cfg[key],v=>{
+        cfg[key] = typeof cfg[key] === 'number' ? +v : v;
+        storage.set('gesture-kind',cfg.kind);
+        storage.set('bend-string',cfg.string);
+        storage.set('bend-fret',cfg.fret);
+        draw();
+      })));
     }
-    refreshNames();
-    const bendOpts = cfg.tab === 'bend'
-      ? [h('div', { class: 'field' }, h('label', {}, 'Tipo de bend'), select(BEND_TARGETS.map((t) => ({ value: t.id, label: t.label })), cfg.target, (v) => { cfg.target = v; ctx.storage.set('bend-target', v); refreshNames(); }))]
-      : [];
-    stage.append(
-      h('div', { class: 'row' }, tabs),
-      h('section', { class: 'panel stack' },
-        ...common,
-        ...bendOpts,
-        bendBox,
-        names,
-        h('div', { class: 'row', style: 'justify-content:center' },
-          button('🔊 Oír nota de salida', { variant: 'outline', onClick: () => playRef(startMidi()) }),
-          cfg.tab === 'bend' ? button('🔊 Oír nota objetivo', { variant: 'outline', onClick: () => playRef(targetMidi()) }) : null,
-        ),
-        h('div', { class: 'row', style: 'justify-content:center' }, button('🎤 Grabar intento', { variant: 'accent', attrs: { class: 'btn btn-accent btn-lg' }, onClick: record })),
-        live,
-        status,
-      ),
-      results,
-    );
+    control('kind','Ejercicio',options(gestures));
+    control('string','Cuerda',tuning.map((m,i)=>({value:i,label:(i+1)+'ª · '+note(m)})));
+    if(kind!=='hammerOpen') control('fret','Traste inferior',range(17).filter(f=>!['phrase','bendPull'].includes(kind)||f>=3));
+    if (!plain) control('amount',finger?'Distancia en trastes':'Subida en semitonos',finger?[1,2,3,4]:[.25,.5,1,2,3,4]);
+    control('bpm','Tempo en bpm',[...new Set([...range(25,0).map(i=>40+i*5),cfg.bpm])].sort((a,b)=>a-b));
+    if (!['vibrato','grow','swell'].includes(kind)) control('beats','Pulsos por transición o nota',[.5,1,2]);
+    if (wave) {
+      control('cycles','Ciclos por pulso',[1,2,3,4]);
+      control('width','Recorrido total en cents',range(38,3).map(i=>5*i));
+      if(!plain && kind!=='slideVib') control('profile','Oscilación',options({above:'Por encima',center:'Centrada',below:'Por debajo'}));
+    }
+    const board = createAnimBoard({tuning,from:Math.max(0,cfg.fret-3),to:Math.min(24,cfg.fret+6),title:gestures[kind]});
+    let fingers=storage.get('expression-hand',false);
+    let currentFret=cfg.fret;
+    function showFingers(){
+      if (!fingers) { board.fingers(null); return; }
+      const first=Math.max(1,finger?cfg.fret:cfg.fret-2);
+      const position=Math.max(first,currentFret-3);
+      board.fingers(range(4).map(i=>({s:cfg.string,f:position+i-1,finger:i,down:position+i-1===currentFret})));
+    }
+    controls.append(toggle('Mano orientativa en 3D',fingers,v=>{fingers=v;storage.set('expression-hand',v);showFingers();}));
+    const chart = graph(plan);
+    const plot = h('div',{},chart.el);
+    const status = h('strong',{'aria-live':'polite'},'Escucha el modelo antes de grabar.');
+    const results = h('div',{class:'stack'});
+    const actions = h('div',{class:'row','data-stage-dock':'controls'});
+    const title = gestures[kind]+' · '+(cfg.string+1)+'ª, traste '+cfg.fret+' · '+cfg.bpm+' bpm'+(plain?'':' · '+cfg.amount+' st')+(wave?' · '+cfg.width+' ¢ · '+plan.hz.toFixed(1)+' Hz':'');
+    const profiles = wave ? h('div',{class:'row'},...[
+      ['Sutil',60,2,20],['Lento y amplio',75,2,100],['Regular',90,3,60],['Rápido',105,4,50],
+    ].map(([label,bpm,cycles,width])=>button(label,{onClick:()=>{
+      if(controls.disabled)return;
+      Object.assign(cfg,{bpm,cycles,width});
+      draw();
+    }}))) : null;
+    const steps = plan.phases.map(p=>p.name+' '+(p.weight?Math.round(p.weight*100)+'%':p.wave ? plan.hz.toFixed(2)+' Hz' : (p.to%100 ? p.to+' ¢' : note(start+p.to/100)))+' ('+(p.end-p.start).toFixed(2)+' s)');
+    function show(t) {
+      const c = plan.at(t);
+      const sliding = kind==='slideBend'||kind==='slideVib';
+      const f = finger || c < -150 ? cfg.fret+Math.round(sliding?Math.min(c/100,cfg.amount):c/100) : cfg.fret;
+      if (f!==currentFret || t===0) {currentFret=f;showFingers();}
+      board.dots([{key:'hand',s:cfg.string,f,label:String(f),fill:'#3389d9'}]);
+      if (!finger || sliding) board.bendString(cfg.string,f,Math.max(0,c/100-(f-cfg.fret)),{label:Math.round(c)+' ¢'});
+      chart.move(t);
+      status.textContent = plan.phases.find(p=>p.end>t)?.name ?? 'Fin del modelo';
+    }
+    show(0);
+    function lock(v) {
+      controls.disabled = v;
+      for (const b of actions.querySelectorAll('button')) b.disabled = v;
+    }
+    async function demo() {
+      silence();
+      const id = generation;
+      await engine.ensure();
+      if (id!==generation) return;
+      plot.replaceChildren(chart.el);
+      const t0 = engine.time+.04;
+      if(!plan.phases[0].weight) {
+        tone = engine.sustain(toHz(plan.at(0)),t0,{type:'triangle',vol:.23});
+        for (let i=1;i<=Math.ceil(plan.duration*100);i++) {
+          const t = Math.min(plan.duration,i/100);
+          tone.ramp(toHz(plan.at(t)),t0+t);
+        }
+        tone.stop(t0+plan.duration);
+      }
+      let step=0;
+      const tick = ()=>{
+        const t = Math.max(0,engine.time-t0);
+        if(plan.phases[step]?.weight && t>=plan.phases[step].start) {
+          const p=plan.phases[step++];
+          engine.pluck(start,engine.time+.01,{dur:p.end-p.start,vel:p.weight});
+        }
+        show(Math.min(t,plan.duration));
+        if(t<plan.duration) frame=requestAnimationFrame(tick);
+        else tone=null;
+      };
+      tick();
+    }
+    async function record() {
+      silence();
+      lock(true);
+      results.replaceChildren();
+      plot.replaceChildren(chart.el);
+      let origin;
+      try {
+        status.textContent='Esperando permiso de micrófono…';
+        const track = await mic.capture(plan.duration+.65,(t,freq)=>{
+          if(t<0) { status.textContent='Prepárate… '+Math.ceil(-t); return; }
+          if (freq && origin == null) origin=t;
+          if (origin == null) status.textContent='¡Toca ahora!';
+          else show(Math.min(t-origin,plan.duration));
+          if(freq) status.textContent+=' · '+Math.round(1200*Math.log2(freq/base))+' ¢';
+        });
+        if(!track || disposed) return;
+        const a = evaluateGesture(plan,track,base);
+        plot.replaceChildren(graph(plan,a.points).el);
+        status.textContent = a.valid ? a.score+'/100 · '+(a.score>=85?'Repite sin mirar la guía.':'Practica esta fase · '+a.worst.name) : 'Toma incompleta. Repite sosteniendo la última nota.';
+        results.append(button('Oír mi toma',{onClick:()=>{silence();mic.play();}}),
+          ...a.rows.map(row=>h('div',{class:'stack'},h('strong',{},row.name+' · '+row.score+'/100'),
+            h('progress',{value:row.score,max:100,style:'width:100%'}), h('span',{class:'hint'},row.detail))));
+        if (a.valid) {
+          const list=storage.get('pitch-history',[]);
+          const score=a.score;
+          storage.set('pitch-history',[...list,{date:dateKey(),kind:plain?'vibrato':finger?'legato':'bend',score,params}].slice(-80));
+          const row=recordAttempt(storage,{score,source:'Micrófono',seconds:plan.duration,title,route:['bendlab',params]});
+          results.append(h('p',{},'Próximo repaso · '+row.due));
+          ctx.logSeconds(plan.duration);
+        }
+      } catch {
+        status.textContent='No he podido completar la toma. Comprueba el micrófono y sus permisos.';
+      } finally { lock(false); }
+    }
+    const ref = c => async()=>{silence();await engine.ensure();if(!disposed)engine.referenceTone(toHz(c),1.2);};
+    actions.append(button('▶ Modelo',{attrs:{'data-stage-play':'1'},onClick:demo}),button('Origen',{onClick:ref(plan.at(0))}),
+      button('Destino',{onClick:ref(plan.at(plan.duration))}),button('Grabar intento',{variant:'accent',onClick:record}));
+    stage.replaceChildren(h('section',{class:'panel stack'},controls,
+      profiles,h('p',{class:'hint'},steps.join(' → ')),board.el,plot,actions,status,
+      h('p',{class:'hint'},'Curvas en cents. La grabación se conserva solo en memoria hasta cambiar de ejercicio o salir. La medición estima altura y tiempo, no identifica el dedo ni la técnica física.'),
+      results,h('div',{class:'row'},button('Academia',{onClick:()=>ctx.go('academy',{area:'expression'})}),
+      button('Entrenar con clic',{onClick:()=>ctx.go('vibrato',params)}))));
   }
-
-  root.append(
-    header('Oído y afinación', 'Bends y vibrato', 'Toca un bend o un vibrato y la app mide, con el micrófono, cuántos cents te quedas corto o te pasas, cuánto tiembla la nota y la velocidad y amplitud de tu vibrato.'),
-    stage,
-    h('section', { class: 'panel' }, h('h2', {}, 'Consejos'), h('p', { class: 'hint' }, 'Hazlo con una sola cuerda y sin otras cuerdas sonando. Primero oye la nota objetivo, intenta «cantarla» con el bend y comprueba en la curva si llegas y te estabilizas. Para el vibrato mueve la muñeca (no el dedo) y busca una velocidad pareja.')),
-  );
   draw();
 }
 
-export default {
-  id: 'bendlab',
-  title: 'Bends y vibrato',
-  group: 'ears',
-  icon: '∿',
-  summary: 'Mide con el micrófono la afinación de tus bends y la velocidad y amplitud del vibrato.',
-  isNew: true,
-  mount,
-};
+export default { id:'bendlab',title:'Bends y vibrato',group:'ears',icon:'∿',summary:'Mide con el micrófono la afinación de tus bends y la velocidad y amplitud del vibrato.',isNew:true,mount };

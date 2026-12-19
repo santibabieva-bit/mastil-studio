@@ -5,7 +5,7 @@
  */
 
 /** Extensiones que el Lab sabe abrir (alphaTab) y las que se convierten antes (.ptb). */
-export const TAB_EXTENSIONS = ['.gp', '.gpx', '.gp3', '.gp4', '.gp5'];
+export const TAB_EXTENSIONS = ['.gp', '.gpx', '.gp3', '.gp4', '.gp5', '.musicxml'];
 export const CONVERT_EXTENSIONS = ['.ptb'];
 
 const SHARP_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];

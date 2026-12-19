@@ -71,10 +71,10 @@ export function bendAt(bend, t) {
 
 /** «½», «1», «1½», «full»… como se escribe encima de la flecha del bend. */
 export function bendAmountLabel(semis) {
-  const tones = Math.round(semis) / 2;
+  const tones = Math.round(semis * 2) / 4;
   if (!tones) return '';
   const whole = Math.floor(tones);
-  const half = tones - whole ? '½' : '';
+  const half = ['', '¼', '½', '¾'][(tones - whole) * 4];
   return whole ? `${whole}${half}` : half;
 }
 
@@ -105,4 +105,28 @@ export function bendFromTech(text) {
   const amount = m[2] === '½' ? 1 : m[2] === '1½' || m[2] === '3' ? 3 : 2;
   if (m[1]) return m[3] ? [amount, 0] : [amount];
   return m[3] ? [0, amount, 0] : [0, amount];
+}
+
+// alphaTab divide la nota en 60 posiciones y mide la altura en cuartos de tono.
+export function tabBend(note) {
+  const points = note.bendPoints;
+  if (!points?.some(p => p.value > 0)) return {};
+  const curve = points.map(p => ({ t: p.offset / 60, v: p.value / 2 }));
+  const peak = Math.max(...curve.map(p => p.v));
+  const start = curve[0].v > 0 ? 'pre ' : '↑ ';
+  const end = curve.at(-1).v < peak ? ' ↓' : '';
+  return { tabBend: { curve, peak, label: start + bendAmountLabel(peak) + end } };
+}
+
+export function tabBendAt({ curve, peak }, progress) {
+  if (progress == null) return peak;
+  let a = curve[0];
+  for (const b of curve) {
+    if (progress < b.t) {
+      if (progress <= a.t) return a.v;
+      return a.v + (b.v - a.v) * (progress - a.t) / (b.t - a.t);
+    }
+    a = b;
+  }
+  return a.v;
 }

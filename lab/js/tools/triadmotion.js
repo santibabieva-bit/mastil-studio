@@ -14,7 +14,7 @@ import {
 } from '../core/triadex.js';
 import { beatsToAlphaTex } from '../core/alphatex.js';
 import {
-  GROOVES, dailyKey, planDay, planDayIndex,
+  GROOVES, dailyKey, planDay,
 } from '../core/triadmore.js';
 import { mod } from '../core/music.js';
 import { createTriadModes, triadHeatmap } from './triadmodes.js';
@@ -85,7 +85,7 @@ function mount(root, ctx) {
   // y el cursor de la partitura sigue al paso que suena.
   const scoreHost = h('div', { class: 'triad-score' });
   // Sin cursor ni barra de progreso: se iluminan las notas que hay que tocar.
-  const score = createScore(scoreHost, { stave: 'scoretab', scale: 0.85, cursor: false, neck: false });
+  const score = createScore(scoreHost, { scale: 0.85, cursor: false, neck: false });
   ctx.onCleanup(() => score.destroy());
   const scoreBox = h('div', { class: 'stack' }, scoreToolbar(score, { playback: false, layout: false }), scoreHost);
   let firstBeat = [];
@@ -172,8 +172,8 @@ function mount(root, ctx) {
     board.dots([], 'trail');
     if (s.kind === 'improv') { caption.textContent = describeStep(s); drawImprovMap(s.chord); return; }
     if (s.kind === 'chord' && !st.memory) {
-      // Sin flechas ni fantasmas de la forma anterior: sólo late la nota común.
-      const { common } = voiceMoves(lastChordBefore(i), s);
+      const { common,moves } = voiceMoves(lastChordBefore(i), s);
+      board.voices(moves,common);
       for (const c of common) board.pulse(c.s, c.f, COLORS.seventh);
     }
   }
@@ -184,7 +184,7 @@ function mount(root, ctx) {
    * qué posición está la forma.
    */
   function drawPosition(s) {
-    if (!s?.shape || st.backdrop === 'none' || s.shape.color) { board.dots([], 'backdrop'); return; }
+    if (player.windowed || !s?.shape || st.backdrop === 'none' || s.shape.color) { board.dots([], 'backdrop'); return; }
     const ex = triadExercise(st.ex);
     // En la tonalidad: la de la tonalidad; con un acorde suelto, la de su tónica y calidad.
     const inKey = ex.params.includes('key') || st.ex === 'daily';
@@ -288,11 +288,16 @@ function mount(root, ctx) {
     return null;
   }
 
+  let soloVoice='all';
   function decorate(list) {
     return withGripFingers(list).map((s) => {
       const out = { ...s };
       if (s.kind === 'chord') {
-        if (st.style === 'strum') { out.strum = s.notes.map((n) => n.midi); out.silent = true; }
+        if (soloVoice!=='all') {
+          const voice=s.notes.find(n=>n.voice===Number(soloVoice));
+          if (voice) out.notes=[voice];
+        }
+        if (st.style === 'strum') { out.strum = out.notes.map((n) => n.midi); out.silent = true; }
         if (st.style === 'arp') out.arp = true;
         if (st.bass && out.bass == null) out.bass = 36 + ((s.chord.rootPc - 0 + 12) % 12);
       }
@@ -313,6 +318,7 @@ function mount(root, ctx) {
     clear(stage);
     if (ex.interactive) {
       steps = [];
+      player.load([]);
       scoreBox.hidden = true;
       transport.hidden = true;
       loopPanel.el.hidden = true;
@@ -344,6 +350,7 @@ function mount(root, ctx) {
     scoreBox.hidden = false;
     steps = decorate(raw);
     if (!steps.length) {
+      player.load([]);
       caption.textContent = 'No hay formas cómodas con estos ajustes: prueba otro grupo de cuerdas o posición.';
       scoreBox.hidden = true;
       return;
@@ -360,6 +367,7 @@ function mount(root, ctx) {
     }));
     scoreHost.classList.toggle('is-hidden', st.memory);
     player.load(steps, {
+      barWindow:true,
       next: st.next && !st.memory,
       keyOf: (n, j, i) => (n.voice != null && steps[i].kind !== 'arp' ? `v-${n.voice}` : `a-${n.s}-${n.f}`),
       labels: labelOf,
@@ -691,7 +699,7 @@ function mount(root, ctx) {
       h('span', {}, h('i', { style: `background:${COLORS.third}` }), '3 tercera'),
       h('span', {}, h('i', { style: `background:${COLORS.fifth}` }), '5 quinta'),
       h('span', {}, h('i', { class: 'lg-common', style: `background:${COLORS.seventh}` }), 'nota común (se mantiene)'),
-      h('span', {}, h('i', { style: 'background:var(--surface);border:2px dashed #df812f' }), 'forma siguiente'),
+      h('span', {}, 'Notas atenuadas · compases futuros'),
       backdropLegend,
     );
   }
@@ -699,6 +707,9 @@ function mount(root, ctx) {
   const optionsBox = h('details', { class: 'syntax', open: true },
     h('summary', {}, 'Sonido y animación'),
     h('div', { class: 'stack' },
+      h('div', { class:'field' },h('label',{},'Voz de la tríada'),select(
+        [{value:'all',label:'Todas las voces'},...['Primera','Segunda','Tercera'].map((name,i)=>({value:String(i),label:name+' voz'}))],
+        soloVoice,v=>{soloVoice=v;load();})),
       h('div', { class: 'field' }, h('label', {}, 'Cómo suena el acorde'), segmented([{ value: 'block', label: 'Plaqué' }, { value: 'strum', label: 'Rasgueo' }, { value: 'arp', label: 'Arpegio' }], st.style, (v) => { st.style = v; save(); load(); })),
       h('div', { class: 'field' }, h('label', {}, 'Backing track (sigue los acordes)'), select(
         [{ value: 'off', label: 'Sin backing track' }, ...Object.entries(BACKING_STYLES).map(([id, b]) => ({ value: id, label: b.label }))],
@@ -708,7 +719,7 @@ function mount(root, ctx) {
       slider({ min: 0, max: 150, step: 5, value: st.backingLevel, label: 'Volumen del backing', format: (v) => `${v} %`, onInput: (v) => { st.backingLevel = v; save(); } }),
       slider({ min: 0, max: 150, step: 5, value: st.chordLevel, label: 'Volumen de las tríadas', format: (v) => `${v} %`, onInput: (v) => { st.chordLevel = v; save(); player.setOptions({ volume: v / 100 }); } }),
       labelPick.el,
-      toggle('Ver la forma siguiente', st.next, (v) => { st.next = v; save(); player.setOptions({ next: v }); }),
+      toggle('Ver la forma siguiente en «Vista anterior»', st.next, (v) => { st.next = v; save(); player.setOptions({ next: v }); }),
       toggle('Bajo con la tónica', st.bass, (v) => { st.bass = v; save(); load(); }),
       toggle('Metrónomo', st.click, (v) => { st.click = v; save(); player.setOptions({ click: v }); }),
       toggle('Repetir en bucle', st.loop, (v) => { st.loop = v; save(); }),
@@ -719,17 +730,19 @@ function mount(root, ctx) {
 
   const planBox = h('div', { class: 'stack' });
   const today = () => new Date().toISOString().slice(0, 10);
+  let activeBlock = null;
   function drawPlan() {
     clear(planBox);
     const plan = ctx.storage.get('triad-plan', null);
     planBox.append(h('h2', { style: 'margin:0' }, 'Plan intensivo · 4 semanas'));
     if (!plan) {
       planBox.append(
-        h('p', { class: 'hint' }, '20–25 minutos al día durante 28 días: calentamiento de reacción, foco del día, aplicación, oído y un reto. Cada semana tiene un tema (formas, tonalidad, conducción de voces, armonía y estilo) y la tonalidad, el grupo de cuerdas y la calidad cambian cada día.'),
+        h('p', { class: 'hint' }, '28 sesiones de 20–25 minutos. Practica cada calidad en los cuatro grupos de cuerdas. Confirma los cinco bloques para pasar a la sesión siguiente.'),
         button('Empezar el plan hoy', { variant: 'accent', onClick: () => { ctx.storage.set('triad-plan', { start: today(), done: {} }); drawPlan(); } }),
       );
     } else {
-      const idx = planDayIndex(plan.start);
+      let idx = 0;
+      while (idx < 28 && plan.done[idx]?.length >= planDay(idx).blocks.length) idx++;
       if (idx > 27) {
         planBox.append(h('p', { class: 'feedback ok' }, '¡Plan terminado! Repite las semanas que más te costaron o empieza otra vuelta.'));
       } else {
@@ -744,17 +757,20 @@ function mount(root, ctx) {
             const ex = triadExercise(b.ex);
             const btn = h('button', { type: 'button', class: `ex-item ${doneToday.has(k) ? 'is-done' : ''}` }, `${doneToday.has(k) ? '✓' : `${k + 1}.`} ${b.title}: ${ex.title} · ${b.minutes} min`);
             btn.addEventListener('click', () => {
-              const cur = ctx.storage.get('triad-plan', plan);
-              const list = new Set(cur.done[idx] ?? []);
-              list.add(k);
-              ctx.storage.set('triad-plan', { ...cur, done: { ...cur.done, [idx]: [...list] } });
+              activeBlock = { idx, k };
               st.key = pcKeyName(day.params.keyPc);
               st.mode = 'major'; // el plan de 28 días está en mayor
               openExercise(b.ex, { set: ex.params.includes('set') ? day.params.set : null, quality: ex.params.includes('quality') && b.ex !== 'inv-h' ? day.params.quality : null, groove: ex.params.includes('groove') ? day.params.groove : null, progression: ex.params.includes('progression') ? day.params.progression : null });
               drawPlan();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             });
-            return btn;
+            if (doneToday.has(k) || activeBlock?.idx !== idx || activeBlock.k !== k) return btn;
+            return h('div', { class: 'stack' }, btn, button('Confirmar práctica del bloque ' + (k + 1), { variant: 'accent', onClick: () => {
+              doneToday.add(k);
+              ctx.storage.set('triad-plan', { ...plan, done: { ...plan.done, [idx]: [...doneToday] } });
+              activeBlock = null;
+              drawPlan();
+            } }));
           }),
         );
       }
@@ -779,6 +795,7 @@ function mount(root, ctx) {
 
   drawLegend();
   root.append(
+    button('Conectando los patrones', { onClick: () => ctx.go('connections', {root:keyPc(),scale:'triad',lesson:'strings'}) }),
     header('Aprender el mástil', 'Tríadas en movimiento', `${TRIAD_EXERCISES.length} ejercicios para dominar las tríadas: formas e inversiones en los cuatro grupos de cuerdas, la tonalidad en cada posición CAGED, conducción de voces, armonía (estructuras superiores, préstamo modal, dominantes secundarios), ritmos y adornos, velocidad, oído e improvisación, con un plan intensivo de 4 semanas. Todo se ve, se oye y se escribe en partitura y tablatura.`),
     h('div', { class: 'tool-grid tool-grid--rev' },
       h('div', { class: 'stack' },

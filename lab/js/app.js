@@ -8,6 +8,7 @@ import { addMinutes, currentStreak, dateKey, emptyPractice } from './core/practi
 import { GROUPS, TOOLS, TOOL_BY_ID } from './tools/index.js';
 import { renderHome } from './tools/home.js';
 import { attachCoach } from './ui/coach.js';
+import { initTypography,typeButton } from './ui/typography.js';
 import { clear, copyText, h, toast } from './ui/dom.js';
 import { openStage, closeStage } from './ui/stage.js';
 import { closePalette, openPalette, rememberTool } from './ui/palette.js';
@@ -184,7 +185,8 @@ function findStageBoard(main) {
 /** Botón «Foco» en la cabecera de cualquier herramienta que tenga un mástil. */
 function addStageButton(main, title, id, attempt = 0) {
   if (!main.isConnected || current.id !== id) return;
-  if (!findStageBoard(main)) {
+  const course = main.querySelector('.course-media');
+  if (!course && !findStageBoard(main)) {
     // Hay herramientas que pintan el mástil después del primer frame.
     if (attempt < 4) setTimeout(() => addStageButton(main, title, id, attempt + 1), 300);
     return;
@@ -210,6 +212,13 @@ function addStageButton(main, title, id, attempt = 0) {
     subtitle: head.querySelector('p')?.textContent || '',
   }));
   row.append(btn);
+  if (course) {
+    const refresh = () => { btn.hidden = !findStageBoard(main); };
+    const watch = new ResizeObserver(refresh);
+    watch.observe(main.querySelector('.tab-neck-host'));
+    current.cleanups.push(() => watch.disconnect());
+    refresh();
+  }
   if (id === 'navigator' && current.params.view === '3d') {
     openStage(findStageBoard(main), {title, start3D:true});
   }
@@ -301,6 +310,7 @@ async function route() {
 }
 
 applyTheme();
+initTypography();
 watchSystemTheme();
 const searchBtn = h('button', {
   type: 'button',
@@ -311,6 +321,7 @@ const searchBtn = h('button', {
 searchBtn.addEventListener('click', () => openPalette());
 document.getElementById('share-btn').before(searchBtn);
 document.getElementById('share-btn').before(themeMenu());
+document.getElementById('share-btn').before(typeButton());
 
 document.getElementById('share-btn').addEventListener('click', async () => {
   const ok = await copyText(location.href);

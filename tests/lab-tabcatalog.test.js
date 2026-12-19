@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { TAB_TOPICS } from '../lab/js/core/tabcatalog.js';
 import { MANIFEST } from '../lab/js/tools/manifest.js';
@@ -25,6 +26,16 @@ test('catálogo: ids únicos, carpetas en kebab-case y archivos que el Lab sabe 
     }
   }
   assert.equal(new Set(TAB_TOPICS.map((t) => t.id)).size, TAB_TOPICS.length);
+});
+
+test('CAGED de Molly conserva los seis niveles y reutiliza las partituras repetidas', () => {
+  const { items } = TAB_TOPICS.find(t => t.id === 'caged-molly');
+  assert.equal(items.length, 421);
+  assert.equal(new Set(items.map(i => i.level)).size, 6);
+  assert.equal(new Set(items.map(i => i.file)).size, 398);
+  assert.equal(new Set(items.map(i => i.sha1)).size, 398);
+  assert.equal(items.filter(i => i.label.endsWith('Play-Along')).length, 151);
+  assert.ok(items.every(i => i.group && i.file.endsWith('.musicxml')));
 });
 
 test('catálogo: Economy picking conserva sus 30 ejercicios, ids y orden', () => {
@@ -139,7 +150,7 @@ test('buildPlan y applyPlan: tema nuevo con grupos, duplicados y .ptb convertido
   const done = await applyPlan(plan, files);
   assert.equal(done.length, 3);
   for (const f of ['ex1.gp', 'ex2.gp', 'ex10.gp']) assert.ok(existsSync(join(lab, 'assets', 'sweep-picking', f)), f);
-  const { TAB_TOPICS: after } = await import(`file:///${files.catalogFile.replace(/\\/g, '/')}?t=1`);
+  const { TAB_TOPICS: after } = await import(`${pathToFileURL(files.catalogFile).href}?t=1`);
   const topic = after.find((t) => t.id === 'sweep-picking');
   assert.deepEqual(topic.items.map((i) => i.id), ['ex1', 'ex2', 'ex10']);
   assert.deepEqual(topic.items.map((i) => i.n), [1, 2, 3]);

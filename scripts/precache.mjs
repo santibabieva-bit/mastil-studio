@@ -15,12 +15,13 @@ function walk(dir, ext) {
 export function precacheList() {
   const lab = join(ROOT, 'lab');
   const files = [
-    ...['index.html', 'lab.css', 'manifest.webmanifest', 'icon.svg'].map((f) => join(lab, f)),
+    ...['index.html', 'lab.css', 'appearance.css', 'manifest.webmanifest', 'icon.svg'].map((f) => join(lab, f)),
     ...walk(join(lab, 'js'), ['.js']),
     // alphaTab (copia local): módulos, fuente musical y soundfont para tocar sin conexión.
-    ...walk(join(lab, 'vendor'), ['.mjs', '.woff2', '.woff', '.sf2', '.js']),
-    // Tipografías incluidas (Inter, Fraunces y JetBrains Mono, licencia OFL).
-    ...walk(join(lab, 'assets', 'fonts'), ['.woff2']),
+    // MediaPipe (seguimiento de la mano) pesa unos 23 MB: se guarda al usarlo, no al instalar.
+    ...walk(join(lab, 'vendor'), ['.mjs', '.woff2', '.woff', '.sf2', '.js']).filter((f) => !f.includes(`${sep}mediapipe${sep}`)),
+    // Tipografías incluidas (Inter y JetBrains Mono, licencia OFL).
+    ...['inter.woff2', 'jetbrains-mono.woff2'].map(f => join(lab, 'assets', 'fonts', f)),
     ...walk(join(ROOT, 'src'), ['.js']),
   ];
   return files

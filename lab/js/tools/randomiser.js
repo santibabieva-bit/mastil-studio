@@ -123,7 +123,7 @@ function mount(root, ctx) {
     clear(result);
     riffScore?.destroy();
     const stage = h('div');
-    riffScore = createScore(stage, { stave: 'scoretab', onPlaying: (on) => engine.notePlaying('randomiser', on) });
+    riffScore = createScore(stage, { onPlaying: (on) => engine.notePlaying('randomiser', on) });
     result.append(
       h('h2', {}, 'Tu riff'),
       scoreToolbar(riffScore, { playback: true, stave: true }),

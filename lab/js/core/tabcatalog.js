@@ -6765,5 +6765,3805 @@ export const TAB_TOPICS = [
         "group": "Avanzado · Solo"
       }
     ]
+  },
+  {
+    "id": "caged-molly",
+    "folder": "caged-molly",
+    "title": "CAGED con Molly Miller",
+    "group": "practice",
+    "icon": "🎸",
+    "summary": "Pickup Music · Seis niveles de CAGED con ejercicios, jams y piezas de repertorio de Molly Miller.",
+    "intro": "Elige nivel y día o pieza. Las versiones Play-Along son partituras para tocar encima. Ajusta la velocidad y repite los compases que quieras practicar.",
+    "items": [
+      {
+        "id": "n1-d1-02",
+        "n": 1,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "02 · Ej. 1 · Strum the shapes",
+        "file": "./assets/caged-molly/n1-d1-02.musicxml",
+        "sha1": "2f3e1cd519ed8fa62d85069dc8d2635411f8dec1"
+      },
+      {
+        "id": "n1-d1-02-play",
+        "n": 2,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "02 · Ej. 1 · Strum the shapes · Play-Along",
+        "file": "./assets/caged-molly/n1-d1-02-play.musicxml",
+        "sha1": "5a23966afa3c9c18153a81f2bf68cc2b5269b9bb"
+      },
+      {
+        "id": "n1-d1-03",
+        "n": 3,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "03 · Ej. 2 · Play the roots",
+        "file": "./assets/caged-molly/n1-d1-03.musicxml",
+        "sha1": "f826e2cecda31a5d33267cb96c4e542c409a79f2"
+      },
+      {
+        "id": "n1-d1-03-play",
+        "n": 4,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "03 · Ej. 2 · Play the roots · Play-Along",
+        "file": "./assets/caged-molly/n1-d1-03-play.musicxml",
+        "sha1": "a407dfb5a43dc9d0b05326b07f372fd3d4a2b079"
+      },
+      {
+        "id": "n1-d1-04",
+        "n": 5,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "04 · Jam",
+        "file": "./assets/caged-molly/n1-d1-04.musicxml",
+        "sha1": "2406717d56e5b7d19c0dafe9e08c71eedace32d9"
+      },
+      {
+        "id": "n1-d1-04-play",
+        "n": 6,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 1 - Get to know CAGED",
+        "label": "04 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d1-04-play.musicxml",
+        "sha1": "22395247d0deb0677b8d013de2ebd67c0e39343e"
+      },
+      {
+        "id": "n1-d2-02",
+        "n": 7,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "02 · Ej. 1 · Play it and say it",
+        "file": "./assets/caged-molly/n1-d2-02.musicxml",
+        "sha1": "b0953ac8069cb5bc0c6dcf24e3cacbf353ce551a"
+      },
+      {
+        "id": "n1-d2-02-play",
+        "n": 8,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "02 · Ej. 1 · Play it and say it · Play-Along",
+        "file": "./assets/caged-molly/n1-d2-02-play.musicxml",
+        "sha1": "af789695a6b69f27a6d645ded0f6accc59fdaf00"
+      },
+      {
+        "id": "n1-d2-03",
+        "n": 9,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "03 · Ej. 2 · Play and say - Full shape",
+        "file": "./assets/caged-molly/n1-d2-03.musicxml",
+        "sha1": "83903088310275b304e0bbb347f0d1bff9c5c82b"
+      },
+      {
+        "id": "n1-d2-03-play",
+        "n": 10,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "03 · Ej. 2 · Play and say - Full shape · Play-Along",
+        "file": "./assets/caged-molly/n1-d2-03-play.musicxml",
+        "sha1": "1afaf443353f1a550616621ed2fb8ca91db70cff"
+      },
+      {
+        "id": "n1-d2-04",
+        "n": 11,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "04 · Ej. 3 · Major pentatonic scale",
+        "file": "./assets/caged-molly/n1-d2-04.musicxml",
+        "sha1": "2b616ca9aa17483836e8ad564e75f2a99fb06330"
+      },
+      {
+        "id": "n1-d2-04-play",
+        "n": 12,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "04 · Ej. 3 · Major pentatonic scale · Play-Along",
+        "file": "./assets/caged-molly/n1-d2-04-play.musicxml",
+        "sha1": "21960388cbb07bcfeb34180cfc07be6cc8b8ca83"
+      },
+      {
+        "id": "n1-d2-05",
+        "n": 13,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n1-d2-05.musicxml",
+        "sha1": "c2a426457d93b44934c23d44deaada8476c872f3"
+      },
+      {
+        "id": "n1-d2-05-play",
+        "n": 14,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 2 - C shape",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d2-05-play.musicxml",
+        "sha1": "41553a72a66c3583c3a8d9f77fc379eecdcb7242"
+      },
+      {
+        "id": "n1-d3-02",
+        "n": 15,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "02 · Ej. 1 · Play and say the chord tones",
+        "file": "./assets/caged-molly/n1-d3-02.musicxml",
+        "sha1": "55619fc7d047f3b64f78584e454357ac61d70ca5"
+      },
+      {
+        "id": "n1-d3-02-play",
+        "n": 16,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "02 · Ej. 1 · Play and say the chord tones · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-02-play.musicxml",
+        "sha1": "77bc1438aa624d85de11ef4ca0e2e5f6b8426ef2"
+      },
+      {
+        "id": "n1-d3-03",
+        "n": 17,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "03 · Ej. 2 · Play it and say it - full shape",
+        "file": "./assets/caged-molly/n1-d3-03.musicxml",
+        "sha1": "9a8243c5ad84a3045c2d633cb7cc67f22a656099"
+      },
+      {
+        "id": "n1-d3-03-play",
+        "n": 18,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "03 · Ej. 2 · Play it and say it - full shape · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-03-play.musicxml",
+        "sha1": "345d7aa45fd7869ce9ab09f01a686980fe2d627e"
+      },
+      {
+        "id": "n1-d3-04",
+        "n": 19,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "04 · Ej. 3 · Major pentatonic scale",
+        "file": "./assets/caged-molly/n1-d3-04.musicxml",
+        "sha1": "6349d8c953280e73a5ab600f985dfedaa0738b5d"
+      },
+      {
+        "id": "n1-d3-04-play",
+        "n": 20,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "04 · Ej. 3 · Major pentatonic scale · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-04-play.musicxml",
+        "sha1": "7b719b07f6b6534faac97d9cd4a2637f4077ff1c"
+      },
+      {
+        "id": "n1-d3-05",
+        "n": 21,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n1-d3-05.musicxml",
+        "sha1": "7e72a5d3f981104076611ac34d85b12f4e3e02d7"
+      },
+      {
+        "id": "n1-d3-05-play",
+        "n": 22,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 3 - A shape",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-05-play.musicxml",
+        "sha1": "5d76b605e645d2b6f49cc4c3dde9e81ba0351a94"
+      },
+      {
+        "id": "n1-d4-02",
+        "n": 23,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "02 · Ej. 1 · Up and down both shapes",
+        "file": "./assets/caged-molly/n1-d4-02.musicxml",
+        "sha1": "bcbe6e24e8c459417854ff7b0997ea3487d31028"
+      },
+      {
+        "id": "n1-d4-02-play",
+        "n": 24,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "02 · Ej. 1 · Up and down both shapes · Play-Along",
+        "file": "./assets/caged-molly/n1-d4-02-play.musicxml",
+        "sha1": "6a59c9a36f15cca2816e9a09f7d1877848e96732"
+      },
+      {
+        "id": "n1-d4-03",
+        "n": 25,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "03 · Ej. 2 · Up C, down A",
+        "file": "./assets/caged-molly/n1-d4-03.musicxml",
+        "sha1": "dcc28c875d88e8a49ecf2e2e4078fb8c5c0b3eaf"
+      },
+      {
+        "id": "n1-d4-03-play",
+        "n": 26,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "03 · Ej. 2 · Up C, down A · Play-Along",
+        "file": "./assets/caged-molly/n1-d4-03-play.musicxml",
+        "sha1": "83a9013c5a25328571805bd37bf411c1f290db4f"
+      },
+      {
+        "id": "n1-d4-04",
+        "n": 27,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "04 · Ej. 3 · Lick",
+        "file": "./assets/caged-molly/n1-d4-04.musicxml",
+        "sha1": "27a7e858701d80375650897c92dceb5353e5d233"
+      },
+      {
+        "id": "n1-d4-04-play",
+        "n": 28,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "04 · Ej. 3 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n1-d4-04-play.musicxml",
+        "sha1": "888113adcc660b85f1b13dad141f4d9182f547dd"
+      },
+      {
+        "id": "n1-d4-05",
+        "n": 29,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n1-d4-05.musicxml",
+        "sha1": "60d2d096835153e0634b70432748f41eaedd26f0"
+      },
+      {
+        "id": "n1-d4-05-play",
+        "n": 30,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 4 - Connecting C and A – Chord tones",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d4-05-play.musicxml",
+        "sha1": "f9eb6da63f53cd17a784d2dda19c817a75d9b662"
+      },
+      {
+        "id": "n1-d5-02",
+        "n": 31,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "02 · Ej. 1 · Up and down both shapes",
+        "file": "./assets/caged-molly/n1-d5-02.musicxml",
+        "sha1": "2850f20854cc6ed6c72e36ac0d0806ebfdd027de"
+      },
+      {
+        "id": "n1-d5-02-play",
+        "n": 32,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "02 · Ej. 1 · Up and down both shapes · Play-Along",
+        "file": "./assets/caged-molly/n1-d5-02-play.musicxml",
+        "sha1": "2f4e4219f4e56913954fb78c0d757b7a73515c82"
+      },
+      {
+        "id": "n1-d5-03",
+        "n": 33,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "03 · Ej. 2 · Up C, down A",
+        "file": "./assets/caged-molly/n1-d5-03.musicxml",
+        "sha1": "a91f9b33b3e115e646d8e9eebd4a355ee463746e"
+      },
+      {
+        "id": "n1-d5-03-play",
+        "n": 34,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "03 · Ej. 2 · Up C, down A · Play-Along",
+        "file": "./assets/caged-molly/n1-d5-03-play.musicxml",
+        "sha1": "0ae7f28851f0618f218eca17ae2d0684bd973d93"
+      },
+      {
+        "id": "n1-d5-04",
+        "n": 35,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "04 · Lick",
+        "file": "./assets/caged-molly/n1-d5-04.musicxml",
+        "sha1": "4452a78abf23530a4e465bd9e9c6d23c7a936370"
+      },
+      {
+        "id": "n1-d5-04-play",
+        "n": 36,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "04 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n1-d5-04-play.musicxml",
+        "sha1": "2a1bcfe485003cac114d701b69808f8a3d6b5d7c"
+      },
+      {
+        "id": "n1-d5-05",
+        "n": 37,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n1-d5-05.musicxml",
+        "sha1": "fc793c6f58b173710310bdcc02cb5a26b9fa5106"
+      },
+      {
+        "id": "n1-d5-05-play",
+        "n": 38,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 5 - Connecting C and A – Pentatonic",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d5-05-play.musicxml",
+        "sha1": "9dbe226cf120153fd3aa92be2087108c7e082ea7"
+      },
+      {
+        "id": "n1-d6-02",
+        "n": 39,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "02 · Ej. 1 · Major pentatonic",
+        "file": "./assets/caged-molly/n1-d6-02.musicxml",
+        "sha1": "3335900d23042029968ca9f30b5c88b558fc1352"
+      },
+      {
+        "id": "n1-d6-02-play",
+        "n": 40,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "02 · Ej. 1 · Major pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n1-d6-02-play.musicxml",
+        "sha1": "5d4ad805d63b77aea7e8952b3c57d30c79af6f48"
+      },
+      {
+        "id": "n1-d6-03",
+        "n": 41,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "03 · Ej. 2 · Lick",
+        "file": "./assets/caged-molly/n1-d6-03.musicxml",
+        "sha1": "8248932c77455bbbbe1cc87b7553e945dc557029"
+      },
+      {
+        "id": "n1-d6-03-play",
+        "n": 42,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "03 · Ej. 2 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n1-d6-03-play.musicxml",
+        "sha1": "8fd0783006d63cf7a196730a20dc11faac54af6f"
+      },
+      {
+        "id": "n1-d6-04",
+        "n": 43,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "04 · Ej. 3 · Lick",
+        "file": "./assets/caged-molly/n1-d6-04.musicxml",
+        "sha1": "f519f22a13cc4f2ed05e6b7de6bb3c0252c90445"
+      },
+      {
+        "id": "n1-d6-04-play",
+        "n": 44,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "04 · Ej. 3 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n1-d6-04-play.musicxml",
+        "sha1": "de8aae495e8820aead818432fb9248796aac4134"
+      },
+      {
+        "id": "n1-d6-05",
+        "n": 45,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n1-d6-05.musicxml",
+        "sha1": "0b812a18d5d1217b71de8da09a08ef731105eb31"
+      },
+      {
+        "id": "n1-d6-05-play",
+        "n": 46,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 6 - Connecting C and A in a new key",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d6-05-play.musicxml",
+        "sha1": "a5213a58f8db6443b5d2adfe6bab290fe4b3b806"
+      },
+      {
+        "id": "n1-d7-01",
+        "n": 47,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout",
+        "file": "./assets/caged-molly/n1-d7-01.musicxml",
+        "sha1": "3ca7bf17b7fdf41765ae7187f9fdcdcded8932c7"
+      },
+      {
+        "id": "n1-p1-02",
+        "n": 48,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 1 - The CAGED Song",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n1-p1-02.musicxml",
+        "sha1": "a91ef4ca08ed7b9f8068ed5a325280886fc07de9"
+      },
+      {
+        "id": "n1-p1-03",
+        "n": 49,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 1 - The CAGED Song",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p1-03.musicxml",
+        "sha1": "021e59f52b95c1c026ce664c7707c2f83a44bda1"
+      },
+      {
+        "id": "n1-p2-02",
+        "n": 50,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 2 - spACe",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n1-p2-02.musicxml",
+        "sha1": "881497374c0635751cb372e6186425a6aeaaa82d"
+      },
+      {
+        "id": "n1-p2-03",
+        "n": 51,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 2 - spACe",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p2-03.musicxml",
+        "sha1": "164069d93e4692d5255b0e33640dd8c35f59f6da"
+      },
+      {
+        "id": "n1-p3-02",
+        "n": 52,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 3 - Whenever You Call",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n1-p3-02.musicxml",
+        "sha1": "0a3cd892f4ea4bb848d36e79dedc7d8eaae44afc"
+      },
+      {
+        "id": "n1-p3-03",
+        "n": 53,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 3 - Whenever You Call",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p3-03.musicxml",
+        "sha1": "33a69ff9bc29e470913406462a4c9bfd5f3fdbba"
+      },
+      {
+        "id": "n1-p4-02",
+        "n": 54,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 4 - Off and On",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n1-p4-02.musicxml",
+        "sha1": "29ea779041caa0b70e8ae4d9a3974cb34afdacf2"
+      },
+      {
+        "id": "n1-p4-03",
+        "n": 55,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 4 - Off and On",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p4-03.musicxml",
+        "sha1": "2ddfbc47eaa4200e6f92fa33e17f5bdcc2f5b144"
+      },
+      {
+        "id": "n1-p5-02",
+        "n": 56,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 5 - Who Dis",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n1-p5-02.musicxml",
+        "sha1": "26d8acaef9212631f1beb4e9c41301113671c006"
+      },
+      {
+        "id": "n1-p5-03",
+        "n": 57,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 5 - Who Dis",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p5-03.musicxml",
+        "sha1": "503c850848b2a4c9ef34ef67e288fe23be15a2c5"
+      },
+      {
+        "id": "n1-p6-03",
+        "n": 58,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "03 · Lick 1 C-hicago",
+        "file": "./assets/caged-molly/n1-p6-03.musicxml",
+        "sha1": "b4b0593ab9da55d6a96445265e1c025f3ce6e979"
+      },
+      {
+        "id": "n1-p6-04",
+        "n": 59,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "04 · Lick 2 Chic-A-go",
+        "file": "./assets/caged-molly/n1-p6-04.musicxml",
+        "sha1": "ba99de298862e730242348361308d3a1185e1318"
+      },
+      {
+        "id": "n1-p6-05",
+        "n": 60,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "05 · Lick 3 Chica-G-o",
+        "file": "./assets/caged-molly/n1-p6-05.musicxml",
+        "sha1": "8698354976d630517d0da7be8df3a11293543bea"
+      },
+      {
+        "id": "n1-p6-06",
+        "n": 61,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "06 · Lick 4 Jumps in E",
+        "file": "./assets/caged-molly/n1-p6-06.musicxml",
+        "sha1": "6edb529982e1840b35f600e3fa89b06e50cc6308"
+      },
+      {
+        "id": "n1-p6-07",
+        "n": 62,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "07 · Lick 5 D-shape octaves",
+        "file": "./assets/caged-molly/n1-p6-07.musicxml",
+        "sha1": "769199adddf851e00e08dfb599c752a4cbf0e30f"
+      },
+      {
+        "id": "n1-p6-08",
+        "n": 63,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "08 · Lick 6 C what happens",
+        "file": "./assets/caged-molly/n1-p6-08.musicxml",
+        "sha1": "20366e1421b7e02e95242cbfaa69b55976a2d739"
+      },
+      {
+        "id": "n1-p6-09",
+        "n": 64,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 6 - Chicago",
+        "label": "09 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p6-09.musicxml",
+        "sha1": "793c44a4bcf4dbd312e69df3c2295e424235f714"
+      },
+      {
+        "id": "n1-p7-03",
+        "n": 65,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "03 · Lick 1 C-shape starter",
+        "file": "./assets/caged-molly/n1-p7-03.musicxml",
+        "sha1": "be40cb4979fc5405d7e882f1b1fd10dfebccb0ad"
+      },
+      {
+        "id": "n1-p7-04",
+        "n": 66,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "04 · Lick 2 A-shape bar",
+        "file": "./assets/caged-molly/n1-p7-04.musicxml",
+        "sha1": "2778a698a7edb51c61118120e895609550da32be"
+      },
+      {
+        "id": "n1-p7-05",
+        "n": 67,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "05 · Lick 3 G-shape doubler",
+        "file": "./assets/caged-molly/n1-p7-05.musicxml",
+        "sha1": "9995350c9c45f68140182d3d268f550fb7730140"
+      },
+      {
+        "id": "n1-p7-06",
+        "n": 68,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "06 · Lick 4 Full E bar",
+        "file": "./assets/caged-molly/n1-p7-06.musicxml",
+        "sha1": "25cdfd72e6dac20dc29850ca4f5b7b17e11beaa9"
+      },
+      {
+        "id": "n1-p7-07",
+        "n": 69,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "07 · Lick 5 D-shape squeezer",
+        "file": "./assets/caged-molly/n1-p7-07.musicxml",
+        "sha1": "0edbd0897cf80211c178bd16413b0776ce1a0564"
+      },
+      {
+        "id": "n1-p7-08",
+        "n": 70,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "08 · Lick 6 C-shape bar chord",
+        "file": "./assets/caged-molly/n1-p7-08.musicxml",
+        "sha1": "abb5732890ced9aaecdf2bdc6674328d0dbf943b"
+      },
+      {
+        "id": "n1-p7-09",
+        "n": 71,
+        "level": "Nivel 1 · Formas C y A",
+        "group": "Pieza 7 - Strummin' in a CAGE",
+        "label": "09 · Interpretación completa",
+        "file": "./assets/caged-molly/n1-p7-09.musicxml",
+        "sha1": "0fbd0c98371a5b375b83b8215b60e7388418761f"
+      },
+      {
+        "id": "n2-d1-02",
+        "n": 72,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "02 · Ej. 1 · Chord tones",
+        "file": "./assets/caged-molly/n2-d1-02.musicxml",
+        "sha1": "62cf8acea672a4230fcb52ac763a5c3846001a9b"
+      },
+      {
+        "id": "n2-d1-02-play",
+        "n": 73,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "02 · Ej. 1 · Chord tones · Play-Along",
+        "file": "./assets/caged-molly/n2-d1-02-play.musicxml",
+        "sha1": "31e47d1d87d322f82a0fe74d3924a1aa91b96bd4"
+      },
+      {
+        "id": "n2-d1-03",
+        "n": 74,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "03 · Ej. 2 · Pentatonic",
+        "file": "./assets/caged-molly/n2-d1-03.musicxml",
+        "sha1": "ea85f8cf31920a1b6539862a76f5c28946ba4654"
+      },
+      {
+        "id": "n2-d1-03-play",
+        "n": 75,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "03 · Ej. 2 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d1-03-play.musicxml",
+        "sha1": "18a8ef12ddeb88d77a339138976db04b56310293"
+      },
+      {
+        "id": "n2-d1-04",
+        "n": 76,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "04 · Ej. 3 · Adding musicality to pentatonic",
+        "file": "./assets/caged-molly/n2-d1-04.musicxml",
+        "sha1": "28b996bc6bd2c909356cc4e03a03c7ee09d113cc"
+      },
+      {
+        "id": "n2-d1-04-play",
+        "n": 77,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "04 · Ej. 3 · Adding musicality to pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d1-04-play.musicxml",
+        "sha1": "1c6079351cbb795ff094f5913ca39102fd326fb2"
+      },
+      {
+        "id": "n2-d1-05",
+        "n": 78,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n2-d1-05.musicxml",
+        "sha1": "f8fb23eecb82209bbd70b107d055f61a02a35a09"
+      },
+      {
+        "id": "n2-d1-05-play",
+        "n": 79,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 1 - G shape",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d1-05-play.musicxml",
+        "sha1": "b1a09e35188368c313c9f7557b6090805572ebee"
+      },
+      {
+        "id": "n2-d2-02",
+        "n": 80,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "02 · Ej. 1 · Chord tones",
+        "file": "./assets/caged-molly/n2-d2-02.musicxml",
+        "sha1": "e935fbf781767cb1369e73fddd15d81394f013a2"
+      },
+      {
+        "id": "n2-d2-02-play",
+        "n": 81,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "02 · Ej. 1 · Chord tones · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-02-play.musicxml",
+        "sha1": "dde477521166f50bea1678e4abce5efcdcc78e51"
+      },
+      {
+        "id": "n2-d2-03",
+        "n": 82,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "03 · Ej. 2 · Pentatonic",
+        "file": "./assets/caged-molly/n2-d2-03.musicxml",
+        "sha1": "3334216de42dbdb8bb6f794b2e149a38699b277a"
+      },
+      {
+        "id": "n2-d2-03-play",
+        "n": 83,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "03 · Ej. 2 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-03-play.musicxml",
+        "sha1": "bce93a1979452a0cd26b70c32c602ac177798882"
+      },
+      {
+        "id": "n2-d2-04",
+        "n": 84,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "04 · Ej. 3 · Adding musicality to pentatonic",
+        "file": "./assets/caged-molly/n2-d2-04.musicxml",
+        "sha1": "98bc5cca596ef7e68f9da5c3683f7f6b8f05e050"
+      },
+      {
+        "id": "n2-d2-04-play",
+        "n": 85,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "04 · Ej. 3 · Adding musicality to pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-04-play.musicxml",
+        "sha1": "760a2a0bc4e7918658ff4d94e78fd36f976bd37a"
+      },
+      {
+        "id": "n2-d2-05",
+        "n": 86,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n2-d2-05.musicxml",
+        "sha1": "6e74c6cdb5750ae10f8ad6b8cffa974b96662b39"
+      },
+      {
+        "id": "n2-d2-05-play",
+        "n": 87,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 2 - E shape",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-05-play.musicxml",
+        "sha1": "15a9e2e04ff02d51f8ff3686549119032be928ed"
+      },
+      {
+        "id": "n2-d3-02",
+        "n": 88,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "02 · Ej. 1 · Up and down chord tones",
+        "file": "./assets/caged-molly/n2-d3-02.musicxml",
+        "sha1": "de15bf310ea5c6e794f6a1fcfd05e7d13ab2d32f"
+      },
+      {
+        "id": "n2-d3-02-play",
+        "n": 89,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "02 · Ej. 1 · Up and down chord tones · Play-Along",
+        "file": "./assets/caged-molly/n2-d3-02-play.musicxml",
+        "sha1": "a661889e891a3a44e591230fbb1c741cb1c9d7fa"
+      },
+      {
+        "id": "n2-d3-03",
+        "n": 90,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "03 · Ej. 2 · Up and down pentatonic",
+        "file": "./assets/caged-molly/n2-d3-03.musicxml",
+        "sha1": "7d9f595ca2a480a649f228607df39d6bba943026"
+      },
+      {
+        "id": "n2-d3-03-play",
+        "n": 91,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "03 · Ej. 2 · Up and down pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d3-03-play.musicxml",
+        "sha1": "9eae81b6e174a232b270fff80f120080330e5911"
+      },
+      {
+        "id": "n2-d3-04",
+        "n": 92,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "04 · Ej. 3 · Add musicality",
+        "file": "./assets/caged-molly/n2-d3-04.musicxml",
+        "sha1": "3898ca1f4a975f2037eb04da3733519b3bc2a380"
+      },
+      {
+        "id": "n2-d3-04-play",
+        "n": 93,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "04 · Ej. 3 · Add musicality · Play-Along",
+        "file": "./assets/caged-molly/n2-d3-04-play.musicxml",
+        "sha1": "b35bcf67f9c5a875c81343dfc1c1016c5d8b9ee5"
+      },
+      {
+        "id": "n2-d3-05",
+        "n": 94,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n2-d3-05.musicxml",
+        "sha1": "31a15753530f7b90b7efd50ce37a3fc7f7035421"
+      },
+      {
+        "id": "n2-d3-05-play",
+        "n": 95,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 3 - Connecting G and E shapes",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d3-05-play.musicxml",
+        "sha1": "db88fac87dfe3211539d0a5d480b6d11a9ef9039"
+      },
+      {
+        "id": "n2-d4-02",
+        "n": 96,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "02 · Ej. 1 · Chord tones",
+        "file": "./assets/caged-molly/n2-d4-02.musicxml",
+        "sha1": "248be10609411cd9d5d69cf824dac89e5ad9b206"
+      },
+      {
+        "id": "n2-d4-02-play",
+        "n": 97,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "02 · Ej. 1 · Chord tones · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-02-play.musicxml",
+        "sha1": "dde477521166f50bea1678e4abce5efcdcc78e51"
+      },
+      {
+        "id": "n2-d4-03",
+        "n": 98,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "03 · Ej. 2 · Pentatonic",
+        "file": "./assets/caged-molly/n2-d4-03.musicxml",
+        "sha1": "2f82dc94b712e8c7490b6beebeb011f55b23a634"
+      },
+      {
+        "id": "n2-d4-03-play",
+        "n": 99,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "03 · Ej. 2 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-03-play.musicxml",
+        "sha1": "bce93a1979452a0cd26b70c32c602ac177798882"
+      },
+      {
+        "id": "n2-d4-04",
+        "n": 100,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "04 · Ej. 3 · Lick",
+        "file": "./assets/caged-molly/n2-d4-04.musicxml",
+        "sha1": "6da87e5eee12db4504c3734387876b7e13049f00"
+      },
+      {
+        "id": "n2-d4-04-play",
+        "n": 101,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "04 · Ej. 3 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n2-d4-04-play.musicxml",
+        "sha1": "7a28952642723353d93ca32ff3b5b900a935ae7a"
+      },
+      {
+        "id": "n2-d4-05",
+        "n": 102,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n2-d4-05.musicxml",
+        "sha1": "781f520ac369ddd5cdbafde60454df5df63932d3"
+      },
+      {
+        "id": "n2-d4-05-play",
+        "n": 103,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 4 - D shape",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-05-play.musicxml",
+        "sha1": "15a9e2e04ff02d51f8ff3686549119032be928ed"
+      },
+      {
+        "id": "n2-d5-02",
+        "n": 104,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "02 · Ej. 1 · Chord tones",
+        "file": "./assets/caged-molly/n2-d5-02.musicxml",
+        "sha1": "2af35ade84e06140425fa4b31556b83283707351"
+      },
+      {
+        "id": "n2-d5-02-play",
+        "n": 105,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "02 · Ej. 1 · Chord tones · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-02-play.musicxml",
+        "sha1": "dde477521166f50bea1678e4abce5efcdcc78e51"
+      },
+      {
+        "id": "n2-d5-03",
+        "n": 106,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "03 · Ej. 2 · Pentatonic",
+        "file": "./assets/caged-molly/n2-d5-03.musicxml",
+        "sha1": "e3f48e29de35911b860369e368bf34a2b4e2819a"
+      },
+      {
+        "id": "n2-d5-03-play",
+        "n": 107,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "03 · Ej. 2 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-03-play.musicxml",
+        "sha1": "bce93a1979452a0cd26b70c32c602ac177798882"
+      },
+      {
+        "id": "n2-d5-04",
+        "n": 108,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "04 · Ej. 3 · Lick 1",
+        "file": "./assets/caged-molly/n2-d5-04.musicxml",
+        "sha1": "886ec9ae0c5bccc07c1cdde0c6ba927fe87c90d9"
+      },
+      {
+        "id": "n2-d5-04-play",
+        "n": 109,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "04 · Ej. 3 · Lick 1 · Play-Along",
+        "file": "./assets/caged-molly/n2-d5-04-play.musicxml",
+        "sha1": "112352133fca29e6b3ee72606cd2c66f14a8bdaf"
+      },
+      {
+        "id": "n2-d5-05",
+        "n": 110,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "05 · Ej. 4 · Lick 2",
+        "file": "./assets/caged-molly/n2-d5-05.musicxml",
+        "sha1": "8ec45e3e14417d8b4ac0d828376e8b62e2b2014a"
+      },
+      {
+        "id": "n2-d5-05-play",
+        "n": 111,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "05 · Ej. 4 · Lick 2 · Play-Along",
+        "file": "./assets/caged-molly/n2-d5-05-play.musicxml",
+        "sha1": "0845427ce8b55617d100581fde2a24bdb7b5715b"
+      },
+      {
+        "id": "n2-d5-06",
+        "n": 112,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "06 · Jam",
+        "file": "./assets/caged-molly/n2-d5-06.musicxml",
+        "sha1": "0ca4d7e32d0be516b87218b79a19c5c6b9a1cd62"
+      },
+      {
+        "id": "n2-d5-06-play",
+        "n": 113,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 5 - Connecting E and D shapes",
+        "label": "06 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-05-play.musicxml",
+        "sha1": "15a9e2e04ff02d51f8ff3686549119032be928ed"
+      },
+      {
+        "id": "n2-d6-02",
+        "n": 114,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "02 · Ej. 1 · Roots all positions",
+        "file": "./assets/caged-molly/n2-d6-02.musicxml",
+        "sha1": "0420414109ca6930af25c05db872df279035ba74"
+      },
+      {
+        "id": "n2-d6-02-play",
+        "n": 115,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "02 · Ej. 1 · Roots all positions · Play-Along",
+        "file": "./assets/caged-molly/n2-d6-02-play.musicxml",
+        "sha1": "9d197222d59f527de3c6521744f1d4f147eab547"
+      },
+      {
+        "id": "n2-d6-03",
+        "n": 116,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "03 · Ej. 2 · Pentatonic all positions",
+        "file": "./assets/caged-molly/n2-d6-03.musicxml",
+        "sha1": "f36843969562317fee5b92b4a367c023de66e1dc"
+      },
+      {
+        "id": "n2-d6-03-play",
+        "n": 117,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "03 · Ej. 2 · Pentatonic all positions · Play-Along",
+        "file": "./assets/caged-molly/n2-d6-03-play.musicxml",
+        "sha1": "0798e84e4bd25377e21936b113827042b9ebf472"
+      },
+      {
+        "id": "n2-d6-04",
+        "n": 118,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "04 · Ej. 3 · Slide lick jam",
+        "file": "./assets/caged-molly/n2-d6-04.musicxml",
+        "sha1": "b80c7e419ccffbe205c12112d9ff7110b310867e"
+      },
+      {
+        "id": "n2-d6-04-play",
+        "n": 119,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "04 · Ej. 3 · Slide lick jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d6-04-play.musicxml",
+        "sha1": "1701e2df8ebff8254370b29a15bafd9ee4d090af"
+      },
+      {
+        "id": "n2-d6-05",
+        "n": 120,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n2-d6-05.musicxml",
+        "sha1": "40ce388a6a9631b57adc774be396edca79c5fef8"
+      },
+      {
+        "id": "n2-d6-05-play",
+        "n": 121,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 6 - Connecting all shapes",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d1-05-play.musicxml",
+        "sha1": "b1a09e35188368c313c9f7557b6090805572ebee"
+      },
+      {
+        "id": "n2-d7-01",
+        "n": 122,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout",
+        "file": "./assets/caged-molly/n2-d7-01.musicxml",
+        "sha1": "1d0cbaa758b701406424a87e8244dd663527ee66"
+      },
+      {
+        "id": "n2-d7-01-play",
+        "n": 123,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout · Play-Along",
+        "file": "./assets/caged-molly/n2-d7-01-play.musicxml",
+        "sha1": "a6fa582cc7cf7aca4fd38e931f60cb13f4eea28d"
+      },
+      {
+        "id": "n2-p1-02",
+        "n": 124,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 1 - Princess of Pasadena",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n2-p1-02.musicxml",
+        "sha1": "4f20ec7a33ec06b3eb0dba777492b5ccbff67629"
+      },
+      {
+        "id": "n2-p1-03",
+        "n": 125,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 1 - Princess of Pasadena",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p1-03.musicxml",
+        "sha1": "c4db9aeb942b001f99b879ec988d69e8c6516ed0"
+      },
+      {
+        "id": "n2-p2-02",
+        "n": 126,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 2 - Purple CAGED",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n2-p2-02.musicxml",
+        "sha1": "cf4535d47af1eb244dba2b1d3a39ba4676b1b3c3"
+      },
+      {
+        "id": "n2-p2-03",
+        "n": 127,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 2 - Purple CAGED",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p2-03.musicxml",
+        "sha1": "acf9e1032549e3306b76c2de1175f2199bd57c57"
+      },
+      {
+        "id": "n2-p3-02",
+        "n": 128,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 3 - The CAGED Song (in D)",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n2-p3-02.musicxml",
+        "sha1": "467c5a2a0dd75e76ddf08ea7569bdcc7e89bcf8b"
+      },
+      {
+        "id": "n2-p3-03",
+        "n": 129,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 3 - The CAGED Song (in D)",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p3-03.musicxml",
+        "sha1": "079f3185d04e17045ac6ad6598182066483b4ebb"
+      },
+      {
+        "id": "n2-p4-03",
+        "n": 130,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "03 · Lick 1 Engage syncopator",
+        "file": "./assets/caged-molly/n2-p4-03.musicxml",
+        "sha1": "4baa4b3c1aaa950162cc06395b0f87c0bfea5931"
+      },
+      {
+        "id": "n2-p4-04",
+        "n": 131,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "04 · Lick 2 The C-nycopator",
+        "file": "./assets/caged-molly/n2-p4-04.musicxml",
+        "sha1": "c636c2618b77c19acfab90013b0a7b30a36a3eed"
+      },
+      {
+        "id": "n2-p4-05",
+        "n": 132,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "05 · Lick 3 G shape",
+        "file": "./assets/caged-molly/n2-p4-05.musicxml",
+        "sha1": "3b992ba85d92559652cdd2553b99246239554f74"
+      },
+      {
+        "id": "n2-p4-06",
+        "n": 133,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "06 · Lick 4 E shape",
+        "file": "./assets/caged-molly/n2-p4-06.musicxml",
+        "sha1": "a1645843a721fd8bf94802eed60391d5946cfc8a"
+      },
+      {
+        "id": "n2-p4-07",
+        "n": 134,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "07 · Lick 5 D shape",
+        "file": "./assets/caged-molly/n2-p4-07.musicxml",
+        "sha1": "fa788279a84cce0d1696dbbb406ae625acdcd47c"
+      },
+      {
+        "id": "n2-p4-08",
+        "n": 135,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "08 · Lick 6 C shape",
+        "file": "./assets/caged-molly/n2-p4-08.musicxml",
+        "sha1": "be9a6180ff656276d758c28a5645360ec4e2fbf9"
+      },
+      {
+        "id": "n2-p4-09",
+        "n": 136,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 4 - Happening",
+        "label": "09 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p4-09.musicxml",
+        "sha1": "94030f9645a984c22f4686b5ae62fb47fcf41e4a"
+      },
+      {
+        "id": "n2-p5-03",
+        "n": 137,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "03 · Lick 1 The talk back",
+        "file": "./assets/caged-molly/n2-p5-03.musicxml",
+        "sha1": "8841f4dc2336e3f92126e6d288cf4f7df02a5950"
+      },
+      {
+        "id": "n2-p5-04",
+        "n": 138,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "04 · Lick 2 Smooth landings",
+        "file": "./assets/caged-molly/n2-p5-04.musicxml",
+        "sha1": "e24b20017dbd95e030f62f64a8262a01f34cf75d"
+      },
+      {
+        "id": "n2-p5-05",
+        "n": 139,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "05 · Lick 3 Bluesy glide-up",
+        "file": "./assets/caged-molly/n2-p5-05.musicxml",
+        "sha1": "40adbe5890a07afe5d38799ffb1f198b171c177c"
+      },
+      {
+        "id": "n2-p5-06",
+        "n": 140,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "06 · Lick 4 The butter note",
+        "file": "./assets/caged-molly/n2-p5-06.musicxml",
+        "sha1": "ce2946325bd0a3686a2ad7ce0a207214d930ec5f"
+      },
+      {
+        "id": "n2-p5-07",
+        "n": 141,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "07 · Lick 5 A pinch of attitude",
+        "file": "./assets/caged-molly/n2-p5-07.musicxml",
+        "sha1": "672fc5cfc1a627ee2a6e3ee5317eeb6cf3fad695"
+      },
+      {
+        "id": "n2-p5-08",
+        "n": 142,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 5 - King of Colorado",
+        "label": "08 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p5-08.musicxml",
+        "sha1": "f16df811aec4ab6f128a7188602d07ebca0a642f"
+      },
+      {
+        "id": "n2-p6-03",
+        "n": 143,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "03 · Lick 1 Big leaps",
+        "file": "./assets/caged-molly/n2-p6-03.musicxml",
+        "sha1": "6eb0e97b00d2a6d0304d821af9af03e1e4436425"
+      },
+      {
+        "id": "n2-p6-04",
+        "n": 144,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "04 · Lick 2 Leaping in D",
+        "file": "./assets/caged-molly/n2-p6-04.musicxml",
+        "sha1": "e610134d079572cf0894a235b8b771d6d68c7288"
+      },
+      {
+        "id": "n2-p6-05",
+        "n": 145,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "05 · Lick 3 Big C leaps",
+        "file": "./assets/caged-molly/n2-p6-05.musicxml",
+        "sha1": "279adfffcc907f8ccd1a303c2247f9d20a720716"
+      },
+      {
+        "id": "n2-p6-06",
+        "n": 146,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "06 · Lick 4 A shape octaves",
+        "file": "./assets/caged-molly/n2-p6-06.musicxml",
+        "sha1": "43e1fc2c7cfbdb73a6abe07239125818310532e5"
+      },
+      {
+        "id": "n2-p6-07",
+        "n": 147,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "07 · Lick 5 G.. that's a large leap",
+        "file": "./assets/caged-molly/n2-p6-07.musicxml",
+        "sha1": "3eb09ccf5cf10e6bd88812b20b2db6c09d9a19f9"
+      },
+      {
+        "id": "n2-p6-08",
+        "n": 148,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "08 · Lick 6 E-xtra large leaps",
+        "file": "./assets/caged-molly/n2-p6-08.musicxml",
+        "sha1": "b28c2b081c92b472d98d8b55040fefa87bd0e7f0"
+      },
+      {
+        "id": "n2-p6-09",
+        "n": 149,
+        "level": "Nivel 2 · Formas G, E y D",
+        "group": "Pieza 6 - Death to Octaves",
+        "label": "09 · Interpretación completa",
+        "file": "./assets/caged-molly/n2-p6-09.musicxml",
+        "sha1": "ab1c816677b2e41014811dafb5b6d45864b2c4f0"
+      },
+      {
+        "id": "n3-d1-02",
+        "n": 150,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "02 · Ej. 1 · Pentatonic scales",
+        "file": "./assets/caged-molly/n3-d1-02.musicxml",
+        "sha1": "44e02ab519ba17d772a466a26695d5adaade29f5"
+      },
+      {
+        "id": "n3-d1-02-play",
+        "n": 151,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "02 · Ej. 1 · Pentatonic scales · Play-Along",
+        "file": "./assets/caged-molly/n3-d1-02-play.musicxml",
+        "sha1": "44f398cd38901b6b4002d717297252ea423ecb97"
+      },
+      {
+        "id": "n3-d1-03",
+        "n": 152,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "03 · Ej. 2 · Sequence of 3 - C shape",
+        "file": "./assets/caged-molly/n3-d1-03.musicxml",
+        "sha1": "8c8af300546a5f5a8a1e8e399ab5a5dd6bfc3ce1"
+      },
+      {
+        "id": "n3-d1-03-play",
+        "n": 153,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "03 · Ej. 2 · Sequence of 3 - C shape · Play-Along",
+        "file": "./assets/caged-molly/n3-d1-03-play.musicxml",
+        "sha1": "020cb843532d5007662350d11ef9a69dc2adfca3"
+      },
+      {
+        "id": "n3-d1-04",
+        "n": 154,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "04 · Ej. 3 · Lick",
+        "file": "./assets/caged-molly/n3-d1-04.musicxml",
+        "sha1": "404abde4759e28fa8e3d0267bee20cd341bcd161"
+      },
+      {
+        "id": "n3-d1-04-play",
+        "n": 155,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "04 · Ej. 3 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n3-d1-04-play.musicxml",
+        "sha1": "615b3259fe24b3fc97f9c5dc7f821815dcc0abf7"
+      },
+      {
+        "id": "n3-d1-05",
+        "n": 156,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n3-d1-05.musicxml",
+        "sha1": "d3dcfabd72707ea37cdcd6ee72f36939a314ecfb"
+      },
+      {
+        "id": "n3-d1-05-play",
+        "n": 157,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 1 - C and A shapes (Key of F)",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d1-05-play.musicxml",
+        "sha1": "5f2c888e9197448d90fecc0c89783d0613734ee0"
+      },
+      {
+        "id": "n3-d2-02",
+        "n": 158,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "02 · Ej. 1 · Up A, down G - Pentatonic scale",
+        "file": "./assets/caged-molly/n3-d2-02.musicxml",
+        "sha1": "4fbaa3e98bfe119847fd75c950b3c9ee8b16ad40"
+      },
+      {
+        "id": "n3-d2-02-play",
+        "n": 159,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "02 · Ej. 1 · Up A, down G - Pentatonic scale · Play-Along",
+        "file": "./assets/caged-molly/n3-d2-02-play.musicxml",
+        "sha1": "e9af5db7f70538c2682bebbf7a95d8a492e6d1b3"
+      },
+      {
+        "id": "n3-d2-03",
+        "n": 160,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "03 · Ej. 2 · Sequence of 3 - A shape",
+        "file": "./assets/caged-molly/n3-d2-03.musicxml",
+        "sha1": "cc3b3c3e4e5b046da076d46f44b12091f2b4fbbe"
+      },
+      {
+        "id": "n3-d2-03-play",
+        "n": 161,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "03 · Ej. 2 · Sequence of 3 - A shape · Play-Along",
+        "file": "./assets/caged-molly/n3-d2-03-play.musicxml",
+        "sha1": "efe57e711ffe631e7cd4f3e8f02858fa44e5fb3c"
+      },
+      {
+        "id": "n3-d2-04",
+        "n": 162,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "04 · Ej. 3 · Sequence of 3 - G shape",
+        "file": "./assets/caged-molly/n3-d2-04.musicxml",
+        "sha1": "06ac0c0e4d8b4175fa8574e16085f489c05f5752"
+      },
+      {
+        "id": "n3-d2-04-play",
+        "n": 163,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "04 · Ej. 3 · Sequence of 3 - G shape · Play-Along",
+        "file": "./assets/caged-molly/n3-d2-04-play.musicxml",
+        "sha1": "5dd54b9a4386873abd84934dbce4fa801eafef9d"
+      },
+      {
+        "id": "n3-d2-05",
+        "n": 164,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "05 · Ej. 4 · Lick",
+        "file": "./assets/caged-molly/n3-d2-05.musicxml",
+        "sha1": "2b874fcea311a9fd63de57fa7bf1308efae87baa"
+      },
+      {
+        "id": "n3-d2-05-play",
+        "n": 165,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "05 · Ej. 4 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n3-d2-05-play.musicxml",
+        "sha1": "f38ab6f91bb05d90aa4b6d30f093fac103609e47"
+      },
+      {
+        "id": "n3-d2-06",
+        "n": 166,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "06 · Jam",
+        "file": "./assets/caged-molly/n3-d2-06.musicxml",
+        "sha1": "f821577e9808a7bfd4e00dd8218586710c21e925"
+      },
+      {
+        "id": "n3-d2-06-play",
+        "n": 167,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 2 - A and G shapes (Key of F)",
+        "label": "06 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d1-05-play.musicxml",
+        "sha1": "5f2c888e9197448d90fecc0c89783d0613734ee0"
+      },
+      {
+        "id": "n3-d3-02",
+        "n": 168,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "02 · Ej. 1 · Pentatonic scales",
+        "file": "./assets/caged-molly/n3-d3-02.musicxml",
+        "sha1": "afdc61890aaa22591832ed45a79062801ab350ff"
+      },
+      {
+        "id": "n3-d3-02-play",
+        "n": 169,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "02 · Ej. 1 · Pentatonic scales · Play-Along",
+        "file": "./assets/caged-molly/n3-d3-02-play.musicxml",
+        "sha1": "68194050278b38e9109a9d7f081f0851c249fe77"
+      },
+      {
+        "id": "n3-d3-03",
+        "n": 170,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "03 · Ej. 2 · Lick",
+        "file": "./assets/caged-molly/n3-d3-03.musicxml",
+        "sha1": "d9f4768310115a897693ac1b256d8ce184da73e5"
+      },
+      {
+        "id": "n3-d3-03-play",
+        "n": 171,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "03 · Ej. 2 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n3-d3-03-play.musicxml",
+        "sha1": "32ba9e56dbdf05f64be88dcaa4c38cb737e21438"
+      },
+      {
+        "id": "n3-d3-04",
+        "n": 172,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "04 · Ej. 3 · Lick 2",
+        "file": "./assets/caged-molly/n3-d3-04.musicxml",
+        "sha1": "4910e33e42f7dd97b51d4892ab8813152d71d53f"
+      },
+      {
+        "id": "n3-d3-04-play",
+        "n": 173,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "04 · Ej. 3 · Lick 2 · Play-Along",
+        "file": "./assets/caged-molly/n3-d3-04-play.musicxml",
+        "sha1": "33bdf5e0cb543317830b25b90138e63d7afdf6c6"
+      },
+      {
+        "id": "n3-d3-05",
+        "n": 174,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n3-d3-05.musicxml",
+        "sha1": "f2a196a24c5bc7a3523ab3e985f2fd7b784191a6"
+      },
+      {
+        "id": "n3-d3-05-play",
+        "n": 175,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 3 - G and E shapes (Key of A)",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d3-05-play.musicxml",
+        "sha1": "f95a9dbf77b8e1fd8964484012d7b111e4d062a9"
+      },
+      {
+        "id": "n3-d4-02",
+        "n": 176,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "02 · Ej. 1 · Pentatonic",
+        "file": "./assets/caged-molly/n3-d4-02.musicxml",
+        "sha1": "ed511b652650e15a10d9af453f35b64c161ee691"
+      },
+      {
+        "id": "n3-d4-02-play",
+        "n": 177,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "02 · Ej. 1 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n3-d4-02-play.musicxml",
+        "sha1": "675e702f7cb20e173cfbcb7a63959873a299a2d7"
+      },
+      {
+        "id": "n3-d4-03",
+        "n": 178,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "03 · Ej. 2 · Connecting",
+        "file": "./assets/caged-molly/n3-d4-03.musicxml",
+        "sha1": "ab3f8c164458b210a4fac5b5b1642913a3cd1c91"
+      },
+      {
+        "id": "n3-d4-03-play",
+        "n": 179,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "03 · Ej. 2 · Connecting · Play-Along",
+        "file": "./assets/caged-molly/n3-d4-03-play.musicxml",
+        "sha1": "2d9bba240b3f5a315b9f47844ef6aaf117c2fd85"
+      },
+      {
+        "id": "n3-d4-04",
+        "n": 180,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "04 · Lick",
+        "file": "./assets/caged-molly/n3-d4-04.musicxml",
+        "sha1": "3f73c7b1657adb2d0ccc0d04c467261cbfe5ee81"
+      },
+      {
+        "id": "n3-d4-04-play",
+        "n": 181,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "04 · Lick · Play-Along",
+        "file": "./assets/caged-molly/n3-d4-04-play.musicxml",
+        "sha1": "065e9b75db2fced73bde8754f57a8e4d03b88866"
+      },
+      {
+        "id": "n3-d4-05",
+        "n": 182,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n3-d4-05.musicxml",
+        "sha1": "ecb4128209646db5e47efa6d0a1a805893345aac"
+      },
+      {
+        "id": "n3-d4-05-play",
+        "n": 183,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 4 - The E, D, and C zone (Key of A)",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d4-05-play.musicxml",
+        "sha1": "48090eb7729c70d3db77facb30aaadc1b090f0ee"
+      },
+      {
+        "id": "n3-d5-02",
+        "n": 184,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "02 · Ej. 1 · Parallel pentatonics",
+        "file": "./assets/caged-molly/n3-d5-02.musicxml",
+        "sha1": "89c775b1a8b585a6687f3443976f108d15bd928c"
+      },
+      {
+        "id": "n3-d5-02-play",
+        "n": 185,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "02 · Ej. 1 · Parallel pentatonics · Play-Along",
+        "file": "./assets/caged-molly/n3-d5-02-play.musicxml",
+        "sha1": "820ee18a1ffe95bc21ab4cb218dee779733e5df3"
+      },
+      {
+        "id": "n3-d5-03",
+        "n": 186,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "03 · Ej. 2 · Low position – G and C pentatonics",
+        "file": "./assets/caged-molly/n3-d5-03.musicxml",
+        "sha1": "8ad42471b01c64980f9870c199691bf5abbb28d0"
+      },
+      {
+        "id": "n3-d5-03-play",
+        "n": 187,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "03 · Ej. 2 · Low position – G and C pentatonics · Play-Along",
+        "file": "./assets/caged-molly/n3-d5-03-play.musicxml",
+        "sha1": "721945513991f8f1177edd1dc62ee5f246b45c8e"
+      },
+      {
+        "id": "n3-d5-04",
+        "n": 188,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "04 · Ej. 3 · High position – G and C pentatonics",
+        "file": "./assets/caged-molly/n3-d5-04.musicxml",
+        "sha1": "0c8778366109995842aa129dc360d38c7070b69d"
+      },
+      {
+        "id": "n3-d5-04-play",
+        "n": 189,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "04 · Ej. 3 · High position – G and C pentatonics · Play-Along",
+        "file": "./assets/caged-molly/n3-d5-04-play.musicxml",
+        "sha1": "c6dedafc492ae57e73c6cbaf4ed23b49fee03147"
+      },
+      {
+        "id": "n3-d5-05",
+        "n": 190,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n3-d5-05.musicxml",
+        "sha1": "1bd449cd7268e82b182cabcb81c8abeaf6b37f92"
+      },
+      {
+        "id": "n3-d5-05-play",
+        "n": 191,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 5 - I to IV (Key of G)",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d5-05-play.musicxml",
+        "sha1": "2097b753f740b7b67546cd2758626c3972f65813"
+      },
+      {
+        "id": "n3-d6-02",
+        "n": 192,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "02 · Ej. 1 · Parallel A shapes",
+        "file": "./assets/caged-molly/n3-d6-02.musicxml",
+        "sha1": "5ece7a9b55e2e9a58074890eb51d09c7a8a632f5"
+      },
+      {
+        "id": "n3-d6-02-play",
+        "n": 193,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "02 · Ej. 1 · Parallel A shapes · Play-Along",
+        "file": "./assets/caged-molly/n3-d6-02-play.musicxml",
+        "sha1": "9d0764a7de9145c22fc569fdd4787f7e577e64cf"
+      },
+      {
+        "id": "n3-d6-03",
+        "n": 194,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "03 · Ej. 2 · Chord tones in position",
+        "file": "./assets/caged-molly/n3-d6-03.musicxml",
+        "sha1": "795158800a2f75d3c77380db26a2a4b786711745"
+      },
+      {
+        "id": "n3-d6-03-play",
+        "n": 195,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "03 · Ej. 2 · Chord tones in position · Play-Along",
+        "file": "./assets/caged-molly/n3-d6-03-play.musicxml",
+        "sha1": "c462d8bbda78b14e5a66eea220574c40f33eb5af"
+      },
+      {
+        "id": "n3-d6-04",
+        "n": 196,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "04 · Ej. 3 · Double-stop lick",
+        "file": "./assets/caged-molly/n3-d6-04.musicxml",
+        "sha1": "12078ad569c6ff21a4de94e8a1c930533627d1ef"
+      },
+      {
+        "id": "n3-d6-04-play",
+        "n": 197,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "04 · Ej. 3 · Double-stop lick · Play-Along",
+        "file": "./assets/caged-molly/n3-d6-04-play.musicxml",
+        "sha1": "4e91326a1e0d93dedaa41e1a5920c7249c9fbed4"
+      },
+      {
+        "id": "n3-d6-05",
+        "n": 198,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n3-d6-05.musicxml",
+        "sha1": "1bfb6adb7338460575287164769d84430afa9e8f"
+      },
+      {
+        "id": "n3-d6-05-play",
+        "n": 199,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 6 - Dock of the Bay – I III7 IV II",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n3-d6-05-play.musicxml",
+        "sha1": "b8f806a38318a92b63ff491700952f5d86805680"
+      },
+      {
+        "id": "n3-d7-01",
+        "n": 200,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout",
+        "file": "./assets/caged-molly/n3-d7-01.musicxml",
+        "sha1": "b857565f0961245324b42e4e9b2c98320ca1624d"
+      },
+      {
+        "id": "n3-p1-02",
+        "n": 201,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 1 - TLDR",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n3-p1-02.musicxml",
+        "sha1": "c506263e28fb3f137a50752f1998aa5dbd40f450"
+      },
+      {
+        "id": "n3-p1-03",
+        "n": 202,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 1 - TLDR",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n3-p1-03.musicxml",
+        "sha1": "a8574fcce9e006f49a0e69839e757fc20dc1a841"
+      },
+      {
+        "id": "n3-p2-02",
+        "n": 203,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 2 - Can I Get a G Shape",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n3-p2-02.musicxml",
+        "sha1": "b33f637d2e08b4621adae43979d5282a21c0da34"
+      },
+      {
+        "id": "n3-p2-03",
+        "n": 204,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 2 - Can I Get a G Shape",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n3-p2-03.musicxml",
+        "sha1": "547910cd764b1d4ca8695f3d52596203aa343cf8"
+      },
+      {
+        "id": "n3-p3-02",
+        "n": 205,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 3 - Pentatonic Etude #1",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n3-p3-02.musicxml",
+        "sha1": "be42e3ecadd18859b7ea4edb5dd1f90e26d6025d"
+      },
+      {
+        "id": "n3-p3-03",
+        "n": 206,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 3 - Pentatonic Etude #1",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n3-p3-03.musicxml",
+        "sha1": "ec58e7a836545fccc1a7e75cfc0423a8602948ba"
+      },
+      {
+        "id": "n3-p4-03",
+        "n": 207,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 4 - Late at Night (Pentatonic)",
+        "label": "03 · Lick 1 Hammers and slides",
+        "file": "./assets/caged-molly/n3-p4-03.musicxml",
+        "sha1": "4bf79b376e950a63b7f305f8cd7cd95b9132ecd7"
+      },
+      {
+        "id": "n3-p4-04",
+        "n": 208,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 4 - Late at Night (Pentatonic)",
+        "label": "04 · Lick 2 Up and down",
+        "file": "./assets/caged-molly/n3-p4-04.musicxml",
+        "sha1": "bc11f01f96d2ff109355a1c866ad45a2c81341da"
+      },
+      {
+        "id": "n3-p4-05",
+        "n": 209,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 4 - Late at Night (Pentatonic)",
+        "label": "05 · Lick 3 Double slide",
+        "file": "./assets/caged-molly/n3-p4-05.musicxml",
+        "sha1": "ae91f43df2bc44ae76b228798db295e5b2a0f0b1"
+      },
+      {
+        "id": "n3-p4-06",
+        "n": 210,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 4 - Late at Night (Pentatonic)",
+        "label": "06 · Lick 4 Top-string slider",
+        "file": "./assets/caged-molly/n3-p4-06.musicxml",
+        "sha1": "fd431f5f05f6c239fc62d98e11832865f36d3a83"
+      },
+      {
+        "id": "n3-p4-07",
+        "n": 211,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 4 - Late at Night (Pentatonic)",
+        "label": "07 · Interpretación completa",
+        "file": "./assets/caged-molly/n3-p4-07.musicxml",
+        "sha1": "718320e078c87366073bdda7d9df7000ebedb05c"
+      },
+      {
+        "id": "n3-p5-03",
+        "n": 212,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "03 · Lick 1 Minor up and downs",
+        "file": "./assets/caged-molly/n3-p5-03.musicxml",
+        "sha1": "a7daae1513f7b3286326784e8666816c4fd28d46"
+      },
+      {
+        "id": "n3-p5-04",
+        "n": 213,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "04 · Lick 2 Higher-register up and downs",
+        "file": "./assets/caged-molly/n3-p5-04.musicxml",
+        "sha1": "30ebb0cd6d061b05fbeba366048149a910384a17"
+      },
+      {
+        "id": "n3-p5-05",
+        "n": 214,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "05 · Lick 3 The string leaper",
+        "file": "./assets/caged-molly/n3-p5-05.musicxml",
+        "sha1": "422e01c373381ff6decbbe1491ee4e9f6a48c215"
+      },
+      {
+        "id": "n3-p5-06",
+        "n": 215,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "06 · Lick 4 Up, up, and away",
+        "file": "./assets/caged-molly/n3-p5-06.musicxml",
+        "sha1": "74bee9a77fd1fd996c94458de89ffcc55e70cd49"
+      },
+      {
+        "id": "n3-p5-07",
+        "n": 216,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "07 · Lick 5 Call-and-response double stops",
+        "file": "./assets/caged-molly/n3-p5-07.musicxml",
+        "sha1": "229969d48735725792cc1442cec55fc406ab4f99"
+      },
+      {
+        "id": "n3-p5-08",
+        "n": 217,
+        "level": "Nivel 3 · Cambios de tonalidad",
+        "group": "Pieza 5 - Wait and C",
+        "label": "08 · Interpretación completa",
+        "file": "./assets/caged-molly/n3-p5-08.musicxml",
+        "sha1": "23d7c1a82c62f3cc541abe7d1338f1a6e12716ac"
+      },
+      {
+        "id": "n4-d1-02",
+        "n": 218,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "02 · Ej. 1 · One octave",
+        "file": "./assets/caged-molly/n4-d1-02.musicxml",
+        "sha1": "dcf0730630e40e36b678032a21fb1e0e607309ac"
+      },
+      {
+        "id": "n4-d1-02-play",
+        "n": 219,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "02 · Ej. 1 · One octave · Play-Along",
+        "file": "./assets/caged-molly/n4-d1-02-play.musicxml",
+        "sha1": "aa773c1e81e8745360cf7252a025ce026d251612"
+      },
+      {
+        "id": "n4-d1-03",
+        "n": 220,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape",
+        "file": "./assets/caged-molly/n4-d1-03.musicxml",
+        "sha1": "c2710750dc3be8588664578001fe41eb5990b217"
+      },
+      {
+        "id": "n4-d1-03-play",
+        "n": 221,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d1-03-play.musicxml",
+        "sha1": "222ed730aa987b3110744c59f7a0f3e75c0927e1"
+      },
+      {
+        "id": "n4-d1-04",
+        "n": 222,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "04 · Ej. 3 · Broken 3rds",
+        "file": "./assets/caged-molly/n4-d1-04.musicxml",
+        "sha1": "b8e7c05d13cafcf1e1edf679a673c86cd6c000d4"
+      },
+      {
+        "id": "n4-d1-04-play",
+        "n": 223,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "04 · Ej. 3 · Broken 3rds · Play-Along",
+        "file": "./assets/caged-molly/n4-d1-04-play.musicxml",
+        "sha1": "c6b5810e74650fa9e88ea0ffa85bd8aaa3c072b0"
+      },
+      {
+        "id": "n4-d1-05",
+        "n": 224,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d1-05.musicxml",
+        "sha1": "c2b88578ff4d39468bb27fd908ec85afab47121b"
+      },
+      {
+        "id": "n4-d1-05-play",
+        "n": 225,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 1 - C shape – D major scale",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-05-play.musicxml",
+        "sha1": "5d76b605e645d2b6f49cc4c3dde9e81ba0351a94"
+      },
+      {
+        "id": "n4-d2-02",
+        "n": 226,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "02 · Ej. 1 · One octave",
+        "file": "./assets/caged-molly/n4-d2-02.musicxml",
+        "sha1": "1be05cdfc2e9124ae1ccc87fa2433b082b078df5"
+      },
+      {
+        "id": "n4-d2-02-play",
+        "n": 227,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "02 · Ej. 1 · One octave · Play-Along",
+        "file": "./assets/caged-molly/n4-d1-02-play.musicxml",
+        "sha1": "aa773c1e81e8745360cf7252a025ce026d251612"
+      },
+      {
+        "id": "n4-d2-03",
+        "n": 228,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape",
+        "file": "./assets/caged-molly/n4-d2-03.musicxml",
+        "sha1": "da9b0c40bde730835822f8067a880c3dd5163cbe"
+      },
+      {
+        "id": "n4-d2-03-play",
+        "n": 229,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d1-03-play.musicxml",
+        "sha1": "222ed730aa987b3110744c59f7a0f3e75c0927e1"
+      },
+      {
+        "id": "n4-d2-04",
+        "n": 230,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "04 · Ej. 3 · Sequence of three",
+        "file": "./assets/caged-molly/n4-d2-04.musicxml",
+        "sha1": "30f1630a206f2dba58299e5bd874c97dfa5a0d0f"
+      },
+      {
+        "id": "n4-d2-04-play",
+        "n": 231,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "04 · Ej. 3 · Sequence of three · Play-Along",
+        "file": "./assets/caged-molly/n4-d2-04-play.musicxml",
+        "sha1": "133c62a04916588fdcd4f87abd5b30f894b1edfd"
+      },
+      {
+        "id": "n4-d2-05",
+        "n": 232,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d2-05.musicxml",
+        "sha1": "0cd33c8a73589ff06d4e0caf1f8159b399180365"
+      },
+      {
+        "id": "n4-d2-05-play",
+        "n": 233,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 2 - A shape – D major scale",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-05-play.musicxml",
+        "sha1": "5d76b605e645d2b6f49cc4c3dde9e81ba0351a94"
+      },
+      {
+        "id": "n4-d3-02",
+        "n": 234,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "02 · Ej. 1 · Full shape",
+        "file": "./assets/caged-molly/n4-d3-02.musicxml",
+        "sha1": "5918148bddf25c71f14093acb5a87e32164bf129"
+      },
+      {
+        "id": "n4-d3-02-play",
+        "n": 235,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "02 · Ej. 1 · Full shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d3-02-play.musicxml",
+        "sha1": "d196e2e67452027340c480d6cac7e20e8baa64ce"
+      },
+      {
+        "id": "n4-d3-03",
+        "n": 236,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "03 · Ej. 2 · Sequence of three",
+        "file": "./assets/caged-molly/n4-d3-03.musicxml",
+        "sha1": "7438f0b573a1dc29ae87707b5461ca533ff54738"
+      },
+      {
+        "id": "n4-d3-03-play",
+        "n": 237,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "03 · Ej. 2 · Sequence of three · Play-Along",
+        "file": "./assets/caged-molly/n4-d3-03-play.musicxml",
+        "sha1": "80ae0bf37221fc4751c4951a5277244c7f371e79"
+      },
+      {
+        "id": "n4-d3-04",
+        "n": 238,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "04 · Ej. 3 · Broken 3rds",
+        "file": "./assets/caged-molly/n4-d3-04.musicxml",
+        "sha1": "485b422c3a01b926d7b054afbdac2440f30010f0"
+      },
+      {
+        "id": "n4-d3-04-play",
+        "n": 239,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "04 · Ej. 3 · Broken 3rds · Play-Along",
+        "file": "./assets/caged-molly/n4-d3-04-play.musicxml",
+        "sha1": "51770486234562aef4f9c808120f9901df77bc4e"
+      },
+      {
+        "id": "n4-d3-05",
+        "n": 240,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d3-05.musicxml",
+        "sha1": "e9d9131a3aed14b796cbcbfa84018d8ad9a0425a"
+      },
+      {
+        "id": "n4-d3-05-play",
+        "n": 241,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 3 - G shape – D major scale",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-05-play.musicxml",
+        "sha1": "15a9e2e04ff02d51f8ff3686549119032be928ed"
+      },
+      {
+        "id": "n4-d4-02",
+        "n": 242,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "02 · Ej. 1 · Full shape",
+        "file": "./assets/caged-molly/n4-d4-02.musicxml",
+        "sha1": "8fe292225c2fed3bfc5316a3242b1c4a6c0d8277"
+      },
+      {
+        "id": "n4-d4-02-play",
+        "n": 243,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "02 · Ej. 1 · Full shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d3-02-play.musicxml",
+        "sha1": "d196e2e67452027340c480d6cac7e20e8baa64ce"
+      },
+      {
+        "id": "n4-d4-03",
+        "n": 244,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "03 · Ej. 2 · Broken 3rds",
+        "file": "./assets/caged-molly/n4-d4-03.musicxml",
+        "sha1": "7221b6af7b0d3611d57a12a65f284acdf9d5c455"
+      },
+      {
+        "id": "n4-d4-03-play",
+        "n": 245,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "03 · Ej. 2 · Broken 3rds · Play-Along",
+        "file": "./assets/caged-molly/n4-d4-03-play.musicxml",
+        "sha1": "951363fe6226cf278569cb92585aa64e838b8eb6"
+      },
+      {
+        "id": "n4-d4-04",
+        "n": 246,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "04 · Ej. 3 · Dmaj7 arpeggio",
+        "file": "./assets/caged-molly/n4-d4-04.musicxml",
+        "sha1": "239329e4239de98e58ffa616862fd37ba3d591f1"
+      },
+      {
+        "id": "n4-d4-04-play",
+        "n": 247,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "04 · Ej. 3 · Dmaj7 arpeggio · Play-Along",
+        "file": "./assets/caged-molly/n4-d4-04-play.musicxml",
+        "sha1": "4e8cf63d091f31acdc49e4f3524b6c33e75d1c19"
+      },
+      {
+        "id": "n4-d4-05",
+        "n": 248,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d4-05.musicxml",
+        "sha1": "f96dc0049740329dfdf1cd3b903bbcb20a603805"
+      },
+      {
+        "id": "n4-d4-05-play",
+        "n": 249,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 4 - E shape – D major scale",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n4-d4-05-play.musicxml",
+        "sha1": "59613f1dc6ce573bf0f69d08249ee3126fde7b96"
+      },
+      {
+        "id": "n4-d5-02",
+        "n": 250,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "02 · Ej. 1 · One octave",
+        "file": "./assets/caged-molly/n4-d5-02.musicxml",
+        "sha1": "75a33baf270f78ea5bd452b930f5efd7ef79151c"
+      },
+      {
+        "id": "n4-d5-02-play",
+        "n": 251,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "02 · Ej. 1 · One octave · Play-Along",
+        "file": "./assets/caged-molly/n4-d5-02-play.musicxml",
+        "sha1": "d640577ea52afd355172d997c7ec6c8445c2fcc5"
+      },
+      {
+        "id": "n4-d5-03",
+        "n": 252,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape",
+        "file": "./assets/caged-molly/n4-d5-03.musicxml",
+        "sha1": "8ae40738e4ca7a9867c523731fd227f00cbb50f3"
+      },
+      {
+        "id": "n4-d5-03-play",
+        "n": 253,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "03 · Ej. 2 · Full shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d5-03-play.musicxml",
+        "sha1": "e507d62ea476658281a4960a9279ef5e7f2c61b6"
+      },
+      {
+        "id": "n4-d5-04",
+        "n": 254,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "04 · Ej. 3 · Sequence of three",
+        "file": "./assets/caged-molly/n4-d5-04.musicxml",
+        "sha1": "262d576ab22def3c61e127a13b65277291631081"
+      },
+      {
+        "id": "n4-d5-04-play",
+        "n": 255,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "04 · Ej. 3 · Sequence of three · Play-Along",
+        "file": "./assets/caged-molly/n4-d5-04-play.musicxml",
+        "sha1": "e5702c38a1417384aa62da3146aadce65bc08aa9"
+      },
+      {
+        "id": "n4-d5-05",
+        "n": 256,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d5-05.musicxml",
+        "sha1": "1b71bc4db27edc78c47bdd516b0f50ca724660c4"
+      },
+      {
+        "id": "n4-d5-05-play",
+        "n": 257,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 5 - D shape – D major scale",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n4-d5-05-play.musicxml",
+        "sha1": "a07b0f70b06cadd5c1c365314aac089eec739cd6"
+      },
+      {
+        "id": "n4-d6-02",
+        "n": 258,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "02 · Ej. 1 · All shapes",
+        "file": "./assets/caged-molly/n4-d6-02.musicxml",
+        "sha1": "24f2d6f771c11f5d51f758cb138960059e904579"
+      },
+      {
+        "id": "n4-d6-02-play",
+        "n": 259,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "02 · Ej. 1 · All shapes · Play-Along",
+        "file": "./assets/caged-molly/n4-d6-02-play.musicxml",
+        "sha1": "d39981680bd3dc4b46d7fd9bf31f106e1b2a4357"
+      },
+      {
+        "id": "n4-d6-03",
+        "n": 260,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "03 · Ej. 2 · Connecting A to G shape",
+        "file": "./assets/caged-molly/n4-d6-03.musicxml",
+        "sha1": "4dfa5e07c99f473cbf7759ce6b3a0ebbd6b39d90"
+      },
+      {
+        "id": "n4-d6-03-play",
+        "n": 261,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "03 · Ej. 2 · Connecting A to G shape · Play-Along",
+        "file": "./assets/caged-molly/n4-d6-03-play.musicxml",
+        "sha1": "272ca9c62b8d3046b4e2c9f4fc635753f0d422eb"
+      },
+      {
+        "id": "n4-d6-04",
+        "n": 262,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "04 · Ej. 3 · Connecting E to D shapes",
+        "file": "./assets/caged-molly/n4-d6-04.musicxml",
+        "sha1": "dca9d8ad7869f08a4515943b4554190ba8889da8"
+      },
+      {
+        "id": "n4-d6-04-play",
+        "n": 263,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "04 · Ej. 3 · Connecting E to D shapes · Play-Along",
+        "file": "./assets/caged-molly/n4-d6-04-play.musicxml",
+        "sha1": "87ef72a1fd06dc45d186713055402eca7e4658cf"
+      },
+      {
+        "id": "n4-d6-05",
+        "n": 264,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n4-d6-05.musicxml",
+        "sha1": "fdf6bd849a4469df4b9cc814901184d4245bdcea"
+      },
+      {
+        "id": "n4-d6-05-play",
+        "n": 265,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 6 - Connecting shapes",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n4-d6-05-play.musicxml",
+        "sha1": "1b33b652cf4f0faebeb7e70b50ee17d015b84b65"
+      },
+      {
+        "id": "n4-d7-01",
+        "n": 266,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout",
+        "file": "./assets/caged-molly/n4-d7-01.musicxml",
+        "sha1": "1e9741920814fa1c4fee349667efa5521e413b28"
+      },
+      {
+        "id": "n4-p1-03",
+        "n": 267,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 1 - Double Down",
+        "label": "03 · Lick 1 Maj7 arpeggio shifts",
+        "file": "./assets/caged-molly/n4-p1-03.musicxml",
+        "sha1": "8869e44e74bfd867437f9c94fd6578a2c6ae0e53"
+      },
+      {
+        "id": "n4-p1-04",
+        "n": 268,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 1 - Double Down",
+        "label": "04 · Lick 2 Double stop 'til you drop",
+        "file": "./assets/caged-molly/n4-p1-04.musicxml",
+        "sha1": "5eeb745b20772805011cbf5cede1812a53ecd250"
+      },
+      {
+        "id": "n4-p1-05",
+        "n": 269,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 1 - Double Down",
+        "label": "05 · Lick 3 Side-by-side arpeggios",
+        "file": "./assets/caged-molly/n4-p1-05.musicxml",
+        "sha1": "b9e6a207d1d59c448ad36baed8ddf4c8493f8ff7"
+      },
+      {
+        "id": "n4-p1-06",
+        "n": 270,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 1 - Double Down",
+        "label": "06 · Lick 4 The Maj7th sweetener",
+        "file": "./assets/caged-molly/n4-p1-06.musicxml",
+        "sha1": "7c6cc0cab882181bbc1662cbe02bad6ff65ef9d0"
+      },
+      {
+        "id": "n4-p1-07",
+        "n": 271,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 1 - Double Down",
+        "label": "07 · Interpretación completa",
+        "file": "./assets/caged-molly/n4-p1-07.musicxml",
+        "sha1": "6229d358dc73b832fd95ed69091d0eea6c1ce509"
+      },
+      {
+        "id": "n4-p2-02",
+        "n": 272,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 2 - Major Etude #1",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n4-p2-02.musicxml",
+        "sha1": "619e8582e9c2b3e4a6df0fcc1ef619ce2d9d43dd"
+      },
+      {
+        "id": "n4-p2-03",
+        "n": 273,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 2 - Major Etude #1",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n4-p2-03.musicxml",
+        "sha1": "85ec2102f94c3d1b1e13c36fed5d189830b60a50"
+      },
+      {
+        "id": "n4-p3-03",
+        "n": 274,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "03 · Lick 1 Glide-down arpeggio",
+        "file": "./assets/caged-molly/n4-p3-03.musicxml",
+        "sha1": "b2357ab013053038bae85aa08de28ea95650bfb4"
+      },
+      {
+        "id": "n4-p3-04",
+        "n": 275,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "04 · Lick 2 Half-step seesaw",
+        "file": "./assets/caged-molly/n4-p3-04.musicxml",
+        "sha1": "a66b6b78f31f18cc96246c1fd78208c0912384eb"
+      },
+      {
+        "id": "n4-p3-05",
+        "n": 276,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "05 · Lick 3 Bend and slide",
+        "file": "./assets/caged-molly/n4-p3-05.musicxml",
+        "sha1": "1c0a804826859f2ca4f9cd41aaab136e5f52c449"
+      },
+      {
+        "id": "n4-p3-06",
+        "n": 277,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "06 · Lick 4 The echo",
+        "file": "./assets/caged-molly/n4-p3-06.musicxml",
+        "sha1": "bf516c5d3c50340b238d2708d72dc9bec8fd3cdb"
+      },
+      {
+        "id": "n4-p3-07",
+        "n": 278,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "07 · Lick 5 Backwards Cmaj7 arpeggio",
+        "file": "./assets/caged-molly/n4-p3-07.musicxml",
+        "sha1": "86c2e024aaa63ac61bfddc86cd8a77599abb2aff"
+      },
+      {
+        "id": "n4-p3-08",
+        "n": 279,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 3 - Late at Night (Major)",
+        "label": "08 · Interpretación completa",
+        "file": "./assets/caged-molly/n4-p3-08.musicxml",
+        "sha1": "39f95e237b36456b9c3eb984c463cc60dab99e7f"
+      },
+      {
+        "id": "n4-p4-03",
+        "n": 280,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "03 · Lick 1 Double-stop magic slides",
+        "file": "./assets/caged-molly/n4-p4-03.musicxml",
+        "sha1": "705238e61e543ba397ee6cfa957dd839fbe8551e"
+      },
+      {
+        "id": "n4-p4-04",
+        "n": 281,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "04 · Lick 2 Double mini-slides",
+        "file": "./assets/caged-molly/n4-p4-04.musicxml",
+        "sha1": "dc054024ca092c383e26a649f968d6494c7ea275"
+      },
+      {
+        "id": "n4-p4-05",
+        "n": 282,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "05 · Lick 3 Keep it classy",
+        "file": "./assets/caged-molly/n4-p4-05.musicxml",
+        "sha1": "2eeba117b6c97385bff7943cde14b8de064ccdc2"
+      },
+      {
+        "id": "n4-p4-06",
+        "n": 283,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "06 · Lick 4 Helter-skelter double stops",
+        "file": "./assets/caged-molly/n4-p4-06.musicxml",
+        "sha1": "479ccecdf3f1ef6ff89c8f19dbb2f0e476516fc8"
+      },
+      {
+        "id": "n4-p4-07",
+        "n": 284,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "07 · Lick 5 Happy old-timer",
+        "file": "./assets/caged-molly/n4-p4-07.musicxml",
+        "sha1": "d9744d2f76a7343217279415c31966429154c84b"
+      },
+      {
+        "id": "n4-p4-08",
+        "n": 285,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "08 · Lick 6 The in-and-out",
+        "file": "./assets/caged-molly/n4-p4-08.musicxml",
+        "sha1": "e5549efb206108464f1bcc8a5646aaf4ef128035"
+      },
+      {
+        "id": "n4-p4-09",
+        "n": 286,
+        "level": "Nivel 4 · Escala mayor",
+        "group": "Pieza 4 - Who Dat (Major)",
+        "label": "09 · Interpretación completa",
+        "file": "./assets/caged-molly/n4-p4-09.musicxml",
+        "sha1": "025ade0d148519c6e1859b50d16ede29f25e3b5f"
+      },
+      {
+        "id": "n5-d1-02-play",
+        "n": 287,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 1 - One-string major scale – E and B strings",
+        "label": "02 · Ej. 1 · E string · Play-Along",
+        "file": "./assets/caged-molly/n5-d1-02-play.musicxml",
+        "sha1": "5a40857dc4b2e2b62162427b4d1420e17c1b700a"
+      },
+      {
+        "id": "n5-d1-03-play",
+        "n": 288,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 1 - One-string major scale – E and B strings",
+        "label": "03 · Ej. 2 · B string · Play-Along",
+        "file": "./assets/caged-molly/n5-d1-03-play.musicxml",
+        "sha1": "cbfb171074041f14cb6c64a3f5bd48d5ccd98e33"
+      },
+      {
+        "id": "n5-d1-04-play",
+        "n": 289,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 1 - One-string major scale – E and B strings",
+        "label": "04 · Ej. 3 · Major scale with two strings · Play-Along",
+        "file": "./assets/caged-molly/n5-d1-04-play.musicxml",
+        "sha1": "75e4a2e7c60f78c69c0d1c9088478cc58a23b8a8"
+      },
+      {
+        "id": "n5-d1-05",
+        "n": 290,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 1 - One-string major scale – E and B strings",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d1-05.musicxml",
+        "sha1": "6b617dee8d1093aa6cf6d1ed87e53e15d972b55f"
+      },
+      {
+        "id": "n5-d1-05-play",
+        "n": 291,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 1 - One-string major scale – E and B strings",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n4-d6-05-play.musicxml",
+        "sha1": "1b33b652cf4f0faebeb7e70b50ee17d015b84b65"
+      },
+      {
+        "id": "n5-d2-02-play",
+        "n": 292,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "02 · Ej. 1 · G string · Play-Along",
+        "file": "./assets/caged-molly/n5-d2-02-play.musicxml",
+        "sha1": "c6268bc6952654da56d608d6561b768f5043b9ed"
+      },
+      {
+        "id": "n5-d2-03",
+        "n": 293,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "03 · Ej. 2 · D string",
+        "file": "./assets/caged-molly/n5-d2-03.musicxml",
+        "sha1": "dadb45ebf2a83967036cea06aa2eff3d3caba592"
+      },
+      {
+        "id": "n5-d2-03-play",
+        "n": 294,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "03 · Ej. 2 · D string · Play-Along",
+        "file": "./assets/caged-molly/n5-d2-03-play.musicxml",
+        "sha1": "3b179b6b296c14ec95a97c5f95688d02a3ba8e28"
+      },
+      {
+        "id": "n5-d2-04",
+        "n": 295,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "04 · Ej. 3 · Add musicality",
+        "file": "./assets/caged-molly/n5-d2-04.musicxml",
+        "sha1": "2fcc2f98e707df3d0f516643cf5f7d412d906e24"
+      },
+      {
+        "id": "n5-d2-04-play",
+        "n": 296,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "04 · Ej. 3 · Add musicality · Play-Along",
+        "file": "./assets/caged-molly/n5-d2-04-play.musicxml",
+        "sha1": "67d07cc2ea611ddbe287bbe07e57fcf2f55fb633"
+      },
+      {
+        "id": "n5-d2-05",
+        "n": 297,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d2-05.musicxml",
+        "sha1": "a999d1a9adbca73a9581d026fe143142f61160fc"
+      },
+      {
+        "id": "n5-d2-05-play",
+        "n": 298,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 2 - One-string major scale – G and D strings",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n5-d2-05-play.musicxml",
+        "sha1": "9cb881dc7308f4cca3a725aa3786be302027f264"
+      },
+      {
+        "id": "n5-d3-02",
+        "n": 299,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "02 · Ej. 1 · E and B strings",
+        "file": "./assets/caged-molly/n5-d3-02.musicxml",
+        "sha1": "73a3826e85e7454c157751b99fa7aea864ac4362"
+      },
+      {
+        "id": "n5-d3-02-play",
+        "n": 300,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "02 · Ej. 1 · E and B strings · Play-Along",
+        "file": "./assets/caged-molly/n5-d3-02-play.musicxml",
+        "sha1": "fff8974010b7c9f67b1345903e96793f6cda905a"
+      },
+      {
+        "id": "n5-d3-03",
+        "n": 301,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "03 · Ej. 2 · D and G strings",
+        "file": "./assets/caged-molly/n5-d3-03.musicxml",
+        "sha1": "debf154f177cf9f395a8098251c10833757ad4e9"
+      },
+      {
+        "id": "n5-d3-03-play",
+        "n": 302,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "03 · Ej. 2 · D and G strings · Play-Along",
+        "file": "./assets/caged-molly/n5-d3-03-play.musicxml",
+        "sha1": "19150c3e3099a64b49705643cf574bae94ae6b5d"
+      },
+      {
+        "id": "n5-d3-04",
+        "n": 303,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "04 · Ej. 3 · Broken 3rds",
+        "file": "./assets/caged-molly/n5-d3-04.musicxml",
+        "sha1": "829cbcf1904df9acb67bff883ff6094b63b97677"
+      },
+      {
+        "id": "n5-d3-04-play",
+        "n": 304,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "04 · Ej. 3 · Broken 3rds · Play-Along",
+        "file": "./assets/caged-molly/n5-d3-04-play.musicxml",
+        "sha1": "065a09bcd4b6568ecae01d8b789a7076387e7f5f"
+      },
+      {
+        "id": "n5-d3-05",
+        "n": 305,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d3-05.musicxml",
+        "sha1": "032938c0449e307f6fbdc80f675af7cecad7d1cd"
+      },
+      {
+        "id": "n5-d3-05-play",
+        "n": 306,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 3 - 3rds",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n5-d3-05-play.musicxml",
+        "sha1": "5433edf1ad72ed543681bb714a1e1cdb7e4e39fe"
+      },
+      {
+        "id": "n5-d4-02",
+        "n": 307,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "02 · Ej. 1 · G and E strings",
+        "file": "./assets/caged-molly/n5-d4-02.musicxml",
+        "sha1": "cef3c9a133e31fa29e05e7f6d926f38fcee5ef0a"
+      },
+      {
+        "id": "n5-d4-02-play",
+        "n": 308,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "02 · Ej. 1 · G and E strings · Play-Along",
+        "file": "./assets/caged-molly/n5-d4-02-play.musicxml",
+        "sha1": "1a05515d338c7ded3f6fccf1705744ab22c7efd1"
+      },
+      {
+        "id": "n5-d4-03",
+        "n": 309,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "03 · Ej. 2 · D and B strings",
+        "file": "./assets/caged-molly/n5-d4-03.musicxml",
+        "sha1": "f4f7e41142aedec39720978ed90771c3b8ce95b7"
+      },
+      {
+        "id": "n5-d4-03-play",
+        "n": 310,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "03 · Ej. 2 · D and B strings · Play-Along",
+        "file": "./assets/caged-molly/n5-d4-03-play.musicxml",
+        "sha1": "7a7eeab62c5e5dbd1cd39d79fea393010da1073e"
+      },
+      {
+        "id": "n5-d4-04",
+        "n": 311,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "04 · Ej. 3 · Descending 6ths idea",
+        "file": "./assets/caged-molly/n5-d4-04.musicxml",
+        "sha1": "3a2e5c281f73fab00f1a1ae476022b11741207b0"
+      },
+      {
+        "id": "n5-d4-04-play",
+        "n": 312,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "04 · Ej. 3 · Descending 6ths idea · Play-Along",
+        "file": "./assets/caged-molly/n5-d4-04-play.musicxml",
+        "sha1": "5ed0fc04b0b7653589a821085df5468bd333ee5c"
+      },
+      {
+        "id": "n5-d4-05",
+        "n": 313,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d4-05.musicxml",
+        "sha1": "cc5e27c816ec3e988265630c88230f98b0008564"
+      },
+      {
+        "id": "n5-d4-05-play",
+        "n": 314,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 4 - 6ths",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d5-05-play.musicxml",
+        "sha1": "9dbe226cf120153fd3aa92be2087108c7e082ea7"
+      },
+      {
+        "id": "n5-d5-02",
+        "n": 315,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "02 · Ej. 1 · C Major scale on the B string",
+        "file": "./assets/caged-molly/n5-d5-02.musicxml",
+        "sha1": "ba0f4f0286d6759295c9b8d6d5e2198bb36750ea"
+      },
+      {
+        "id": "n5-d5-02-play",
+        "n": 316,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "02 · Ej. 1 · C Major scale on the B string · Play-Along",
+        "file": "./assets/caged-molly/n5-d5-02-play.musicxml",
+        "sha1": "4115708c3722e7c2e38338cf37c9ee166e1b585f"
+      },
+      {
+        "id": "n5-d5-03",
+        "n": 317,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "03 · Ej. 2 · 3rds lick",
+        "file": "./assets/caged-molly/n5-d5-03.musicxml",
+        "sha1": "dfc2c8c618e8a8fc8bf58879c79b029b57c59292"
+      },
+      {
+        "id": "n5-d5-03-play",
+        "n": 318,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "03 · Ej. 2 · 3rds lick · Play-Along",
+        "file": "./assets/caged-molly/n5-d5-03-play.musicxml",
+        "sha1": "6d03aafd88b63f48271a2df83da201d9345ed521"
+      },
+      {
+        "id": "n5-d5-04",
+        "n": 319,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "04 · Ej. 3 · 6ths lick",
+        "file": "./assets/caged-molly/n5-d5-04.musicxml",
+        "sha1": "99edee377f0b06cfa48ae2b4a43da0d2dbf8e39b"
+      },
+      {
+        "id": "n5-d5-04-play",
+        "n": 320,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "04 · Ej. 3 · 6ths lick · Play-Along",
+        "file": "./assets/caged-molly/n5-d5-04-play.musicxml",
+        "sha1": "589022b4bf94312dd3398f5c3712e2b40eb06417"
+      },
+      {
+        "id": "n5-d5-05",
+        "n": 321,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d5-05.musicxml",
+        "sha1": "81b0a36f0a9ea7ae726685f4e22fb6346c670211"
+      },
+      {
+        "id": "n5-d5-05-play",
+        "n": 322,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 5 - Blanket soloing",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n5-d5-05-play.musicxml",
+        "sha1": "6020fe3f3b274648135e0933685860baab8fe68e"
+      },
+      {
+        "id": "n5-d6-02",
+        "n": 323,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "02 · Ej. 1 · Pentatonic",
+        "file": "./assets/caged-molly/n5-d6-02.musicxml",
+        "sha1": "76e0045e6459aa7e9b9c4d3ed85cd0555834ddb4"
+      },
+      {
+        "id": "n5-d6-02-play",
+        "n": 324,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "02 · Ej. 1 · Pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n5-d6-02-play.musicxml",
+        "sha1": "a2710b040d3e5dbc0abdda7acc18e75022e5d70d"
+      },
+      {
+        "id": "n5-d6-03",
+        "n": 325,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "03 · Ej. 2 · Maj7 arpeggio",
+        "file": "./assets/caged-molly/n5-d6-03.musicxml",
+        "sha1": "ef2caa0a41a2b0c5d56cf2de66d474505a9ab8b5"
+      },
+      {
+        "id": "n5-d6-03-play",
+        "n": 326,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "03 · Ej. 2 · Maj7 arpeggio · Play-Along",
+        "file": "./assets/caged-molly/n5-d6-03-play.musicxml",
+        "sha1": "df9453ceb96a7689248c74c212445dcee5a4e1b3"
+      },
+      {
+        "id": "n5-d6-04",
+        "n": 327,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "04 · Ej. 3 · Arpeggios in position",
+        "file": "./assets/caged-molly/n5-d6-04.musicxml",
+        "sha1": "2c6011b52ba8a3e6081c07649a0d6285d9c66db8"
+      },
+      {
+        "id": "n5-d6-04-play",
+        "n": 328,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "04 · Ej. 3 · Arpeggios in position · Play-Along",
+        "file": "./assets/caged-molly/n5-d6-04-play.musicxml",
+        "sha1": "f6a5342dd8ccdfd744ed45e618e68825dc125fd7"
+      },
+      {
+        "id": "n5-d6-05",
+        "n": 329,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n5-d6-05.musicxml",
+        "sha1": "753742041b5d482d5c970350b48fb3bcd1e57a19"
+      },
+      {
+        "id": "n5-d6-05-play",
+        "n": 330,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 6 - “Playing the changes” Imaj7 to bVImaj7",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n5-d6-05-play.musicxml",
+        "sha1": "e6788516c181ad26671b61eaf1ab74e03589286f"
+      },
+      {
+        "id": "n5-d7-01",
+        "n": 331,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Día 7 - Workout",
+        "label": "01 · Workout",
+        "file": "./assets/caged-molly/n5-d7-01.musicxml",
+        "sha1": "c23eb021623c44d25c77d869d2ffead9991e8f9a"
+      },
+      {
+        "id": "n5-p1-02",
+        "n": 332,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 1 - Dock of the Bae",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n5-p1-02.musicxml",
+        "sha1": "0fdc7a8913ce8bc982a13f45f0def0763c09ec58"
+      },
+      {
+        "id": "n5-p1-03",
+        "n": 333,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 1 - Dock of the Bae",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n5-p1-03.musicxml",
+        "sha1": "1e5996daa5a1dab1e9f02e031c4d8f37e4bb4632"
+      },
+      {
+        "id": "n5-p2-02",
+        "n": 334,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 2 - American Vibez",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n5-p2-02.musicxml",
+        "sha1": "c688573743bbaffbf74e76419597d2395df4713d"
+      },
+      {
+        "id": "n5-p2-03",
+        "n": 335,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 2 - American Vibez",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n5-p2-03.musicxml",
+        "sha1": "685da70e2cb38a9165f4f0b809aa6fe0a3b093a4"
+      },
+      {
+        "id": "n5-p3-03",
+        "n": 336,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 3 - Sea to Sea",
+        "label": "03 · Lick 1 The shapeshifter",
+        "file": "./assets/caged-molly/n5-p3-03.musicxml",
+        "sha1": "8ce5caa2e3f8ba1127500a0f0b2d6e63b023f8e0"
+      },
+      {
+        "id": "n5-p3-04",
+        "n": 337,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 3 - Sea to Sea",
+        "label": "04 · Lick 2 Silky slides from E to D",
+        "file": "./assets/caged-molly/n5-p3-04.musicxml",
+        "sha1": "fd4ffa216547621077e775c925a1d2d838880a81"
+      },
+      {
+        "id": "n5-p3-05",
+        "n": 338,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 3 - Sea to Sea",
+        "label": "05 · Lick 3 Backsliding from D to E",
+        "file": "./assets/caged-molly/n5-p3-05.musicxml",
+        "sha1": "bf945a346a5274a9ff4402b01de986b733e90471"
+      },
+      {
+        "id": "n5-p3-06",
+        "n": 339,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 3 - Sea to Sea",
+        "label": "06 · Interpretación completa",
+        "file": "./assets/caged-molly/n5-p3-06.musicxml",
+        "sha1": "4fe59a2f884f2d271cb75a7e5cbbb3a264bd5dbe"
+      },
+      {
+        "id": "n5-p4-02",
+        "n": 340,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 4 - You're a Duck",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n5-p4-02.musicxml",
+        "sha1": "1a491a2f00141dd839ee0345877bf17887b8c146"
+      },
+      {
+        "id": "n5-p4-03",
+        "n": 341,
+        "level": "Nivel 5 · Hacer música con CAGED",
+        "group": "Pieza 4 - You're a Duck",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n5-p4-03.musicxml",
+        "sha1": "68161d5a191e64766ba038c6a1ac1b4e266371c1"
+      },
+      {
+        "id": "n6-d1-02",
+        "n": 342,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "02 · Ej. 1 · Up and down",
+        "file": "./assets/caged-molly/n6-d1-02.musicxml",
+        "sha1": "bed641808e4a3253fc533e9440eede53415a023a"
+      },
+      {
+        "id": "n6-d1-02-play",
+        "n": 343,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "02 · Ej. 1 · Up and down · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-02-play.musicxml",
+        "sha1": "3ecc131266005fc59da53a855ae0b845c9d78603"
+      },
+      {
+        "id": "n6-d1-03",
+        "n": 344,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "03 · Ej. 2 · Arpeggiating",
+        "file": "./assets/caged-molly/n6-d1-03.musicxml",
+        "sha1": "5bf7010011433f6bd98b6de579183d53258cb4c8"
+      },
+      {
+        "id": "n6-d1-03-play",
+        "n": 345,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "03 · Ej. 2 · Arpeggiating · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-03-play.musicxml",
+        "sha1": "710ca753e1eda4ac4b54d2083440f6704d5ac70d"
+      },
+      {
+        "id": "n6-d1-04",
+        "n": 346,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "04 · Ej. 3 · Major scale connections",
+        "file": "./assets/caged-molly/n6-d1-04.musicxml",
+        "sha1": "e42c9bc42f7b02524b46189bdf128bf3624da58f"
+      },
+      {
+        "id": "n6-d1-04-play",
+        "n": 347,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "04 · Ej. 3 · Major scale connections · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-04-play.musicxml",
+        "sha1": "a4d726687eb3b88fcef3b30a20a2be6f8431fbe0"
+      },
+      {
+        "id": "n6-d1-05",
+        "n": 348,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d1-05.musicxml",
+        "sha1": "6fb4813c02f37d89aab478c184e598aa9d1489f1"
+      },
+      {
+        "id": "n6-d1-05-play",
+        "n": 349,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 1 - D major triads – 1st string set",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-05-play.musicxml",
+        "sha1": "bfb230537d04a0c31b4c282c2279aa64588427ad"
+      },
+      {
+        "id": "n6-d2-02",
+        "n": 350,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "02 · Ej. 1 · Up and down",
+        "file": "./assets/caged-molly/n6-d2-02.musicxml",
+        "sha1": "1061aa07254eedc4e04233841b0cd1aaf7c8eb98"
+      },
+      {
+        "id": "n6-d2-02-play",
+        "n": 351,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "02 · Ej. 1 · Up and down · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-02-play.musicxml",
+        "sha1": "3ecc131266005fc59da53a855ae0b845c9d78603"
+      },
+      {
+        "id": "n6-d2-03",
+        "n": 352,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "03 · Ej. 2 · Arpeggiating",
+        "file": "./assets/caged-molly/n6-d2-03.musicxml",
+        "sha1": "80b16bc2cbd831b7acd678f7381852a7b0c1bf7f"
+      },
+      {
+        "id": "n6-d2-03-play",
+        "n": 353,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "03 · Ej. 2 · Arpeggiating · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-03-play.musicxml",
+        "sha1": "710ca753e1eda4ac4b54d2083440f6704d5ac70d"
+      },
+      {
+        "id": "n6-d2-04",
+        "n": 354,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "04 · Ej. 3 · Major scale connections",
+        "file": "./assets/caged-molly/n6-d2-04.musicxml",
+        "sha1": "9161e5c89ca0b4a07052c10a6bcbb6c9a948de79"
+      },
+      {
+        "id": "n6-d2-04-play",
+        "n": 355,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "04 · Ej. 3 · Major scale connections · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-04-play.musicxml",
+        "sha1": "a4d726687eb3b88fcef3b30a20a2be6f8431fbe0"
+      },
+      {
+        "id": "n6-d2-05",
+        "n": 356,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d2-05.musicxml",
+        "sha1": "2debaa424a52b66c2f72d0d2fc64685ff5935166"
+      },
+      {
+        "id": "n6-d2-05-play",
+        "n": 357,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 2 - D major triads – 2nd string set",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n1-d3-05-play.musicxml",
+        "sha1": "5d76b605e645d2b6f49cc4c3dde9e81ba0351a94"
+      },
+      {
+        "id": "n6-d3-02",
+        "n": 358,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "02 · Ej. 1 · Up and down slowly",
+        "file": "./assets/caged-molly/n6-d3-02.musicxml",
+        "sha1": "da58ac14ecff334547a1566afc289923fdc6876b"
+      },
+      {
+        "id": "n6-d3-02-play",
+        "n": 359,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "02 · Ej. 1 · Up and down slowly · Play-Along",
+        "file": "./assets/caged-molly/n6-d3-02-play.musicxml",
+        "sha1": "dae9172430410329d6172924ab06685f5296247a"
+      },
+      {
+        "id": "n6-d3-03",
+        "n": 360,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "03 · Ej. 2 · Arpeggiating",
+        "file": "./assets/caged-molly/n6-d3-03.musicxml",
+        "sha1": "0be0bac5c838cdd82594fd5ba2525ebd4855db32"
+      },
+      {
+        "id": "n6-d3-03-play",
+        "n": 361,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "03 · Ej. 2 · Arpeggiating · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-03-play.musicxml",
+        "sha1": "710ca753e1eda4ac4b54d2083440f6704d5ac70d"
+      },
+      {
+        "id": "n6-d3-04",
+        "n": 362,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "04 · Ej. 3 · Major scale connections",
+        "file": "./assets/caged-molly/n6-d3-04.musicxml",
+        "sha1": "3f550fa404f32830ec567dc5b3f688d12dca46a8"
+      },
+      {
+        "id": "n6-d3-04-play",
+        "n": 363,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "04 · Ej. 3 · Major scale connections · Play-Along",
+        "file": "./assets/caged-molly/n6-d3-04-play.musicxml",
+        "sha1": "ad1873be11b5210f0bfb000db6ae8bd7f76a27fd"
+      },
+      {
+        "id": "n6-d3-05",
+        "n": 364,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d3-05.musicxml",
+        "sha1": "c6e6a7dff6c6abe24e6620b29e933d51b7e3b22f"
+      },
+      {
+        "id": "n6-d3-05-play",
+        "n": 365,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 3 - D major triads – 3rd string set",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n6-d1-05-play.musicxml",
+        "sha1": "bfb230537d04a0c31b4c282c2279aa64588427ad"
+      },
+      {
+        "id": "n6-d4-02",
+        "n": 366,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "02 · Ej. 1 · Up and down slowly",
+        "file": "./assets/caged-molly/n6-d4-02.musicxml",
+        "sha1": "2234cf2d1c0e1611c07e13d75042bec87249229d"
+      },
+      {
+        "id": "n6-d4-02-play",
+        "n": 367,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "02 · Ej. 1 · Up and down slowly · Play-Along",
+        "file": "./assets/caged-molly/n6-d4-02-play.musicxml",
+        "sha1": "79316cbc7ef6889bf8d5ffbe443ae397cdd847b2"
+      },
+      {
+        "id": "n6-d4-03",
+        "n": 368,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "03 · Ej. 2 · Arpeggiating",
+        "file": "./assets/caged-molly/n6-d4-03.musicxml",
+        "sha1": "4840fcdffbb71a870bd6c001a5cdb052394ca82b"
+      },
+      {
+        "id": "n6-d4-03-play",
+        "n": 369,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "03 · Ej. 2 · Arpeggiating · Play-Along",
+        "file": "./assets/caged-molly/n6-d4-03-play.musicxml",
+        "sha1": "8d8e7d379d3dc2accd5038666b683aa7f4123484"
+      },
+      {
+        "id": "n6-d4-04",
+        "n": 370,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "04 · Ej. 3 · Major scale connections",
+        "file": "./assets/caged-molly/n6-d4-04.musicxml",
+        "sha1": "105bb15907d9847d63930ec412a9a98c4f52a556"
+      },
+      {
+        "id": "n6-d4-04-play",
+        "n": 371,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "04 · Ej. 3 · Major scale connections · Play-Along",
+        "file": "./assets/caged-molly/n6-d4-04-play.musicxml",
+        "sha1": "e944c6a071ee0b588dbf101e8495cc87b3eb0d38"
+      },
+      {
+        "id": "n6-d4-05",
+        "n": 372,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d4-05.musicxml",
+        "sha1": "f52f615668e944b6b584dda99e43c1fac1ed48f9"
+      },
+      {
+        "id": "n6-d4-05-play",
+        "n": 373,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 4 - D major triads – 4th string set",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n2-d2-05-play.musicxml",
+        "sha1": "15a9e2e04ff02d51f8ff3686549119032be928ed"
+      },
+      {
+        "id": "n6-d5-02",
+        "n": 374,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "02 · Ej. 1 · 1st string set",
+        "file": "./assets/caged-molly/n6-d5-02.musicxml",
+        "sha1": "ea6e974e48e271afa85e200bf15212841c12849e"
+      },
+      {
+        "id": "n6-d5-02-play",
+        "n": 375,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "02 · Ej. 1 · 1st string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d5-02-play.musicxml",
+        "sha1": "a22c04346da3fe7037b5a6a725cbc4b4ade7c118"
+      },
+      {
+        "id": "n6-d5-03",
+        "n": 376,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "03 · Ej. 2 · 2nd string set",
+        "file": "./assets/caged-molly/n6-d5-03.musicxml",
+        "sha1": "4ccec1ec7760f978abdbe077bb9b69599a733d87"
+      },
+      {
+        "id": "n6-d5-03-play",
+        "n": 377,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "03 · Ej. 2 · 2nd string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d5-03-play.musicxml",
+        "sha1": "4bd237308308bab50c66a5a7c9b9e7ac58bd5c9f"
+      },
+      {
+        "id": "n6-d5-04",
+        "n": 378,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "04 · Ej. 3 · 3rd string set",
+        "file": "./assets/caged-molly/n6-d5-04.musicxml",
+        "sha1": "83cf4e410acb4a718d5df00e229a14f41c856230"
+      },
+      {
+        "id": "n6-d5-04-play",
+        "n": 379,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "04 · Ej. 3 · 3rd string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d5-04-play.musicxml",
+        "sha1": "a1110c7b7595107e6956511a73946baa1c3c1c3f"
+      },
+      {
+        "id": "n6-d5-05",
+        "n": 380,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "05 · Ej. 4 · 4th string set",
+        "file": "./assets/caged-molly/n6-d5-05.musicxml",
+        "sha1": "f6535c312893f149a08caa7151299303e003d7d1"
+      },
+      {
+        "id": "n6-d5-05-play",
+        "n": 381,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "05 · Ej. 4 · 4th string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d5-05-play.musicxml",
+        "sha1": "3646aa9aa35dd0030b5da1e966c534a7a09abed6"
+      },
+      {
+        "id": "n6-d5-06",
+        "n": 382,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "06 · Jam",
+        "file": "./assets/caged-molly/n6-d5-06.musicxml",
+        "sha1": "c7410fb34ccbb1c5258e75229d983235d1e005de"
+      },
+      {
+        "id": "n6-d5-06-play",
+        "n": 383,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 5 - Triads in G",
+        "label": "06 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n6-d5-06-play.musicxml",
+        "sha1": "ec1177aa1213ed719f120ae241e60bab0f9ae59b"
+      },
+      {
+        "id": "n6-d6-02",
+        "n": 384,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "02 · Ej. 1 · 1st string set",
+        "file": "./assets/caged-molly/n6-d6-02.musicxml",
+        "sha1": "5b473e5765cacb8afa04c53eb3a307c066ffa44e"
+      },
+      {
+        "id": "n6-d6-02-play",
+        "n": 385,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "02 · Ej. 1 · 1st string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d6-02-play.musicxml",
+        "sha1": "70d993bfb04a23b41c41e26be65e8460c3104587"
+      },
+      {
+        "id": "n6-d6-03",
+        "n": 386,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "03 · Ej. 2 · 2nd string set",
+        "file": "./assets/caged-molly/n6-d6-03.musicxml",
+        "sha1": "22975815d4defc11e9b2a0bf4127fb02adde3139"
+      },
+      {
+        "id": "n6-d6-03-play",
+        "n": 387,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "03 · Ej. 2 · 2nd string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d6-03-play.musicxml",
+        "sha1": "78a2a88da5de4dd397ab59434720ac48afb47fd3"
+      },
+      {
+        "id": "n6-d6-04",
+        "n": 388,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "04 · Ej. 3 · Add pentatonic",
+        "file": "./assets/caged-molly/n6-d6-04.musicxml",
+        "sha1": "c0010d49947c8a48d65cbea7748472315e6905a7"
+      },
+      {
+        "id": "n6-d6-04-play",
+        "n": 389,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "04 · Ej. 3 · Add pentatonic · Play-Along",
+        "file": "./assets/caged-molly/n6-d6-04-play.musicxml",
+        "sha1": "38f9b2c552e315086aa175754fd82187696785d2"
+      },
+      {
+        "id": "n6-d6-05",
+        "n": 390,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d6-05.musicxml",
+        "sha1": "e605d1277f10f7a3caad913ad9992151a846a0e9"
+      },
+      {
+        "id": "n6-d6-05-play",
+        "n": 391,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 6 - I to IV – Upper string sets",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n6-d6-05-play.musicxml",
+        "sha1": "bfdb43ce8f6f5e1d86134d95fe5fe3685e1490d1"
+      },
+      {
+        "id": "n6-d7-02",
+        "n": 392,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "02 · Ej. 1 · 3rd string set",
+        "file": "./assets/caged-molly/n6-d7-02.musicxml",
+        "sha1": "f3b7f192681b1574b4a87356518b8665c9788116"
+      },
+      {
+        "id": "n6-d7-02-play",
+        "n": 393,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "02 · Ej. 1 · 3rd string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d7-02-play.musicxml",
+        "sha1": "3b12541c9e4c58817cb13251cf907af8d1fbe112"
+      },
+      {
+        "id": "n6-d7-03",
+        "n": 394,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "03 · Ej. 2 · 4th string set",
+        "file": "./assets/caged-molly/n6-d7-03.musicxml",
+        "sha1": "20a6eab4d00ce78541960cba7541e67bb24b22c4"
+      },
+      {
+        "id": "n6-d7-03-play",
+        "n": 395,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "03 · Ej. 2 · 4th string set · Play-Along",
+        "file": "./assets/caged-molly/n6-d7-03-play.musicxml",
+        "sha1": "5525464a81dda7384182701fdd6e912503efba7a"
+      },
+      {
+        "id": "n6-d7-04",
+        "n": 396,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "04 · Ej. 3 · Arpeggiation",
+        "file": "./assets/caged-molly/n6-d7-04.musicxml",
+        "sha1": "9713774a6b7e2b40a597aa19ae0102cb0ddc79b8"
+      },
+      {
+        "id": "n6-d7-04-play",
+        "n": 397,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "04 · Ej. 3 · Arpeggiation · Play-Along",
+        "file": "./assets/caged-molly/n6-d7-04-play.musicxml",
+        "sha1": "4cc90ae9e424897bb1e934966aed163da62f9219"
+      },
+      {
+        "id": "n6-d7-05",
+        "n": 398,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "05 · Jam",
+        "file": "./assets/caged-molly/n6-d7-05.musicxml",
+        "sha1": "a4b38adbf4209fb399f9692456b8293db52c5b5b"
+      },
+      {
+        "id": "n6-d7-05-play",
+        "n": 399,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Día 7 - I to IV – Lower string sets",
+        "label": "05 · Jam · Play-Along",
+        "file": "./assets/caged-molly/n6-d7-05-play.musicxml",
+        "sha1": "bed4fdb0064d204bed9c8a40020df21c28bffdc2"
+      },
+      {
+        "id": "n6-p1-02",
+        "n": 400,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 1 - 3 Piece",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n6-p1-02.musicxml",
+        "sha1": "109c948772741c4c511f7f97c123c3d02bd9389b"
+      },
+      {
+        "id": "n6-p1-03",
+        "n": 401,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 1 - 3 Piece",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n6-p1-03.musicxml",
+        "sha1": "9e4e4fdc57ef270fef6f5fa4c939383e20713eeb"
+      },
+      {
+        "id": "n6-p2-02",
+        "n": 402,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 2 - Gravitation",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n6-p2-02.musicxml",
+        "sha1": "400546e0fef1a351d005287c5651ee8a076f28c7"
+      },
+      {
+        "id": "n6-p2-03",
+        "n": 403,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 2 - Gravitation",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n6-p2-03.musicxml",
+        "sha1": "08de8a28b101b7f99fc20379c5272757cd83afd0"
+      },
+      {
+        "id": "n6-p3-02",
+        "n": 404,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 3 - Calico CAGED",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n6-p3-02.musicxml",
+        "sha1": "bf78d2c4e6de49d69cc93ec0da65c63a8e98436b"
+      },
+      {
+        "id": "n6-p3-03",
+        "n": 405,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 3 - Calico CAGED",
+        "label": "03 · Interpretación completa",
+        "file": "./assets/caged-molly/n6-p3-03.musicxml",
+        "sha1": "14816b42aab7d65751a022235554d89d64a820b2"
+      },
+      {
+        "id": "n6-p4-03",
+        "n": 406,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "03 · Lick 1 Open A hammer-ons",
+        "file": "./assets/caged-molly/n6-p4-03.musicxml",
+        "sha1": "c1946af44713ea7ff5dd0ef1a5b7c7b41c62da50"
+      },
+      {
+        "id": "n6-p4-04",
+        "n": 407,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "04 · Lick 2 Double pull-offs",
+        "file": "./assets/caged-molly/n6-p4-04.musicxml",
+        "sha1": "20124d8e6381355b058c747d0f77f34da6236d20"
+      },
+      {
+        "id": "n6-p4-05",
+        "n": 408,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "05 · Lick 3 Triad treasures",
+        "file": "./assets/caged-molly/n6-p4-05.musicxml",
+        "sha1": "a38dd14167574e0f55c84f8d0a87b457c40f021c"
+      },
+      {
+        "id": "n6-p4-06",
+        "n": 409,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "06 · Lick 4 Funky 6ths",
+        "file": "./assets/caged-molly/n6-p4-06.musicxml",
+        "sha1": "44937ccef626b81e768edbc2b4ac99f4c40962e4"
+      },
+      {
+        "id": "n6-p4-07",
+        "n": 410,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "07 · Lick 5 Pretty C decorations",
+        "file": "./assets/caged-molly/n6-p4-07.musicxml",
+        "sha1": "12e3da500492da8c69a3eacda4a77f851219f8e6"
+      },
+      {
+        "id": "n6-p4-08",
+        "n": 411,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "08 · Lick 6 Falling top string triads",
+        "file": "./assets/caged-molly/n6-p4-08.musicxml",
+        "sha1": "e98e844ee1d852bbf19700f718d0de9cdc2efeed"
+      },
+      {
+        "id": "n6-p4-09",
+        "n": 412,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "09 · Lick 7 Middle string magic",
+        "file": "./assets/caged-molly/n6-p4-09.musicxml",
+        "sha1": "7883718d97727eb5153e8a12ff727505a7c0b1c1"
+      },
+      {
+        "id": "n6-p4-10",
+        "n": 413,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "10 · Lick 8 Descending middle string triads",
+        "file": "./assets/caged-molly/n6-p4-10.musicxml",
+        "sha1": "b6e4533676d3947b6b319c878d252c83fcff5a86"
+      },
+      {
+        "id": "n6-p4-11",
+        "n": 414,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "11 · Lick 9 Winding down in A",
+        "file": "./assets/caged-molly/n6-p4-11.musicxml",
+        "sha1": "dfdaca071b436d10f4b36694e2bff475736899aa"
+      },
+      {
+        "id": "n6-p4-12",
+        "n": 415,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 4 - CAGED indie-rock licks",
+        "label": "12 · Interpretación completa",
+        "file": "./assets/caged-molly/n6-p4-12.musicxml",
+        "sha1": "d9406fec35dcf75d50a372e0c419b543d16f99ea"
+      },
+      {
+        "id": "n6-p5-02",
+        "n": 416,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "02 · Lección",
+        "file": "./assets/caged-molly/n6-p5-02.musicxml",
+        "sha1": "2032da3b80d5c892218e64f062eefa9a037cb3fa"
+      },
+      {
+        "id": "n6-p5-03",
+        "n": 417,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "03 · Lick 1 C D player",
+        "file": "./assets/caged-molly/n6-p5-03.musicxml",
+        "sha1": "b07f5c0f872f4da946cdcf5cb600aecd84ddae21"
+      },
+      {
+        "id": "n6-p5-04",
+        "n": 418,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "04 · Lick 2 Don't be A-shamed",
+        "file": "./assets/caged-molly/n6-p5-04.musicxml",
+        "sha1": "0ba2c0c3a3ca43c42e7cef2537c8efe3c43fc306"
+      },
+      {
+        "id": "n6-p5-05",
+        "n": 419,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "05 · Lick 3 E-xtra pickings",
+        "file": "./assets/caged-molly/n6-p5-05.musicxml",
+        "sha1": "c41afb1b8d6e2962a776d5f5160685381817c3fa"
+      },
+      {
+        "id": "n6-p5-06",
+        "n": 420,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "06 · Lick 4 C D octave up",
+        "file": "./assets/caged-molly/n6-p5-06.musicxml",
+        "sha1": "d415b22975f93a4aa50de21eef88a89d17847efa"
+      },
+      {
+        "id": "n6-p5-07",
+        "n": 421,
+        "level": "Nivel 6 · Tríadas mayores",
+        "group": "Pieza 5 - Three at a Time",
+        "label": "07 · Interpretación completa",
+        "file": "./assets/caged-molly/n6-p5-07.musicxml",
+        "sha1": "a88d5b18ed5a306ed3e6bbb6733082328edaee4a"
+      }
+    ]
   }
 ];

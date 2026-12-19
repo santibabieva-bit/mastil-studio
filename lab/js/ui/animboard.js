@@ -31,6 +31,7 @@ export function degreeColor(interval) {
 }
 const LAYERS = ['zones', 'backdrop', 'hand', 'preview', 'trail', 'links', 'arrows', 'notes', 'fingers', 'fx'];
 
+import { barSelector,drawWindow,indexBars } from './barWindow.js';
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function el(tag, attrs = {}) {
@@ -122,7 +123,9 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     text.setAttribute('y', (size * 0.36).toFixed(1));
     text.setAttribute('fill', item.text ?? '#fff');
     g.style.opacity = String(item.alpha ?? 1);
+    g.dataset.degree = String(item.degree??'').replace(/[^1-7]/g,'').slice(0,1);
     g.dataset.s = item.s;
+    if(item.distance!=null) g.dataset.ahead=item.distance;
     g.dataset.f = item.f;
     g.dataset.pos = `${item.s}-${item.f}`;
     return g;
@@ -184,12 +187,20 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     pulse(s, f, color = COLORS.accent) {
       if (!visible(f)) return;
       const { x, y } = pos(s, f);
+      svg.dispatchEvent(new CustomEvent('string-attack',{detail:{s,x}}));
       const c = el('circle', { class: 'ab-pulse', r: r * 1.1, fill: 'none', stroke: color, 'stroke-width': 3 });
       place(c, x, y);
       layer.fx.append(c);
       setTimeout(() => c.remove(), 750);
     },
 
+    voices(moves=[],common=[]) {
+      const paths=moves.filter(m=>visible(m.from.f)&&visible(m.to.f)).map(m=>({
+        a:pos(m.from.s,m.from.f), b:pos(m.to.s,m.to.f), semis:m.semis
+      }));
+      svg.dispatchEvent(new CustomEvent('voice-paths',{detail:{paths,
+        fixed:common.filter(n=>visible(n.f)).map(n=>pos(n.s,n.f))}}));
+    },
     /** Flecha curva animada de a a b. */
     arrow(a, b, { color = COLORS.accent, key = null, width = 2.6, bend = 0.25, dashed = false, label = null } = {}) {
       if (!visible(a.f) || !visible(b.f)) return null;
@@ -293,6 +304,8 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
         const s = Number(g.dataset.s);
         const f = Number(g.dataset.f);
         const { x, y } = pos(s, f);
+        g.dataset.tipX = x;
+        g.dataset.pressed = layout.find(d => d.finger === Number(g.querySelector('text').textContent))?.down ? '1' : '0';
         place(g, x - r * 0.95, y + r * 0.75);
       }
     },
@@ -384,7 +397,7 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
       if (near && !bent.has(s + dir)) shape(near, push > 0 ? dir * push : 0, '#8a8272');
       bent.set(s, f);
       // La nota (y su estela) se mueve con la cuerda, sin transición de deslizamiento.
-      for (const g of keyed.notes.values()) {
+      for (const g of [...keyed.notes.values(), ...keyed.fx.values()]) {
         if (g.dataset.pos !== `${s}-${f}`) continue;
         g.style.transition = 'opacity .3s ease';
         place(g, x, y + off);
@@ -396,15 +409,23 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
         layer.fx.append(tag);
       }
       const [arrow, text] = tag.children;
-      const tx = x + r * 1.35;
+      const left = x + r * 1.55 + 58 > Math.max(str.x1, str.x2);
+      const tx = x + r * (left ? -1.55 : 1.55);
+      tag.dataset.x = x;
+      tag.dataset.y = y + off;
       const ty = y + off;
       const sgn = Math.sign(off) || 1;
       arrow.setAttribute('d', `M${tx.toFixed(1)} ${y} L${tx.toFixed(1)} ${ty.toFixed(1)} M${(tx - 4).toFixed(1)} ${(ty - sgn * 5).toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)} L${(tx + 4).toFixed(1)} ${(ty - sgn * 5).toFixed(1)}`);
       arrow.setAttribute('stroke', color);
       arrow.style.display = Math.abs(off) > 6 ? '' : 'none';
-      text.setAttribute('x', (tx + 7).toFixed(1));
+      text.setAttribute('text-anchor', left ? 'end' : 'start');
+      text.setAttribute('paint-order', 'stroke');
+      text.setAttribute('stroke', '#101729');
+      text.setAttribute('stroke-width', '5');
+      text.setAttribute('stroke-linejoin', 'round');
+      text.setAttribute('x', (tx + (left ? -7 : 7)).toFixed(1));
       text.setAttribute('y', ((y + ty) / 2 + 4).toFixed(1));
-      text.setAttribute('fill', color);
+      text.setAttribute('fill', '#fff');
       text.textContent = label ?? bendAmountLabel(semis);
     },
 
@@ -412,7 +433,7 @@ export function createAnimBoard({ tuning, from = 0, to = 12, title = 'Mástil an
     releaseStrings() {
       for (const sp of stringPaths) if (sp.path.getAttribute('d') !== straight(sp)) { sp.path.setAttribute('d', straight(sp)); sp.path.setAttribute('stroke', sp.base); }
       for (const [s, f] of bent) {
-        for (const g of keyed.notes.values()) {
+        for (const g of [...keyed.notes.values(), ...keyed.fx.values()]) {
           if (g.dataset.pos !== `${s}-${f}`) continue;
           g.style.transition = '';
           const p = pos(s, f);
@@ -505,6 +526,12 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
   let current = -1;
   let bendRaf = 0;
   let previewing = false;
+  let bars,groups,ahead;
+  function windowed(){return opts.barWindow && ahead.value!=='all';}
+  function paintWindow(i) {
+    if(!windowed() || opts.mask?.[i]===false) return board.clear('preview');
+    drawWindow(board,groups,bars[i],+ahead.value,steps[i].notes,labelOf,opts.mask);
+  }
 
   /**
    * Anima los bends del paso i: la cuerda sube (y baja, si hay release) con la
@@ -547,14 +574,14 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
     return noteName(midi);
   };
 
-  function render(i) {
+  function render(i, scheduledPulses=false) {
     current = i;
     const st = steps[i];
     if (!st) return;
     const masked = (k) => opts.mask && opts.mask[k] === false;
     const items = [];
     // Estela: las últimas notas se apagan poco a poco.
-    if (opts.trail) {
+    if (opts.trail && !windowed()) {
       for (let k = Math.max(0, i - (opts.trail === true ? 6 : opts.trail)); k < i; k += 1) {
         if (masked(k)) continue;
         const age = i - k;
@@ -562,7 +589,7 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       }
     }
     const here = new Set(st.notes.map((n) => `${n.s}-${n.f}`));
-    if (opts.next && steps[i + 1] && !masked(i + 1)) {
+    if (opts.next && !windowed() && steps[i + 1] && !masked(i + 1)) {
       for (const n of steps[i + 1].notes) {
         // Con claves por voz, la forma siguiente no tapa las notas que siguen sonando.
         if (opts.keyOf && here.has(`${n.s}-${n.f}`)) continue;
@@ -580,10 +607,10 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
     // Una misma posición puede salir en varias capas: gana la última (nota actual).
     const byKey = new Map(items.map((it) => [it.key, it]));
     board.dots([...byKey.values()]);
-    if (!masked(i)) for (const n of st.notes.filter((x) => !x.held)) board.pulse(n.s, n.f, opts.colorOf?.(n, i) ?? COLORS.accent);
+    if (!scheduledPulses && !masked(i)) for (const n of st.notes.filter((x) => !x.held)) board.pulse(n.s, n.f, opts.colorOf?.(n, i) ?? COLORS.accent);
     if (opts.hand) board.hand(hands[i], { label: hands[i].shift ? `↔ Cambio de posición: trastes ${hands[i].from}–${hands[i].to}` : null });
     else board.hand(null);
-    if (opts.fingers && st.notes.length) board.fingers(fingerLayout(st, hands[i]));
+    if (opts.fingers && !masked(i) && st.notes.length) board.fingers(fingerLayout(st, hands[i]));
     else board.fingers(null);
     if (opts.arrows) {
       board.clearArrows();
@@ -594,13 +621,22 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
         board.arrow(prev, cur, { label: art, color: hands[i]?.shift ? COLORS.hand : COLORS.accent });
       }
     }
-    if (opts.preview) {
+    if (windowed()) paintWindow(i);
+    else if (opts.preview) {
       // «Película»: la forma del compás siguiente aparece un compás antes.
       const bar = Math.floor(times[i] / 4);
       const nextBar = steps.map((s, k) => ({ s, k })).filter(({ k }) => Math.floor(times[k] / 4) === bar + 1);
       board.dots(nextBar.flatMap(({ s }) => s.notes.map((n) => ({ key: `p-${n.s}-${n.f}`, s: n.s, f: n.f, label: '', fill: COLORS.seventh, alpha: 0.28, scale: 0.7 }))), 'preview');
     } else board.clear('preview');
     animateBends(i, playing || previewing);
+    const stroke = st.notes[0];
+    if (board.svg) board.svg.dispatchEvent(new CustomEvent('academy-stroke', { detail:
+      opts.pickView && !masked(i) && stroke ? {
+        s: stroke.s, pick: stroke.pick, art: stroke.art,
+        x: board.geo?.at(stroke.s, stroke.f)?.x,
+        nextString: steps[i + 1]?.notes[0]?.s, nextPick: steps[i + 1]?.notes[0]?.pick,
+        ms: 60000 * (st.d ?? 1) / bpm,
+      } : null }));
     if (opts.pickView) {
       const n = st.notes[0];
       if (n) opts.pickView.show(n.pick ?? null, n.pick ? crossingType(steps[i - 1]?.notes[0], n) : (n.art === 'H' || n.art === 'P' ? 'legato' : null));
@@ -629,7 +665,10 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       // Acompañamiento opcional (backing track) que sigue el acorde del paso.
       if (opts.backing && !opts.mute) opts.backing(st, t, spb, times[i], i);
       if (opts.click) engine.click(t,{ accent: Math.abs(times[i] % 4) < 1e-6, sound: 'click', vol: 0.45 });
-      engine.at(t, () => render(i));
+      engine.at(t, () => render(i,gap>0));
+      if(gap>0 && opts.mask?.[i]!==false) sounding.forEach((n,k)=>{
+        engine.at(t+k*gap,()=>board.pulse(n.s,n.f,opts.colorOf?.(n,i)??COLORS.accent));
+      });
       nextTime += (st.d ?? 1) * spb;
       cursor += 1;
       if (cursor > loopTo) {
@@ -651,6 +690,15 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
       opts = o;
       hands = handPositions(steps);
       times = stepTimes(steps);
+      if(opts.barWindow) {
+        bars=steps.map((step,i)=>step.bar??Math.floor((times[i]+1e-7)/(opts.barBeats||4)));
+        groups=indexBars(steps.map(step=>step.notes),bars);
+        if(!ahead) {
+          ahead=barSelector(()=>{if(current>=0)render(current,true);});
+          board.el.prepend(ahead.el);
+        }
+      }
+      if(ahead) ahead.el.hidden=!opts.barWindow;
       current = -1;
       board.clear('notes');
       board.clear('preview');
@@ -662,6 +710,7 @@ export function createPlayer(board, engine, { onStep = null, onEnd = null } = {}
     },
     setOptions(o) { opts = { ...opts, ...o }; if (current >= 0) render(current); },
     get steps() { return steps; },
+    get windowed() { return windowed(); },
     get index() { return current; },
     get playing() { return playing; },
     async play({ tempo = 80, from = 0, to = null, repeat = false, countIn = 0 } = {}) {

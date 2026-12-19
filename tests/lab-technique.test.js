@@ -147,8 +147,9 @@ test('hay 24 permutaciones distintas de los dedos', () => {
 test('assignPicking alternado y economy', () => {
   const alt = assignPicking([{ s: 0, f: 1 }, { s: 0, f: 2 }, { s: 1, f: 1 }, { s: 1, f: 2 }], 'alternate');
   assert.deepEqual(alt.map((e) => e.pick), ['D', 'U', 'D', 'U']);
-  // Economy: bajando de cuerda (s crece) tras un golpe abajo mantiene «abajo».
-  const eco = assignPicking([{ s: 0, f: 1 }, { s: 0, f: 2 }, { s: 0, f: 3 }, { s: 1, f: 1 }], 'economy');
+  // La cuerda 1ª tiene índice 0. Barrido hacia las agudas y regreso.
+  const eco = assignPicking([{ s: 1, f: 1 }, { s: 1, f: 2 }, { s: 1, f: 3 }, { s: 0, f: 1 }], 'economy');
+  assert.deepEqual(assignPicking([{s:0},{s:1}], 'economy','U').map(e=>e.pick), ['U','U']);
   assert.deepEqual(eco.map((e) => e.pick), ['D', 'U', 'D', 'D']);
   // Las ligadas no llevan púa.
   const leg = assignPicking([{ s: 0, f: 1 }, { s: 0, f: 2, art: 'H' }], 'alternate');
@@ -356,7 +357,8 @@ test('cada variante de cada drill es distinta y cabe en el mástil', async () =>
         assert.ok(events.length >= 8, `${d.id} v${v}`);
         assert.ok(events.every((e) => e.s >= 0 && e.s < 6 && e.f >= 0 && e.f <= 19), `${d.id} v${v} raíz ${root}`);
         assert.ok(events.every((e) => e.finger == null || (e.finger >= 0 && e.finger <= 4)), `${d.id} v${v} dedos`);
-        if (root === 9) seen.add(JSON.stringify(events.map((e) => [e.s, e.f, e.art ?? '', e.dur ?? 1, (e.with ?? []).map((n) => `${n.s}/${n.f}`).join(',')])));
+        // USX y DSX aíslan la dirección inicial sobre exactamente las mismas notas.
+        if (root === 9) seen.add(JSON.stringify(events.map((e) => [e.s, e.f, e.pick, e.art ?? '', e.dur ?? 1, (e.with ?? []).map((n) => `${n.s}/${n.f}`).join(',')])));
       }
       total += 1;
     }

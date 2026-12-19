@@ -4,7 +4,7 @@ import { TUNINGS, midiName, midiToFreq, prettyNote } from '../core/music.js';
 import { speedAtBar } from '../core/rhythm.js';
 import { coerce } from '../core/state.js';
 import { Transport } from '../audio/transport.js';
-import { clear, h, segmented, select, slider, toggle } from '../ui/dom.js';
+import { button, clear, h, segmented, select, slider, toggle } from '../ui/dom.js';
 import { header, playToggle } from './common.js';
 
 const RATES = [
@@ -126,13 +126,13 @@ function mount(root, ctx) {
   }
 
   root.append(
-    header('Practicar', 'Vibrato Trainer', 'Un vibrato controlado se entrena con tempo: la nota sube y baja una vez por click. Ajusta anchura, velocidad y tono, y deja que el entrenador suba el tempo poco a poco.'),
+    header('Practicar', 'Vibrato Trainer', 'Un vibrato controlado se entrena con tempo: elige cuántas oscilaciones hacer por pulso. Ajusta anchura, velocidad y tono, y deja que el entrenador suba el tempo poco a poco.'),
     h('div', { class: 'tool-grid tool-grid--rev' },
       h('section', { class: 'panel stack' },
         h('div', { style: 'text-align:center' }, noteOut, h('div', { class: 'tempo-name' }, 'Nota sostenida')),
         curve,
         bpmOut,
-        h('div', { class: 'row', style: 'justify-content:center' }, play.el),
+        h('div', { class: 'row', style: 'justify-content:center' }, play.el, button('Evaluar con micrófono', {onClick: () => ctx.go('bendlab', {kind:'vibrato', s:state.string, f:state.fret, r:state.rate, w:state.cents, bpm:state.bpm})})),
       ),
       h('div', { class: 'stack' },
         h('section', { class: 'panel stack' }, h('h2', {}, 'Nota'), noteControls),

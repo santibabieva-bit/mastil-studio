@@ -3,6 +3,7 @@ import { ROOT_OPTIONS, qualityOptions, SHARP_NAMES, createNoteCollection } from 
 import { engine } from '../lab/js/audio/engine.js';
 import { startNoteListener } from '../lab/js/audio/notelisten.js';
 import { TOOL_BY_ID } from '../lab/js/tools/index.js';
+import { roleColors, degreeIndex } from '../lab/js/ui/appearance.js';
 
 const followUps = ['neckgames','ear','triadmotion','callresponse','navigator',
   'cagedlayers','theorymotion','chordchanges','jam','phrasestudio'];
@@ -48,6 +49,7 @@ document.addEventListener('studio-look',e=>{
   appearance();
 });
 window.addEventListener('storage',e=>{
+  if(e.key==='lab:interval-colors') draw();
   if(e.key==='lab:studio-look' && e.newValue) {
     $('skin').value=e.newValue;
     appearance();
@@ -238,6 +240,10 @@ function draw() {
       const finger=c.fret===0?'0':1+(c.fret-Math.max(1,cells[0].fret))%4;
       dot.textContent=[sol(c.name),c.name,degrees[c.interval],finger,c.fret,''][$('labels').selectedIndex];
       dot.dataset.role=c.interval?'tone':'root';
+      if(document.documentElement.hasAttribute('data-intervals')) {
+        dot.style.background=roleColors[degreeIndex[c.interval]];
+        dot.style.color='#101522';
+      }
       b.append(dot);
     }
     neck.append(b);

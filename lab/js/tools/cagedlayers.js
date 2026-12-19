@@ -180,6 +180,8 @@ function mount(root, ctx) {
       h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Forma'), shapeBox),
       h('div', { class: 'row' },
         stepBtn,
+        button('Conectando los patrones', { onClick: () => ctx.go('connections', { root: rootPc(), scale: st.quality==='minor'?'pentatonicMinor':'pentatonicMajor',
+          pair: st.focus==='all'?'ED':st.focus+ORDER[(ORDER.indexOf(st.focus)+1)%5], reverse:0 }) }),
         button('♪ Oír la capa en la forma', { variant: 'outline', onClick: listen }),
         comfortBox,
         labelBox,

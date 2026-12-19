@@ -6,6 +6,7 @@
 
 import { button, h, segmented, select, toggle } from './dom.js';
 import { beatsToNeck, createTabNeck } from './tabneck.js';
+import { typography,prepareFonts,scoreFonts } from './typography.js';
 
 const VENDOR = new URL('../../vendor/alphatab/', import.meta.url);
 let modulePromise = null;
@@ -25,6 +26,12 @@ export const STAVES = [
   { value: 'tab', label: 'Sólo tab' },
   { value: 'score', label: 'Sólo partitura' },
 ];
+
+/**
+ * Sin partitura, la tab lleva las plicas (la duración de cada nota); con ella,
+ * alphaTab decide y no las repite.
+ */
+const rhythmFor = (at, stave) => (stave === 'tab' ? at.TabRhythmMode.ShowWithBars : at.TabRhythmMode.Automatic);
 
 const PLAYING = 1;
 /** Ticks de alphaTab por negra. */
@@ -63,6 +70,7 @@ export function tempoAt(beat, score) {
  * @param {object} o { stave, layout, scale, fingers, onState, onError, onLoaded, onBeat, scroll, neck, backdrop }
  *   neck: false quita el mástil animado que acompaña a la tab (para vistas que ya tienen el suyo).
  *   backdrop: () => ({ rootPc, mode }) tónica conocida y tipo de fondo del mástil ('scale' o 'notes').
+ *   onBeatClick: (i) => al pulsar una nota de la partitura, índice de su beat.
  *   pickTrack: (score) => índice de la pista que se pinta al cargar (por defecto 0); las demás siguen sonando.
  */
 export function createScore(host, o = {}) {
@@ -86,11 +94,10 @@ export function createScore(host, o = {}) {
     const beat = state.beats[i];
     const next = state.beats[i + 1];
     if (!neck || !beat || !next || !state.playing) return;
-    // En el último beat de una repetición o antes de un final alternativo, lo que suena
-    // después no es necesariamente el siguiente de la lista: mejor no adelantarlo.
+    if (neck.hasBend(i) || neck.hasBend(i + 1)) return;
     const here = beat.voice?.bar?.masterBar;
     const there = next.voice?.bar?.masterBar;
-    if (here !== there && (here?.isRepeatEnd || there?.alternateEndings)) return;
+    if (here !== there) return; // El cambio de compás puede incluir saltos o repeticiones.
     leadTimer = setTimeout(() => {
       leadTimer = 0;
       anticipated = i + 1;
@@ -106,7 +113,7 @@ export function createScore(host, o = {}) {
     playing: false,
     playerReady: false,
     soundProgress: 0,
-    stave: o.stave ?? 'scoretab',
+    stave: o.stave ?? 'tab',
     layout: o.layout ?? 'page',
     scale: o.scale ?? 1,
     fingers: Boolean(o.fingers),
@@ -150,6 +157,7 @@ export function createScore(host, o = {}) {
       },
     },
     notation: {
+      rhythmMode: rhythmFor(at, state.stave),
       fingeringMode: state.fingers ? at.FingeringMode.SingleNoteEffectBand : at.FingeringMode.ScoreDefault,
     },
     player: {
@@ -160,14 +168,36 @@ export function createScore(host, o = {}) {
       enableCursor: o.cursor !== false,
       enableAnimatedBeatCursor: o.cursor !== false,
       enableElementHighlighting: true,
+      // Con `clickSeek: false` el clic sólo avisa (onBeatClick): quien usa la vista decide adónde salta.
+      enableUserInteraction: o.clickSeek !== false,
     },
   });
 
-  const ready = loadAlphaTab().then((at) => {
+  let highlighted=null;
+  let revision=0;
+  async function refreshTypography() {
+    const serial=++revision;
+    const p=typography();
+    await prepareFonts(p);
+    if(state.destroyed || serial!==revision || !state.api)return;
+    const api=state.api;
+    scoreFonts(state.at,api.settings.display.resources,p);
+    api.updateSettings();
+    if(state.score) {
+      state.bounds=null;
+      marks.replaceChildren();
+      api.render();
+    }
+  }
+  const ready = loadAlphaTab().then(async (at) => {
+    await prepareFonts(typography());
     if (state.destroyed) return null;
     state.at = at;
     const api = new at.AlphaTabApi(surface, settingsFor(at));
     state.api = api;
+    scoreFonts(at,api.settings.display.resources,typography());
+    api.updateSettings();
+    document.addEventListener('typography-change',refreshTypography);
     api.error.on((error) => {
       state.error = error?.message ?? String(error);
       o.onError?.(state.error, error);
@@ -175,6 +205,7 @@ export function createScore(host, o = {}) {
     });
     api.scoreLoaded.on((score) => {
       if (state.score !== score) {
+        highlighted=null;
         // Partitura nueva: elige la pista que se pinta (renderTracks puede volver a lanzar este evento).
         const want = clampTrack(score, o.pickTrack?.(score) ?? 0);
         state.score = score;
@@ -189,6 +220,7 @@ export function createScore(host, o = {}) {
     });
     api.postRenderFinished.on(() => {
       state.bounds = api.boundsLookup ?? null;
+      if(highlighted!==null)controller.highlightBeat(highlighted);
       emit();
     });
     api.playerReady.on(() => {
@@ -214,10 +246,20 @@ export function createScore(host, o = {}) {
       const early = i >= 0 && i === anticipated;
       cancelLead();
       // Si ya se adelantó este beat no se repite; si no (repetición, salto, bucle), se pinta ya.
-      if (!early) neck?.show(i);
+      if (!early) {
+        const duration = state.playing && neck?.hasBend(i)
+          ? beat.playbackDuration * 60000 / (QUARTER_TICKS * tempoAt(beat, state.score) * state.speed) : 0;
+        neck?.show(i, duration);
+      }
       scheduleNext(i);
       o.onBeat?.(beat);
     });
+    if (o.onBeatClick) {
+      api.beatMouseDown.on((beat) => {
+        const i = state.beats.indexOf(beat);
+        if (i >= 0) o.onBeatClick(i);
+      });
+    }
     api.metronomeVolume = 0;
     api.countInVolume = 0;
     return api;
@@ -266,8 +308,16 @@ export function createScore(host, o = {}) {
     play: () => withApi((api) => api.play()),
     pause: () => withApi((api) => api.pause()),
     stop: () => withApi((api) => api.stop()),
+    /** Posición del reproductor en ticks (con las repeticiones ya desplegadas). */
+    tick: () => state.api?.tickPosition ?? 0,
+    seekTick: (tick) => withApi((api) => { api.tickPosition = Math.max(0, Math.round(tick)); }),
+    /** Limita la reproducción a un tramo en ticks; sin argumentos, la partitura entera. */
+    setRange(startTick, endTick) {
+      return withApi((api) => { api.playbackRange = startTick == null ? null : { startTick: Math.round(startTick), endTick: Math.round(endTick) }; });
+    },
     setLoop(on) {
       state.loop = on;
+      emit();
       return withApi((api) => { api.isLooping = on; });
     },
     setMetronome(on) {
@@ -280,6 +330,7 @@ export function createScore(host, o = {}) {
     },
     setSpeed(x) {
       state.speed = x;
+      emit();
       return withApi((api) => { api.playbackSpeed = x; });
     },
     async setZoom(x) {
@@ -294,6 +345,7 @@ export function createScore(host, o = {}) {
       state.stave = kind;
       await withApi((api, at) => {
         api.settings.display.staveProfile = { scoretab: at.StaveProfile.ScoreTab, tab: at.StaveProfile.Tab, score: at.StaveProfile.Score }[kind];
+        api.settings.notation.rhythmMode = rhythmFor(at, kind);
         api.updateSettings();
         api.render();
       });
@@ -337,6 +389,7 @@ export function createScore(host, o = {}) {
       if (left < wrap.scrollLeft || left > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = Math.max(0, left - 80);
     },
     hideFollow() {
+      highlighted=null;
       follow.hidden = true;
       neck?.clear();
       marks.replaceChildren();
@@ -346,10 +399,12 @@ export function createScore(host, o = {}) {
      * tab) sin barra de progreso. Devuelve false si aún no hay maquetación.
      */
     highlightBeat(n) {
+      highlighted=n;
       marks.replaceChildren();
       if (state.destroyed) return false;
       neck?.show(n);
       const beat = state.beats[n];
+      if (beat) o.onHighlight?.(beat);
       const lookup = state.bounds;
       if (!beat || !lookup) return false;
       const all = lookup.findBeats?.(beat) ?? [lookup.findBeat(beat)].filter(Boolean);
@@ -382,6 +437,8 @@ export function createScore(host, o = {}) {
     refreshNeck: loadNeck,
     downloadMidi: () => withApi((api) => api.downloadMidi()),
     destroy() {
+      document.removeEventListener('typography-change',refreshTypography);
+      neck?.clear();
       state.destroyed = true;
       cancelLead();
       listeners.clear();
@@ -445,6 +502,18 @@ export function scoreToolbar(controller, { stave = true, layout = false, zoom = 
     { 'aria-label': 'Zoom', style: 'width:auto;min-width:110px' },
   );
 
+  const loop = toggle('Bucle', controller.state.loop, (v) => controller.setLoop(v));
+  controller.on(st => {
+    loop.input.checked = st.loop;
+    if (Number(speed.value) !== st.speed) {
+      const value = String(st.speed);
+      if (![...speed.options].some(opt => opt.value === value)) {
+        speed.querySelector('[data-custom]')?.remove();
+        speed.append(h('option', { value, 'data-custom': '' }, Math.round(st.speed * 100) + ' %'));
+      }
+      speed.value = value;
+    }
+  });
   return h(
     'div',
     // data-stage-dock: el modo Foco se lleva la barra y la partitura bajo el mástil.
@@ -452,7 +521,7 @@ export function scoreToolbar(controller, { stave = true, layout = false, zoom = 
     h('div', { class: 'row' },
       ...(playback ? [
         playBtn, stopBtn,
-        toggle('Bucle', controller.state.loop, (v) => controller.setLoop(v)),
+        loop,
         toggle('Metrónomo', controller.state.metronome, (v) => controller.setMetronome(v)),
         toggle('Cuenta previa', controller.state.countIn, (v) => controller.setCountIn(v)),
         speed,

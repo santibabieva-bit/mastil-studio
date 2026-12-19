@@ -248,7 +248,7 @@ test('currículo: completar el nivel 1 abre el 2', () => {
     blind: { ok: 8, avgMs: 2000 },
     timing: [{ score: 70 }, { score: 72 }, { score: 68 }],
     practiceDays: 9,
-    speed: { x: { best: 90 } },
+    speed: { 'one-string:0:2': { best: 90 } },
   };
   const st = curriculumStatus(progress);
   assert.equal(st.levels[0].complete, true);

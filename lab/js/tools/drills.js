@@ -9,6 +9,9 @@ import {
   DRILL_GROUPS, DRILL_LIST, buildDrill, drillById, drillVariants, drillTimeline, eventMidi, eventNotes,
 } from '../core/drills.js';
 import { dateKey } from '../core/practice.js';
+import { recordAttempt } from '../core/learning.js';
+import { practiceMic } from '../audio/academyMic.js';
+import { assessRun } from '../core/runAssessment.js';
 import {
   FAIL_REASONS, barCount, bestSeries, burstPlan, diagnoseFailures, fragmentPlan, isPlateau, newLadder, recordClean, submitRep, topRecords,
 } from '../core/speed.js';
@@ -31,6 +34,8 @@ function mount(root, ctx) {
     variant: 0,
     sub: ctx.storage.get('drill-sub', 2),
     mode: 'ladder',
+    cycle: 'burst',
+    endurance: 30,
     ladder: null,
     plan: null,
     fragment: null,
@@ -41,9 +46,16 @@ function mount(root, ctx) {
     bpm: 80,
   };
   cfg.variant = ctx.storage.get(`drill-variant-${cfg.drill}`, 0);
+  if (ROOT_CHOICES.includes(ctx.params.root)) cfg.root = ctx.params.root;
+  if (Number.isInteger(+ctx.params.startFret) && +ctx.params.startFret >= 1 && +ctx.params.startFret <= 12) cfg.startFret = +ctx.params.startFret;
+  if (Number(ctx.params.variant) >= 0 && Number(ctx.params.variant) < drillVariants(drillById(cfg.drill)).length) cfg.variant = Number(ctx.params.variant);
+  if ([1,2,3,4].includes(+ctx.params.sub)) cfg.sub = +ctx.params.sub;
 
   let history = ctx.storage.get('speed-history', {});
   const transport = new Transport(engine, 'drills');
+  const mic = practiceMic(ctx);
+  const recording = h('div', { class:'stack', 'aria-live':'polite' });
+  let measuring = false;
   let built = null;
   let loops = 0;
   ctx.onCleanup(() => transport.stop());
@@ -59,12 +71,20 @@ function mount(root, ctx) {
   const loopOut = h('div', { class: 'hint', style: 'text-align:center;min-height:1.2em' }, '');
   const play = playToggle({ startLabel: '▶ Empezar', stopLabel: '■ Parar', onStart: () => start(), onStop: () => transport.stop(), size: 'btn-lg' });
   transport.onStop = () => {
+    if (cfg.mode === 'burst' && cfg.baseBpm) {
+      cfg.bpm = cfg.baseBpm;
+      cfg.baseBpm = null;
+      bpmOut.textContent = cfg.bpm + ' bpm';
+    }
     play.set(false);
     score.seekBeat(0);
     score.clearNeck();
   };
 
   function rebuild() {
+    transport.stop();
+    mic.stop();
+    clear(recording);
     const rootPc = parseRoot(cfg.root)?.pc ?? 9;
     built = buildDrill(cfg.drill, { tuning, root: rootPc, startFret: cfg.startFret, variant: cfg.variant, quality: 'm' });
     const [lo, hi] = built.drill.tempo;
@@ -82,6 +102,7 @@ function mount(root, ctx) {
   // Los drills con ritmo escrito (acordes, galopes…) traen su propia rejilla.
   const subNow = () => built?.drill.grid ?? cfg.sub;
 
+  const recordId = () => [cfg.drill, cfg.variant, subNow()].join(':');
   function drawTab() {
     const { duration, tuplet } = durationForSub(subNow());
     score.load(beatsToAlphaTex(eventsToBeats(built.events, { grid: built.drill.grid ?? null }), {
@@ -107,11 +128,15 @@ function mount(root, ctx) {
       // Cada drill recuerda su variante.
       controls.push(h('div', { class: 'field' }, h('label', {}, d.variants === 24 ? 'Permutación de dedos' : `Variante (${names.length})`), select(names.map((label, i) => ({ value: i, label })), cfg.variant, (v) => { cfg.variant = Number(v); ctx.storage.set(`drill-variant-${d.id}`, cfg.variant); cfg.ladder = null; rebuild(); })));
     }
-    if (!d.grid) controls.push(h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Notas por pulso'), segmented([{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }], cfg.sub, (v) => { cfg.sub = Number(v); ctx.storage.set('drill-sub', cfg.sub); cfg.fragment = null; drawTab(); drawLadder(); })));
+    if (!d.grid) controls.push(h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Notas por pulso'), segmented([{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }], cfg.sub, (v) => { cfg.sub = Number(v); ctx.storage.set('drill-sub', cfg.sub); transport.stop(); cfg.ladder = null; rebuild(); })));
     info.append(
       h('h2', { style: 'margin:0' }, d.title),
       h('p', {}, d.desc),
       h('p', { class: 'hint' }, `💡 ${d.tip}`),
+      h('div', { class: 'row' },
+        button('Ver en mástil animado', { onClick: () => ctx.go('animneck', { source: 'drill', drill: d.id, variant: cfg.variant, root: cfg.root, fret: cfg.startFret, sub: subNow() }) }),
+        button('Grabar con guía', { onClick: () => ctx.go('recorder', { drill: d.id, variant: cfg.variant, root: cfg.root, fret: cfg.startFret, sub: subNow(), bpm: cfg.bpm }) }),
+        button('Academia', { onClick: () => ctx.go('academy', { area: 'technique' }) })),
       h('div', { class: 'grid-2' }, ...controls),
     );
   }
@@ -124,6 +149,12 @@ function mount(root, ctx) {
   }
 
   function rep(clean, reason = null) {
+    if (cfg.fragment) {
+      showMsg('Fragmento de práctica. Vuelve al ejercicio completo para registrar el tempo.');
+      cfg.askReason = false;
+      drawLadder();
+      return;
+    }
     const l = cfg.ladder;
     const bpmDone = l.bpm;
     cfg.askReason = false;
@@ -133,9 +164,14 @@ function mount(root, ctx) {
     cfg.ladder = { ...ladder, drillId: l.drillId };
     // Con un patrón de fallos repetidos, propone una acción concreta en lugar de seguir a ciegas.
     cfg.diag = clean ? null : diagnoseFailures(cfg.ladder);
+    if (!clean || ['up','done'].includes(event)) {
+      const variant = drillVariants(built.drill)[cfg.variant] ?? '';
+      recordAttempt(ctx.storage, { source: 'Autoevaluación', title: `${built.drill.title} · ${variant} · ${bpmDone} bpm ×${subNow()}`,
+        route: ['drills', { drill: cfg.drill, variant: cfg.variant, sub: subNow(), bpm: bpmDone, root: cfg.root, startFret: cfg.startFret }], score: clean ? 100 : 0 });
+    }
     let recordMsg = null;
     if (clean) {
-      const { history: next, isRecord } = recordClean(history, cfg.drill, bpmDone, dateKey());
+      const { history: next, isRecord } = recordClean(history, recordId(), bpmDone, dateKey());
       history = next;
       ctx.storage.set('speed-history', history);
       if (isRecord) recordMsg = `🏆 ¡Récord personal! ${bpmDone} bpm limpios.`;
@@ -187,10 +223,25 @@ function mount(root, ctx) {
       ...Array.from({ length: l.reps }, (_, i) => h('span', { class: `ladder-dot ${i < l.streak ? 'is-on' : ''}` })));
     bpmOut.textContent = `${cfg.bpm} bpm`;
     ladderBox.append(
-      h('div', { class: 'segmented-wrap' }, segmented([{ value: 'ladder', label: 'Escalera' }, { value: 'burst', label: 'Ráfagas' }, { value: 'free', label: 'Libre' }], cfg.mode, (v) => { transport.stop(); cfg.mode = v; drawLadder(); })),
+      h('div', { class: 'segmented-wrap' }, segmented([{ value: 'ladder', label: 'Escalera' }, { value: 'burst', label: 'Series' }, { value: 'free', label: 'Libre' }], cfg.mode, (v) => { transport.stop(); cfg.mode = v; if (v === 'ladder') cfg.bpm = l.bpm; drawLadder(); })),
       bpmOut,
       loopOut,
     );
+    if (!built.drill.grid) {
+      const n = built.events.length;
+      const start = h('input', { type: 'number', min: 1, max: n, value: cfg.fragment?.first ?? 1, style: 'width:5em' });
+      const end = h('input', { type: 'number', min: 1, max: n, value: cfg.fragment?.last ?? Math.min(4, n), style: 'width:5em' });
+      const attacks = built.events.filter(e=>!['H','P','T'].includes(e.art)).length;
+      ladderBox.append(h('p', { class: 'hint' }, (cfg.bpm * subNow() / 60).toFixed(1) + ' notas/s · ' + subNow() + ' por pulso · ' + n + ' notas · ' + attacks + ' ataques sin ligados'),
+        h('div', { class: 'row' }, h('label', {}, 'Desde ', start), h('label', {}, 'Hasta ', end),
+          button('Aislar notas', { onClick: () => {
+            if (!start.value || !end.value || !start.checkValidity() || !end.checkValidity() || +end.value < +start.value) return showMsg('Revisa el intervalo de notas.', 'bad');
+            transport.stop();
+            cfg.fragment = { first: +start.value, last: +end.value, steps: ['Ensaya el cruce y después amplía el intervalo.'] };
+            drawLadder();
+          } }), cfg.fragment ? button('Todo el ejercicio', { onClick: leaveFragment }) : null),
+        !cfg.fragment ? button('Evaluar una vuelta con micrófono', {onClick:measure}) : null, recording);
+    }
     if (cfg.mode === 'ladder') {
       ladderBox.append(
         dots,
@@ -216,7 +267,7 @@ function mount(root, ctx) {
           h('div', { class: 'row' }, ...Array.from({ length: barsNow() }, (_, i) => button(`Compás ${i + 1}`, { variant: 'ghost', onClick: () => isolate(i + 1) }))),
         ) : null,
         cfg.fragment ? h('div', { class: 'feedback ok stack' },
-          h('strong', {}, `Pasaje aislado: compases ${cfg.fragment.from}–${cfg.fragment.to} (tempo ${cfg.bpm} bpm)`),
+          h('strong', {}, cfg.fragment.first ? `Notas ${cfg.fragment.first}–${cfg.fragment.last} · sin récord` : `Pasaje aislado: compases ${cfg.fragment.from}–${cfg.fragment.to} (tempo ${cfg.bpm} bpm)`),
           h('ol', { style: 'margin:0;padding-left:20px' }, ...cfg.fragment.steps.map((t) => h('li', {}, t))),
           button('Volver al ejercicio completo', { variant: 'outline', onClick: leaveFragment }),
         ) : null,
@@ -240,17 +291,54 @@ function mount(root, ctx) {
       );
     } else if (cfg.mode === 'burst') {
       ladderBox.append(
+        select([{value:'burst',label:'Ráfagas'},{value:'pyramid',label:'Pirámide'},{value:'endurance',label:'Resistencia'}],cfg.cycle,v=>{
+          transport.stop(); cfg.cycle=v; drawLadder();
+        },{'aria-label':'Serie'}),
+        cfg.cycle==='endurance'?select([10,30,60].map(value=>({value,label:value+' segundos'})),cfg.endurance,v=>{transport.stop();cfg.endurance=+v;},{'aria-label':'Duración'}):null,
         slider({ min: 30, max: 260, value: cfg.bpm, label: 'Tu tempo cómodo', format: (v) => `${v} bpm`, onInput: (v) => { cfg.bpm = v; bpmOut.textContent = `${v} bpm`; } }),
-        h('p', { class: 'hint' }, 'Práctica en ráfagas: dos pasadas lentas y limpias, una ráfaga rápida, y vuelta a empezar. Entrena el movimiento rápido sin perder la limpieza.'),
+        h('p', { class: 'hint' }, cfg.cycle==='endurance'?'Mantén el pulso hasta el final de la serie.':cfg.cycle==='pyramid'?'Cuatro subidas de 5 bpm y vuelta al inicio.':'Dos pasadas lentas y una rápida. Aísla 4, 8 o 16 notas para practicar ráfagas cortas.'),
       );
     } else {
       ladderBox.append(slider({ min: 30, max: 300, value: cfg.bpm, label: 'Tempo', format: (v) => `${v} bpm`, onInput: (v) => { cfg.bpm = v; bpmOut.textContent = `${v} bpm`; } }));
     }
   }
 
+  async function measure() {
+    if(measuring) return;
+    transport.stop();
+    measuring=true;
+    const {events, drill}=built;
+    const {bpm, variant, root, startFret}=cfg;
+    const sub=subNow();
+    const step=60/bpm/sub;
+    const time=events.length*step;
+    const status=h('strong',{},'Preparando el micrófono…');
+    recording.replaceChildren(status,button('Cancelar toma',{onClick:()=>mic.stop()}));
+    try {
+      let prev=-1;
+      const track=await mic.capture(time+.25,t=>{
+        if(t<0) { status.textContent='Prepárate… '+Math.ceil(-t);return; }
+        const i=Math.floor(t/step);
+        if(i!==prev && i<events.length){
+          score.seekBeat(i);
+          status.textContent='Toca · '+(i+1)+' / '+events.length;
+          prev=i;
+        }
+      },3);
+      if(!track) {clear(recording);return;}
+      const a=assessRun(mic.recording(),events,tuning,step);
+      status.textContent=a.message;
+      recording.replaceChildren(status,button('Oír mi toma',{onClick:mic.play}),
+        h('p',{class:'hint'},'Estimación monofónica de altura y pulso. No identifica la dirección física de la púa ni el dedo. Usa sonido limpio.'));
+      if(a.valid) recordAttempt(ctx.storage,{source:a.reliable?'Micrófono':'Solo altura',title:drill.title+' · '+bpm+' bpm ×'+sub,
+        score:a.score,seconds:time,route:['drills',{drill:drill.id,variant,sub,bpm,root,startFret}]});
+    } catch {recording.replaceChildren('No he podido medir la toma. Comprueba los permisos y la señal.');}
+    finally {measuring=false;score.clearNeck();}
+  }
+
   function drawHistory() {
     clear(historyBox);
-    const series = bestSeries(history, cfg.drill);
+    const series = bestSeries(history, recordId());
     const records = topRecords(history, 5);
     const blocks = [h('h2', {}, 'Tus récords')];
     if (series.length) {
@@ -266,19 +354,20 @@ function mount(root, ctx) {
       const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
       const svg = h('div', { class: 'timeline' });
       svg.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" role="img" aria-label="BPM limpio por día"><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2"/>${pts.map(([x, y, p]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="currentColor"><title>${p.date}: ${p.bpm} bpm</title></circle>`).join('')}</svg>`;
-      blocks.push(h('p', { class: 'hint' }, `${built.drill.title}: récord ${history[cfg.drill].best} bpm (${history[cfg.drill].bestDate}).`), svg);
-      if (isPlateau(history, cfg.drill, dateKey())) blocks.push(h('p', { class: 'feedback bad' }, 'Llevas más de dos semanas sin batir tu récord. Prueba el modo «Ráfagas» o baja 10 bpm y reconstruye.'));
+      blocks.push(h('p', { class: 'hint' }, `${built.drill.title}: récord ${history[recordId()].best} bpm (${history[recordId()].bestDate}).`), svg);
+      if (isPlateau(history, recordId(), dateKey())) blocks.push(h('p', { class: 'feedback bad' }, 'Llevas más de dos semanas sin batir tu récord. Prueba el modo «Ráfagas» o baja 10 bpm y reconstruye.'));
     } else {
       blocks.push(h('p', { class: 'hint' }, 'Aún no tienes tempos limpios en este ejercicio. Pulsa «Salió limpio» al terminar una repetición sin fallos.'));
     }
     if (records.length) {
-      blocks.push(h('div', { class: 'pills' }, ...records.map((r) => h('span', { class: 'pill', title: r.date }, `${drillById(r.id).title.split(':')[0]} · ${r.best}`))));
+      blocks.push(h('div', { class: 'pills' }, ...records.map((r) => h('span', { class: 'pill', title: r.date }, `${drillById(r.id.split(':')[0]).title.split(':')[0]} · ${r.id.includes(':') ? `v${+r.id.split(':')[1] + 1} ×${r.id.split(':')[2]}` : 'anterior'} · ${r.best}`))));
     }
     historyBox.append(...blocks);
   }
 
   /* ─── Reproducción ─── */
   async function start() {
+    if (measuring) mic.stop();
     await engine.ensure();
     const perBeat = subNow();
     const barLen = perBeat * 4;
@@ -287,8 +376,8 @@ function mount(root, ctx) {
     // `built`, pero esta vuelta sigue con sus notas hasta que se pare.
     const events = built.events;
     const timeline = drillTimeline(events);
-    const from = cfg.fragment ? (cfg.fragment.from - 1) * barLen : 0;
-    const to = cfg.fragment ? cfg.fragment.to * barLen : timeline.total;
+    const from = cfg.fragment?.first ? cfg.fragment.first - 1 : cfg.fragment ? (cfg.fragment.from - 1) * barLen : 0;
+    const to = cfg.fragment?.last ?? (cfg.fragment ? cfg.fragment.to * barLen : timeline.total);
     const startAt = new Map();
     events.forEach((ev, i) => { const st = timeline.starts[i]; if (st >= from && st < to) startAt.set(st - from, i); });
     const totalSteps = Math.max(1, Math.min(to, timeline.total) - from);
@@ -296,12 +385,18 @@ function mount(root, ctx) {
     cfg.planIdx = 0;
     cfg.planLoops = 0;
     if (cfg.mode === 'burst') {
-      cfg.plan = burstPlan({ bpm: cfg.bpm, step: 8 });
+      cfg.baseBpm=cfg.bpm;
+      cfg.plan = cfg.cycle==='pyramid' ? [0,5,10,15,20,15,10,5,0].map((delta,i)=>({label:'Pirámide '+(i+1)+'/9',bpm:cfg.bpm+delta,bars:1}))
+        : cfg.cycle==='endurance' ? [{label:'Resistencia',bpm:cfg.bpm,bars:Infinity}] : burstPlan({ bpm: cfg.bpm, step: 8 });
       cfg.bpm = cfg.plan[0].bpm;
     }
     await transport.start({
       stepSeconds: () => 60 / cfg.bpm / perBeat,
       tick: (step, time) => {
+        if (cfg.mode==='burst' && cfg.cycle==='endurance' && step*60/(cfg.bpm*perBeat)>=cfg.endurance) {
+          engine.at(time,()=>{transport.stop();loopOut.textContent='Fin de la serie de '+cfg.endurance+' s';});
+          return false;
+        }
         const i = step % totalSteps;
         if (i === 0 && step > 0) {
           loops += 1;
@@ -351,7 +446,8 @@ function mount(root, ctx) {
     for (const g of DRILL_GROUPS) {
       const items = DRILL_LIST.filter((d) => d.group === g.id);
       list.append(h('div', { class: 'stack' }, h('span', { class: 'legend' }, g.label), ...items.map((d) => {
-        const b = h('button', { type: 'button', class: `drill-item ${d.id === cfg.drill ? 'is-active' : ''}` }, d.title, history[d.id] ? h('span', { class: 'pill' }, `${history[d.id].best}`) : null);
+        const key = d.id === cfg.drill ? recordId() : [d.id,ctx.storage.get('drill-variant-'+d.id,0),d.grid ?? cfg.sub].join(':');
+        const b = h('button', { type: 'button', class: `drill-item ${d.id === cfg.drill ? 'is-active' : ''}` }, d.title, history[key] ? h('span', { class: 'pill' }, String(history[key].best)) : null);
         b.addEventListener('click', () => {
           transport.stop();
           cfg.drill = d.id;
@@ -381,6 +477,10 @@ function mount(root, ctx) {
     ),
   );
   rebuild();
+  if (+ctx.params.bpm >= 30 && +ctx.params.bpm <= 260) {
+    cfg.ladder.bpm = cfg.bpm = +ctx.params.bpm;
+    drawLadder();
+  }
   drawList();
 }
 

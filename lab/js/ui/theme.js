@@ -8,6 +8,7 @@
  * Los colores viven en lab.css; aquí solo se elige y se dibuja el selector.
  */
 
+import { palettes, applyPalette, roleColors } from './appearance.js';
 export const PAGE_THEMES = [
   { value: 'auto', label: 'Sistema' },
   { value: 'light', label: 'Claro' },
@@ -62,10 +63,11 @@ export function applyTheme() {
   const { page, diagram } = resolveThemes();
   root.dataset.theme = page;
   root.dataset.diagram = diagram;
+  applyPalette(root);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page === 'dark' ? '#161618' : '#f4f4f6');
 }
 
-export function setPageTheme(v) { write(PAGE_KEY, v); applyTheme(); }
+export function setPageTheme(v) { write('lab:palette',''); write(PAGE_KEY, v); applyTheme(); }
 export function setDiagramTheme(v) { write(DIAGRAM_KEY, v); applyTheme(); }
 
 /** Sigue al sistema cuando el tema es «Sistema». */
@@ -89,7 +91,7 @@ function swatchSvg(c) {
 
 /** Botón «Tema» con el menú desplegable (página + diagramas). */
 export function themeMenu() {
-  const looks = { Studio:['dark','neon'], Minimal:['light','minimal'], Realistic:['dark','wood'] };
+  const looks = { Studio:['dark','neon','minimal'], Minimal:['light','minimal','flat'], Realistic:['dark','wood','rosewood'] };
   const menu = document.createElement('details');
   menu.className = 'theme-menu';
   menu.innerHTML = '<summary class="btn btn-outline btn-sm" title="Tema de la página y de los diagramas">🎨 Tema</summary><div class="theme-pop" role="group" aria-label="Tema"></div>';
@@ -97,7 +99,15 @@ export function themeMenu() {
   const draw = () => {
     const page = getPageTheme();
     const diagram = getDiagramTheme();
+    const active=read('lab:palette','');
+    const accent=document.documentElement.style.getPropertyValue('--studio-accent');
     pop.innerHTML = `
+      <div class="field"><span class="legend">Colección · Interfaz y 3D</span>
+        <div class="studio-swatches">${Object.entries(palettes).map(([name,[bg,card,a,b]])=>`<button type="button" data-palette-name="${name}" aria-pressed="${active===name}"><i style="background:linear-gradient(115deg,${bg} 32%,${card} 32% 58%,${a} 58% 79%,${b} 79%)"></i>${name}</button>`).join('')}</div>
+        ${active && accent? `<label class="studio-tint">Acento de ${active} <input type="color" value="${accent}"><button type="button" data-reset-accent>Restablecer</button></label>`:''}
+        <label class="studio-tint"><input type="checkbox" data-intervals-toggle ${read('lab:interval-colors','')==='1'?'checked':''}> Colores por intervalo</label>
+        <div class="studio-degrees">${roleColors.map((c,i)=>`<span style="background:${c}">${i+1}</span>`).join('')}</div>
+      </div>
       <div class="field"><span class="legend">Aspecto del estudio</span>
         <div class="segmented">${Object.keys(looks).map(name=>`<button type="button" data-look="${name}">${name}</button>`).join('')}</div>
       </div>
@@ -108,22 +118,36 @@ export function themeMenu() {
         <div class="theme-swatches">${DIAGRAM_THEMES.map((t) => `<button type="button" class="theme-swatch ${t.value === diagram ? 'is-active' : ''}" aria-pressed="${t.value === diagram}" data-diagram="${t.value}">${swatchSvg(t.swatch)}<span>${t.label}</span></button>`).join('')}</div>
       </div>`;
   };
+  pop.addEventListener('input',e=>{
+    if(e.target.type==='color') write('lab:accent-'+read('lab:palette',''),e.target.value);
+    if(e.target.hasAttribute('data-intervals-toggle')) write('lab:interval-colors',e.target.checked?'1':'0');
+    applyTheme();
+  });
   pop.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.look) {
-      const [page,diagram] = looks[b.dataset.look];
-      setPageTheme(page);
-      setDiagramTheme(diagram);
-      write('lab:studio-look',b.dataset.look);
-      document.dispatchEvent(new CustomEvent('studio-look',{detail:b.dataset.look}));
+    if (b.hasAttribute('data-reset-accent')) {
+      write('lab:accent-'+read('lab:palette',''),'');
+      applyTheme();
+    }
+    if (b.dataset.look || b.dataset.paletteName) {
+      const name=b.dataset.paletteName;
+      const page=name==='Nordic'?'light':'dark';
+      const [p,d,stage]=name?[page,...palettes[name].slice(4)]:looks[b.dataset.look];
+      write('lab:palette',name||'');
+      write(PAGE_KEY,p);
+      write(DIAGRAM_KEY,d);
+      write('lab:stage-look3d-v6',stage);
+      write('lab:studio-look',b.dataset.look || (p==='light'?'Minimal':'Studio'));
+      applyTheme();
     }
     if (b.dataset.page) setPageTheme(b.dataset.page);
     if (b.dataset.diagram) setDiagramTheme(b.dataset.diagram);
     draw();
   });
   // Se cierra al pulsar fuera.
-  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('click', (e) => { if (menu.open && !e.composedPath().includes(menu)) menu.open = false; });
+  menu.addEventListener('toggle',()=>{ if(menu.open) draw(); });
   draw();
   return menu;
 }

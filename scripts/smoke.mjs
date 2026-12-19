@@ -23,7 +23,7 @@ const BASE = (process.env.BASE_URL ?? 'http://127.0.0.1:4173').replace(/\/$/, ''
 const CDP = (process.env.CDP_URL ?? 'http://127.0.0.1:9222').replace(/\/$/, '');
 const OUT = process.env.SMOKE_OUT ?? join(ROOT, '.qa', 'smoke');
 const SHOTS = process.env.SMOKE_SHOTS ?? 'key';
-const MOBILE_IDS = ['home', 'navigator', 'triadmotion', 'reading', 'chordchanges', 'repertoire', 'curriculum'];
+const MOBILE_IDS = ['home', 'academy', 'connections', 'bendlab', 'drills', 'navigator', 'triadmotion', 'reading', 'chordchanges', 'repertoire', 'curriculum'];
 const KEY_SHOTS = new Set(['home', 'navigator', 'triadmotion', 'reading', 'chordchanges', 'curriculum', 'repertoire']);
 const STEP_TIMEOUT = Number(process.env.SMOKE_STEP_TIMEOUT ?? 20000);
 // Tope de todo el recorrido: si se pasa, sale con error en vez de esperar al límite de CI.
@@ -219,10 +219,56 @@ async function visit(cdp, id, title) {
     await waitReady(cdp);
     let info = null;
     try { info = await cdp.eval(`(${inspect.toString()})(${JSON.stringify(id)}, ${JSON.stringify(title)})`); } catch { /* eval */ }
-    return { info, failures: failuresFor(info, cdp.drain()), hung: false };
+    const failures = failuresFor(info, cdp.drain());
+    if (id === 'academy' || id === 'bendlab' || id === 'connections') {
+      const error = await cdp.eval(`(${checkAcademy.toString()})(${JSON.stringify(id)})`);
+      if (error) failures.push(error);
+      failures.push(...failuresFor(info, cdp.drain()).filter(f => !failures.includes(f)));
+    }
+    return { info, failures, hung: false };
   } catch (error) {
     return { info: null, failures: [`la página no respondió (${error.message})`], hung: true };
   }
+}
+
+function checkAcademy(id) {
+  const main = document.querySelector('#main');
+  const button = label => [...main.querySelectorAll('button')].find(b => b.textContent === label);
+  const pick = label => [...main.querySelectorAll('select')].find(s => [...s.options].some(o => o.value === label));
+  const change = value => {
+    const s = pick(value);
+    if (!s) throw Error('Falta el selector de ' + value);
+    s.value = value;
+    s.dispatchEvent(new Event('change'));
+    if (document.documentElement.scrollWidth > window.innerWidth + 4) throw Error('Desborde en ' + value);
+  };
+  try {
+    if (id === 'connections') {
+      for (const lesson of ['common','rebuild','shift','strings','return','diagonal','phrase','interval','harmony','improv','exam','maze','infinite','bridge']) change(lesson);
+      change('memory');
+      button('Responder en el mástil').click();
+      for(const f of [5,8,10,8,5]) main.querySelector('[data-hit][data-s="5"][data-f="'+f+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      if(!main.textContent.includes('100/100')) throw Error('Puente incompleto');
+      change('both');
+      return null;
+    }
+    if (id === 'academy') {
+      for (const section of ['Armonía','Escalas','Aplicación musical','Técnica','Expresión','Mástil']) {
+        button(section).click();
+        if (section === 'Armonía') change('function');
+        if (section === 'Escalas') {
+          for (const exercise of ['box','bridge','mode','intruders','sequence']) change(exercise);
+          button('Pista').click();
+          button('Siguiente').click();
+        }
+        if (section === 'Aplicación musical') change('landing');
+        if (section === 'Expresión' && !button('Bend con vibrato')) return 'Falta el enlace al laboratorio';
+      }
+    } else {
+      for (const exercise of ['combined','prebend','grow','legato','phrase','bend']) change(exercise);
+    }
+  } catch (e) { return e.message; }
+  return '';
 }
 
 async function main() {

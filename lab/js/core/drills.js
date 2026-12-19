@@ -47,7 +47,7 @@ export function assignPicking(events, mode = 'alternate', start = 'D') {
     if (prevString !== null) {
       if (mode === 'economy' && ev.s !== prevString) {
         // Cambio de cuerda: si el movimiento va en la dirección del golpe anterior, se mantiene.
-        const down = ev.s > prevString;
+        const down = ev.s < prevString; // La 1ª (índice 0) es la más aguda.
         const sameWay = (dir === 'D' && down) || (dir === 'U' && !down);
         if (sameWay) { prevString = ev.s; return { ...ev, pick: dir }; }
       }
@@ -496,7 +496,37 @@ const DRILLS = [
   },
 ];
 
-export const DRILL_LIST = [...DRILLS, ...FINGERSTYLE_DRILLS, ...ROCK_DRILLS, ...JAZZ_DRILLS];
+// Cuerda, traste y ataque. Conserva la dirección inicial al repetir el fragmento.
+const mechanics = [
+  ['escape', 'Cruces tras ↑ o ↓', 'Compara el primer ataque en la cuerda siguiente.', [
+    ['Trémolo', '15D 15U 15D 15U'], ['Tras ↑ · USX', '25D 28U 15D 18U'],
+    ['Tras ↓ · DSX','25U 28D 15U 18D'], ['Tres por cuerda','25D 26U 28D 15U 17D 18U'],
+    ['Crosspicking','37D 26U 15D 26U'], ['Solo abajo','65D 65D 65D 65D'],
+  ]],
+  ['sweep-steps','Barridos progresivos','Separa cada nota al liberar la anterior.',[
+    ['Dos cuerdas ↓','26D 15D'], ['Dos cuerdas ↑','15U 26U'], ['Tres ↓','37D 26D 15D'],
+    ['Tres ↑','15U 26U 37U'], ['Giro y ligado','37D 26D 15D 110U 15P 26U'],
+    ['Rolling de índice','35D 25D 15D 15U 25U 35U'], ['Cuatro cuerdas','47D 37D 26D 15D 15U 26U 37U 47U'],
+  ]],
+  ['eco-steps','Economy por fragmentos','Mantén el intervalo de tiempo entre ataques al atravesar dos cuerdas.',[
+    ['Cruce ↓','25D 26U 28D 15D'],['Cruce ↑','18U 17D 15U 28U'],
+    ['Tres y tres ↓','25D 26U 28D 15D 17U 18D'],['Tres y tres ↑','18U 17D 15U 28U 26D 25U'],
+    ['Tres, una, tres','34D 35U 37D 25D 15D 17U 18D'],
+    ['Ida y vuelta','25D 26U 28D 15D 17U 18D 17U 15D 15U 28U 26D 25U'],
+  ]],
+].map(([id, title, tip, patterns]) => ({
+  id, title, tip, group: 'picking', desc: 'Aísla el movimiento y compara las variantes.', tempo: [50, 140],
+  backdrop: 'notes', picking: 'keep', variants: patterns.map(([name]) => name),
+  build({ variant = 0 }) {
+    const pattern = patterns[vi(variant, patterns.length)][1].split(' ');
+    return Array.from({ length: Math.ceil(8 / pattern.length) }, () => pattern.map(token => {
+      const pick = token.at(-1);
+      return E(+token[0] - 1, +token.slice(1, -1), pick === 'P' ? { art: pick, pick: null } : { pick });
+    })).flat();
+  },
+}));
+
+export const DRILL_LIST = [...DRILLS, ...mechanics, ...FINGERSTYLE_DRILLS, ...ROCK_DRILLS, ...JAZZ_DRILLS];
 
 export function drillById(id) {
   return DRILL_LIST.find((d) => d.id === id) ?? DRILL_LIST[0];

@@ -30,6 +30,7 @@ const PLAYER_TEXTURE = `
 
 // Aspectos de la vista 3D (sólo cambian colores; ver .stage[data-look] en lab.css).
 const LOOKS = [['neon', 'Neón'], ['wood', 'Madera'], ['studio', 'Estudio'], ['flat', 'Plano'], ['cinema', 'Cine']];
+import { designPanel } from './stageDesign.js';
 const LOOK_KEY = 'lab:stage-look';
 const LOOK3D_KEY = 'lab:stage-look3d-v6';
 const SCORE_KEY = 'lab:stage-score';
@@ -172,6 +173,18 @@ export function openStage(board, meta = {}) {
     h('div', { class: 'stage-controls' }, zoomOut, zoomLabel, zoomIn, recenter, followBtn, lookBtn, qualityBtn, tiltBtn)),
   portrait);
 
+  const design=designPanel(overlay,(name,options)=>{
+    if(!gl) return;
+    if(name && gl.looks.some(([id])=>id===name)) {
+      look3d=name;
+      try { localStorage.setItem(LOOK3D_KEY,name); } catch {}
+      applyLook();
+    }
+    gl.scene.configure(options);
+  });
+  tiltBtn.before(design.toggle);
+  const barControl=board.querySelector('.bar-ahead');
+  if(barControl) zoomOut.before(barControl);
   canvas.append(board);
   viewport.append(canvas, hint);
   document.body.append(overlay);
@@ -255,7 +268,7 @@ export function openStage(board, meta = {}) {
 
   /** Encuadre: notas + zona/forma activa (si la hay), para no perder el contexto. */
   function noteBounds() {
-    const boxes = ['zones', 'notes']
+    const boxes = (barControl?['notes','preview','fx']:['zones','notes'])
       .map((name) => svg.querySelector(`[data-layer="${name}"]`))
       .filter(Boolean)
       .map((layer) => layer.getBBox())
@@ -353,6 +366,7 @@ export function openStage(board, meta = {}) {
     if (originalRole) svg.setAttribute('role', originalRole); else svg.removeAttribute('role');
     if (originalLabel) svg.setAttribute('aria-label', originalLabel);
     board.classList.remove('is-stage-board');
+    if(barControl) board.prepend(barControl);
     svg.classList.remove('is-player');
     if (nextSibling?.parentNode === parent) parent.insertBefore(board, nextSibling);
     else parent.append(board);
@@ -371,6 +385,8 @@ export function openStage(board, meta = {}) {
   }
 
   function onKey(e) {
+    if (e.key==='Escape' && !design.panel.hidden) { design.close(); design.toggle.focus(); return; }
+    if (design.panel.contains(e.target)) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
     const key = e.key;
     if (key === 'Escape') { e.preventDefault(); close(); return; }
@@ -398,6 +414,7 @@ export function openStage(board, meta = {}) {
       const list = gl.looks;
       if (!list.some(([id]) => id === look3d)) look3d = 'minimal';
       gl.scene.setLook(look3d);
+      design.setLook(list,look3d);
       overlay.dataset.look3d = look3d;
       lookBtn.textContent = `🎨 ${list.find(([id]) => id === look3d)?.[1] ?? ''}`;
       return;
@@ -444,7 +461,7 @@ export function openStage(board, meta = {}) {
     try {
       const mod = await import('./stage3d.js');
       if (!overlay.classList.contains('is-3d') || stage?.overlay !== overlay) return;
-      const scene = await mod.createStage3D({ svg, host: viewport, look: look3d, quality: quality3d, onQuality: showQuality });
+      const scene = await mod.createStage3D({ svg, host: viewport, look: look3d, quality: quality3d, onQuality: showQuality, design:design.options });
       if (!overlay.classList.contains('is-3d') || stage?.overlay !== overlay) { scene.dispose(); return; }
       gl = { scene, looks: mod.LOOKS_3D };
       overlay.classList.add('is-webgl');
@@ -454,6 +471,7 @@ export function openStage(board, meta = {}) {
     } finally { glBusy = false; overlay.classList.remove('is-gl-loading'); }
   }
   function disableGL() {
+    design.close();
     if (!gl) return;
     gl.scene.dispose();
     gl = null;

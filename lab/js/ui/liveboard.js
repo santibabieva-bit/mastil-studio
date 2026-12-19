@@ -35,6 +35,7 @@ export function dotStyle(n) {
   if (zoned) { fill = n.colors[0]; stroke = n.ring ?? '#fffdf8'; strokeWidth = n.ring ? 3 : 1.2; }
   return {
     s: n.s, f: n.f, label: n.label ?? '', fill, stroke, strokeWidth, text, alpha,
+    degree:kind==='note'?n.degree:null,
     colors: zoned && n.colors.length > 1 ? n.colors : null,
     halo: n.role === 'root' ? ROLE_COLORS.root : null,
   };

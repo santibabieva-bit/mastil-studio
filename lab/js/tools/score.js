@@ -6,6 +6,8 @@ import { button, copyText, h, select } from '../ui/dom.js';
 import { saveBlob } from '../ui/export.js';
 import { createScore, scoreToolbar } from '../ui/score.js';
 import { header } from './common.js';
+import { pickGuitarTrack } from '../core/tabmeta.js';
+import { coursePlayer, takePlayerFiles } from './coursePlayer.js';
 
 export const TEMPLATES = {
   pentatonic: {
@@ -97,17 +99,39 @@ function mount(root, ctx) {
   const stage = h('div');
   const area = h('textarea', { class: 'at-editor mono', rows: 16, spellcheck: 'false', 'aria-label': 'Código alphaTex' }, initial);
   const info = h('p', { class: 'hint', 'aria-live': 'polite' });
+  const files = [];
+  let fileName = '', request = 0, autoOpen = false;
+  const fail = message => {
+    autoOpen = false;
+    if (player.panel.open) player.panel.close();
+    info.textContent = 'No se pudo abrir la partitura. ' + message;
+    ctx.toast(info.textContent);
+  };
   const score = createScore(stage, {
+    pickTrack: pickGuitarTrack,
+    onBeat: beat => player.follow(beat),
+    onError: fail,
     onPlaying: (on) => ctx.engine.notePlaying('score', on),
     onLoaded: (sc) => {
+      player.name(sc.title || fileName || 'Sin título', sc.artist || fileName || 'Partitura');
+      if (autoOpen && fileName) {
+        autoOpen = false;
+        player.open();
+      }
       const bars = sc.tracks?.[0]?.staves?.[0]?.bars?.length ?? 0;
       info.textContent = `${sc.title || 'Sin título'} · ${sc.tracks?.length ?? 0} pista(s) · ${bars} compases · ${Math.round(sc.tempo)} bpm`;
     },
   });
+  const player = coursePlayer(stage, score, 'Partitura', files, i => loadLocal(files[i].file), { openFiles });
+  ctx.onCleanup(player.destroy);
   ctx.onCleanup(() => score.destroy());
 
   let timer = 0;
   const render = () => {
+    request++;
+    autoOpen = false;
+    fileName = '';
+    player.reset();
     ctx.storage.set('score-text', area.value);
     score.load(area.value);
   };
@@ -117,17 +141,48 @@ function mount(root, ctx) {
   });
   ctx.onCleanup(() => clearTimeout(timer));
 
-  const fileInput = h('input', { type: 'file', accept: '.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.alphatex,.txt', hidden: true });
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    if (/\.(txt|alphatex)$/i.test(file.name)) {
-      area.value = await file.text();
-      render();
-    } else {
-      area.value = `// Archivo abierto: ${file.name} (el texto alphaTex no se genera al abrir un archivo binario)`;
-      await score.loadFile(await file.arrayBuffer());
+  async function loadLocal(file, immersive = true) {
+    const mine = ++request;
+    clearTimeout(timer);
+    autoOpen = false;
+    player.reset();
+    await score.stop();
+    try {
+      const text = /\.(txt|alphatex)$/i.test(file.name);
+      const data = await (text ? file.text() : file.arrayBuffer());
+      if (mine !== request || score.state.destroyed) return;
+      if (text) {
+        area.value = data;
+        render();
+        return;
+      }
+      if (!data.byteLength) throw new Error('El archivo está vacío.');
+      fileName = file.name;
+      autoOpen = immersive;
+      info.textContent = 'Abriendo ' + fileName + '…';
+      player.name(fileName, 'Cargando…');
+      await score.loadFile(data);
+    } catch (error) {
+      if (mine === request) fail(error.message);
     }
+  }
+  function openFiles(selected, immersive = true) {
+    if (!selected.length) return;
+    for (const file of selected) {
+      const previous = files.findIndex(item => item.label === file.name && item.file.size === file.size && item.file.lastModified === file.lastModified);
+      if (previous >= 0) files.splice(previous, 1);
+      files.push({ label: file.name, file });
+    }
+    loadLocal(selected[0], immersive);
+  }
+  const fileInput = h('input', { type: 'file', multiple:true, accept: '.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.alphatex,.txt', hidden: true });
+  const playInput = h('input', { type:'file', multiple:true, accept:'.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl', hidden:true });
+  playInput.onchange = () => {
+    openFiles([...playInput.files]);
+    playInput.value = '';
+  };
+  fileInput.addEventListener('change', () => {
+    openFiles([...fileInput.files], false);
     fileInput.value = '';
   });
 
@@ -148,7 +203,12 @@ function mount(root, ctx) {
   };
 
   root.append(
+    player.panel,
     header('Tocar y escribir', 'Partitura (alphaTab)', 'Escribe o pega alphaTex, o abre un archivo de Guitar Pro (.gp, .gp5, .gpx) o MusicXML: se pinta en partitura y tablatura y se puede tocar con el cursor siguiendo la música.'),
+    h('div', {class:'row mp-entry no-print'},
+      button('Abrir Guitar Pro en Mástil Player', { variant:'accent', onClick:()=>playInput.click() }),
+      playInput, player.views,
+      h('span',{class:'hint'},'Elige uno o varios archivos. Se quedan en esta sesión.')),
     h('div', { class: 'tool-grid' },
       h('div', { class: 'stack' },
         h('section', { class: 'panel stack' },
@@ -188,7 +248,9 @@ function mount(root, ctx) {
       ),
     ),
   );
-  render();
+  const incoming = p.player ? takePlayerFiles() : [];
+  if (incoming.length) openFiles(incoming);
+  else render();
 }
 
 export default {

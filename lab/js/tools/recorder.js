@@ -6,8 +6,11 @@
 
 import { button, clear, h, segmented } from '../ui/dom.js';
 import { header } from './common.js';
+import { buildDrill, drillTimeline, DRILL_LIST } from '../core/drills.js';
+import { parseRoot, TUNINGS } from '../core/music.js';
 
 const RATES = [
+  { value: 0.25, label: '25 %' },
   { value: 0.5, label: '50 %' },
   { value: 0.75, label: '75 %' },
   { value: 1, label: '100 %' },
@@ -25,8 +28,45 @@ function mount(root, ctx) {
   const recBtn = button('● Grabar', { variant: 'accent', attrs: { class: 'btn btn-accent btn-lg' }, onClick: toggle });
   const takesBox = h('div', { class: 'stack' });
   const viewer = h('div', { class: 'stack' });
+  let disposed = false;
+  const p = ctx.params;
+  const guide = h('div', { class: 'stack' });
+  let showAt = () => {};
+  if (DRILL_LIST.some(d => d.id === p.drill)) {
+    const { events, drill } = buildDrill(p.drill, {
+      tuning: TUNINGS.standard.midi, root: parseRoot(p.root || 'A')?.pc ?? 9,
+      variant: Math.max(0, Math.floor(+p.variant || 0)), startFret: Math.min(12, Math.max(1, +p.fret || 5)),
+    });
+    const sub = drill.grid ?? Math.min(4, Math.max(1, +p.sub || 2));
+    const bpm = Math.min(300, Math.max(30, +p.bpm || 70));
+    const { starts, total } = drillTimeline(events);
+    const note = h('strong', {});
+    const tab = h('div', { style: 'overflow:auto;display:flex;gap:6px;max-width:100%' });
+    const marks = events.map((e,i) => h('span', { class:'pill',style:'flex:none' },
+      (i+1)+' · '+(e.s+1)+'ª/'+e.f+' '+(e.pick==='D'?'↓':e.pick==='U'?'↑':e.art??'')));
+    tab.append(...marks);
+    guide.append(h('h2',{},drill.title+' · '+bpm+' bpm'),note,tab,
+      h('p',{class:'hint'},'Entrada de cuatro pulsos. Cada marca indica cuerda y traste. La guía sigue el tiempo de la toma, sin identificar movimientos automáticamente.'));
+    let active = -2;
+    showAt = seconds => {
+      const beats = seconds*bpm/60-4;
+      const step = (beats*sub)%total;
+      const index = beats<0 ? -1 : starts.findLastIndex(t => t<=step);
+      if (index!==active) {
+        if (marks[active]) marks[active].style.background='';
+        if (marks[index]) {
+          marks[index].style.background='#ed9b42';
+          tab.scrollLeft=Math.max(0,marks[index].offsetLeft-marks[0].offsetLeft-tab.clientWidth/2);
+        }
+        active=index;
+      }
+      note.textContent=beats<0?'Entrada · '+Math.ceil(-beats):'Vuelta '+(1+Math.floor(beats*sub/total))+' · '+marks[index].textContent;
+    };
+    showAt(0);
+  }
 
   ctx.onCleanup(() => {
+    disposed = true;
     clearInterval(tick);
     stopStream();
     state.takes.forEach((t) => URL.revokeObjectURL(t.url));
@@ -40,26 +80,31 @@ function mount(root, ctx) {
   async function toggle() {
     if (state.recording) { media.stop(); return; }
     if (!window.MediaRecorder) { status.textContent = 'Este navegador no soporta grabación (MediaRecorder).'; return; }
+    recBtn.disabled = true;
+    const video = state.video;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: state.video });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video });
+      if (disposed) { stopStream(); return; }
+      media = new MediaRecorder(stream);
     } catch {
+      stopStream();
       status.textContent = 'No he podido acceder al micrófono o la cámara. Revisa los permisos (HTTPS o localhost).';
       return;
-    }
+    } finally { recBtn.disabled = false; }
     chunks = [];
-    media = new MediaRecorder(stream);
     media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     media.onstop = async () => {
       clearInterval(tick);
+      if (disposed) return;
       const seconds = (performance.now() - startedAt) / 1000;
       const blob = new Blob(chunks, { type: media.mimeType || (state.video ? 'video/webm' : 'audio/webm') });
       stopStream();
       state.recording = false;
       recBtn.textContent = '● Grabar';
       recBtn.classList.remove('is-running');
-      const take = { id: Date.now(), blob, url: URL.createObjectURL(blob), video: state.video, seconds, peaks: null };
+      const take = { id: Date.now(), blob, url: URL.createObjectURL(blob), video, seconds, peaks: null };
       state.takes.unshift(take);
-      state.takes = state.takes.slice(0, 5).filter((t, i) => { if (i >= 5) URL.revokeObjectURL(t.url); return true; });
+      for (const old of state.takes.splice(5)) URL.revokeObjectURL(old.url);
       ctx.logSeconds(Math.round(seconds));
       state.selected = 0;
       status.textContent = 'Toma guardada. Revísala abajo.';
@@ -74,9 +119,10 @@ function mount(root, ctx) {
     recBtn.classList.add('is-running');
     status.textContent = 'Grabando…';
     tick = setInterval(() => {
+      showAt((performance.now() - startedAt) / 1000);
       const s = Math.floor((performance.now() - startedAt) / 1000);
       clock.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }, 250);
+    }, p.drill ? 25 : 250);
   }
 
   async function computePeaks(take) {
@@ -117,6 +163,7 @@ function mount(root, ctx) {
     el.playbackRate = state.rate;
     const canvas = h('canvas', { width: 900, height: 120, class: 'wave', style: 'width:100%;height:120px;cursor:pointer', 'aria-label': 'Forma de onda: clic para saltar' });
     function paint() {
+      if (!state.recording) showAt(el.currentTime);
       const c = canvas.getContext('2d');
       const w = canvas.width;
       const ht = canvas.height;
@@ -140,6 +187,14 @@ function mount(root, ctx) {
       }
     }
     el.addEventListener('timeupdate', paint);
+    if (p.drill) el.addEventListener('play', () => {
+      function sync() {
+        if (el.paused || !el.isConnected || disposed) return;
+        if (!state.recording) showAt(el.currentTime);
+        requestAnimationFrame(sync);
+      }
+      sync();
+    });
     el.addEventListener('loadedmetadata', paint);
     canvas.addEventListener('click', (e) => {
       const r = canvas.getBoundingClientRect();
@@ -167,6 +222,7 @@ function mount(root, ctx) {
     header('Practicar', 'Autograbación', 'Grábate tocando (audio o vídeo) y revisa la toma a media velocidad con la forma de onda. Es la manera más rápida de ver lo que no notas mientras tocas.'),
     h('section', { class: 'panel stack' },
       clock,
+      guide,
       h('div', { class: 'field' }, h('span', { class: 'legend' }, 'Formato'), segmented([{ value: 'audio', label: 'Audio' }, { value: 'video', label: 'Audio y vídeo' }], 'audio', (v) => { state.video = v === 'video'; })),
       h('div', { class: 'row', style: 'justify-content:center' }, recBtn),
       status,

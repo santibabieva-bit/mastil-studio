@@ -766,7 +766,7 @@ export function renderFretboardSvg({
     </pattern>
     <style>
       .eyebrow { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(12)}px; font-weight: 700; letter-spacing: 2.5px; fill: ${COLORS.orangeDeep}; }
-      .title { font-family: Georgia, "Times New Roman", serif; font-weight: 700; fill: ${COLORS.ink}; letter-spacing: -0.8px; }
+      .title { font-family: Inter, Arial, sans-serif; font-weight: 700; fill: ${COLORS.ink}; letter-spacing: -0.8px; }
       .subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(16)}px; font-weight: 600; letter-spacing: 1.8px; fill: ${COLORS.inkSoft}; }
       .meta { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(11)}px; font-weight: 700; letter-spacing: 1.8px; fill: ${COLORS.inkMuted}; }
       .meta-strong { font-family: "Segoe UI", Arial, sans-serif; font-size: ${fs(13)}px; font-weight: 700; letter-spacing: 1.1px; fill: ${COLORS.ink}; }
@@ -807,7 +807,7 @@ export function renderFretboardSvg({
       .legend-halo--third { stroke: ${COLORS.roleThird}; }
       .legend-halo--fifth { stroke: ${COLORS.roleFifth}; }
       .legend-halo--seventh { stroke: ${COLORS.roleSeventh}; }
-      .footer-mark { font-family: Georgia, "Times New Roman", serif; font-size: ${fs(15)}px; font-weight: 700; fill: ${COLORS.ink}; letter-spacing: 0.2px; }
+      .footer-mark { font-family: Inter, Arial, sans-serif; font-size: ${fs(15)}px; font-weight: 700; fill: ${COLORS.ink}; letter-spacing: 0.2px; }
     </style>
   </defs>
 

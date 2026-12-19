@@ -39,8 +39,9 @@ const EVALUATORS = {
     const value = Math.min(1, (answers / minAnswers + Math.min(1, rate / minRate)) / 2);
     return { done: answers >= minAnswers && rate >= minRate, value, text: `${answers}/${minAnswers} respuestas · ${pct(rate)} % (objetivo ${pct(minRate)} %)` };
   },
-  speed({ min }, p) {
-    const best = Math.max(0, ...Object.values(p.speed ?? {}).map((e) => e.best ?? 0));
+  speed({ min, drill }, p) {
+    const rows = Object.entries(p.speed ?? {}).filter(([key]) => !drill || key.split(':')[0] === drill);
+    const best = Math.max(0, ...rows.map(([, e]) => e.best ?? 0));
     return { done: best >= min, value: Math.min(1, best / min), text: `Tu récord limpio: ${best || '–'} bpm (objetivo ${min})` };
   },
   timing({ min }, p) {
@@ -97,7 +98,7 @@ export const CURRICULUM = [
       { id: 'l1-blind', label: 'Mástil a ciegas', tool: 'blind', params: {}, criterion: { type: 'blind', minOk: 7 }, how: 'Una ronda de 7 aciertos sobre 10.' },
       { id: 'l1-pulse', label: 'Pulso estable', tool: 'timing', params: {}, criterion: { type: 'timing', min: 60 }, how: 'Timing Lab: puntuación media ≥ 60.' },
       { id: 'l1-habit', label: 'Hábito: 7 días', tool: 'routine', params: {}, criterion: { type: 'days', min: 7 }, how: 'Practica 7 días distintos.' },
-      { id: 'l1-pent', label: 'Pentatónica a 80 bpm', tool: 'drills', params: {}, criterion: { type: 'speed', min: 80 }, how: 'Cualquier drill limpio a 80 bpm en la escalera.' },
+      { id: 'l1-pent', label: 'Pentatónica a 80 bpm', tool: 'drills', params: { drill: 'one-string' }, criterion: { type: 'speed', drill: 'one-string', min: 80 }, how: 'Pentatónica en una cuerda a 80 bpm en la escalera.' },
     ],
   },
   {

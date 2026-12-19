@@ -421,7 +421,8 @@ export function planDay(day) {
   const w = WEEKS[week];
   const keyPc = PLAN_KEYS[d % 12];
   const set = d % 4;
-  const quality = QUALITIES[d % 4];
+  // Cada bloque trabaja una calidad en los cuatro juegos de cuerdas.
+  const quality = QUALITIES[[0, 1, 0, 1, 2, 3, 0][Math.floor(d / 4)]];
   const params = { keyPc, set, quality, groove: GROOVE_IDS[d % GROOVE_IDS.length], progression: ['I-IV-V', 'I-V-vi-IV', 'I-vi-IV-V', 'ii-V-I', 'vi-IV-I-V'][d % 5] };
   const review = d % 7 === 6;
   const blocks = review

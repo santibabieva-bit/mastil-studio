@@ -225,6 +225,7 @@ function mount(root, ctx) {
         s: n.s,
         f: n.f,
         label: labelFor(n, collection),
+        degree:n.isRoot?'1':n.degree,
         role,
         kind: inside ? 'note' : 'ghost',
         dim: !inside,
@@ -354,6 +355,8 @@ function mount(root, ctx) {
     'triad:major': 'maj', 'triad:minor': 'm', 'triad:augmented': 'aug', 'triad:diminished': 'dim',
     'arpeggio:major7': 'maj7', 'arpeggio:minor7': 'm7', 'arpeggio:dominant7': '7',
     'arpeggio:augmented7': '7#5', 'arpeggio:diminished7': 'dim7', 'cuatriad:major7': 'maj7',
+    'arpeggio:halfDiminished7': 'm7b5', 'arpeggio:minorMajor7': 'mMaj7',
+    'cuatriad:halfDiminished7': 'm7b5', 'cuatriad:minorMajor7': 'mMaj7',
   };
 
   async function playChordTones() {

@@ -4,10 +4,13 @@
  * tiempo del reloj de audio, para medir el pulso contra el metrónomo.
  */
 
-export async function openMic(engine, { fftSize = 4096 } = {}) {
+export async function openMic(engine, { fftSize = 4096, deviceId = '' } = {}) {
   await engine.ensure();
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+    },
   });
   const source = engine.ctx.createMediaStreamSource(stream);
   const analyser = engine.ctx.createAnalyser();

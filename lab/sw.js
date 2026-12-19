@@ -1,5 +1,5 @@
 /* Service worker de Mástil Lab: usa la red cuando hay y guarda todo para funcionar sin conexión. */
-const CACHE = 'mastil-lab-v63';
+const CACHE = 'mastil-lab-v75';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -21,6 +21,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (/^\/(api\/stems|stems\/)/.test(new URL(request.url).pathname)) return;
+  if (request.url.includes('/assets/rock-attitude/') || new URL(request.url).pathname.startsWith('/api/courses/')) return;
   if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

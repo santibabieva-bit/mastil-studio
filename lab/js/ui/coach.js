@@ -2,6 +2,7 @@ import { h } from './dom.js';
 
 // Un objetivo pequeño por herramienta y una forma de comprobarlo con la guitarra.
 export const prompts = {
+  connections:'En La pentatónica menor, toca 5–8–10–8–5 en la sexta cuerda. En el traste 8 di «Do, tercera menor». Invierte el sentido y repite sin diagrama. Después cambia de cuerda.',
   navigator:'Elige La menor pentatónica. Localiza La en las cuerdas 6, 4 y 1. Aparta la vista y vuelve a tocarlas desde la más aguda.',
   cagedlayers:'Empieza por las tónicas de una forma. Añade la tríada y di en voz alta qué dos notas nuevas aparecen. Apaga la capa y reconstruye el acorde.',
   animneck:'Sigue una sola cuerda durante la primera vuelta. Antes de la segunda, canta la nota siguiente y comprueba el sonido.',

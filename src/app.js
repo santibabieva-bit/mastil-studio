@@ -8,6 +8,7 @@ import {
   rootOptionValue,
 } from './theory.js';
 import { parseQuery } from './parser.js';
+import { initTypography } from '../lab/js/ui/typography.js';
 import { buildDiagram } from './diagram.js';
 import { applyTheme, resolveThemes, themeMenu, watchSystemTheme } from '../lab/js/ui/theme.js';
 
@@ -664,7 +665,7 @@ function bindEvents() {
 function bindTheme() {
   applyTheme();
   window.addEventListener('storage',event=>{
-    if (['lab:page-theme','lab:diagram-theme'].includes(event.key)) applyTheme();
+    if (event.key?.startsWith('lab:')) applyTheme();
   });
   watchSystemTheme();
   document.querySelector('.topbar-meta')?.prepend(themeMenu());
@@ -676,6 +677,7 @@ function bindTheme() {
 }
 
 function init() {
+  initTypography();
   bindTheme();
   populateRoots();
   syncControls();
